@@ -1,0 +1,38 @@
+{
+ "id": "itp-65a2be41aa",
+ "doc_class": "interpretation",
+ "docno": "農授林業字第1152228757號",
+ "date": "2026-11-24",
+ "date_text": "115/11/24",
+ "agency_text": "",
+ "category": "森林產業組／山坡地開發利用回饋金繳交辦法",
+ "subject": "貴府再次函詢新建建築工程（座落貴市暖暖區過港段、地號等 2 筆土地）所涉山坡地開發利用回饋金核課疑義一案，復如說明，請查照。",
+ "content": "一、依據本部林業及自然保育署案陳貴府115年10月29日基府產農貳字第1150050045號函辦理。\n二、按現行「山坡地開發利用回饋金繳交辦法」（以下簡稱本辦法）第5條第1項附表第14款「其他經中央主管機關認定之山坡地開發利用行為」備註所載「設立托育、社福及醫療設施等」之山坡地開發利用回饋金核課方式，本部業以115年10月1日農授林業字第1152220818號函復貴府釋疑在案，合先敘明。\n三、至於來函所附兒少福利社區之工作服務事實是否可作為設立社福設施之認定依據，因事涉貴府社福目的事業主管機關權責，請貴府本權責洽主管單位依規核處。\n正本：基隆市政府\n副本：本部林業及自然保育署",
+ "memo": "林業及自然保育署公文函釋專區",
+ "agency_id": null,
+ "agency_name": null,
+ "historical_name": null,
+ "is_historical": false,
+ "year_hint": null,
+ "sources": [
+  {
+   "source_id": "forest-interpretations",
+   "url": "https://www.forest.gov.tw/0000062/0001093",
+   "fetched_at": "2026-11-30T09:30:27+08:00",
+   "source_key": "forest:0001093"
+  }
+ ],
+ "first_seen": "2026-11-30T09:30:27+08:00",
+ "last_synced": "2026-11-30T09:30:27+08:00",
+ "version": 1,
+ "flags_in": [],
+ "validity": {
+  "status": "no_known_cessation",
+  "confirmed": false,
+  "basis": []
+ },
+ "content_hash": "cd403c85591b0771da927799b03d7df05d5181be4089efa36562c619c5d82867",
+ "topics": [],
+ "flags": [],
+ "relations": []
+}
