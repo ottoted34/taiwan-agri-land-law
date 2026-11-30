@@ -27,9 +27,18 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "needs_review",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "cessation_signal",
+    "by_id": "itp-2555b2387e",
+    "by_docno": "農授林業字第1150242822號",
+    "by_date": "2026-11-24",
+    "kind": "cease",
+    "phrase": "五、至於貴府來函提及本部改制前農委會94年9月2日農授林務字第0941740861號函,業經本部改制前農委會102年10月1日農林務字第1020222693號函(諒達)宣告停止適用在案,併予敘明"
+   }
+  ]
  },
  "content_hash": "c639336c98ffba09160b2a66f94900d4f063b3c8e4ab111914b22b127ca1f1a8",
  "topics": [
