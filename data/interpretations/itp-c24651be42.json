@@ -16,21 +16,21 @@
  "year_hint": null,
  "sources": [
   {
-   "source_id": "rmis-interpretations",
-   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6109",
-   "serial": null,
-   "fetched_at": "2026-11-21T08:53:32+08:00",
-   "source_key": "rmis:6109"
-  },
-  {
    "source_id": "rmis-lawexp",
    "url": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2013",
    "fetched_at": "2026-11-29T08:05:35+08:00",
    "source_key": "rmis-lawexp:農保規字第1152609338號|有關貴府函詢農業用地先行施作設施補辦申請農業設施容許使用疑義"
+  },
+  {
+   "source_id": "rmis-interpretations",
+   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6109",
+   "serial": null,
+   "fetched_at": "2026-12-03T00:25:49+08:00",
+   "source_key": "rmis:6109"
   }
  ],
  "first_seen": "2026-11-21T08:53:44+08:00",
- "last_synced": "2026-11-21T08:53:44+08:00",
+ "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "flags_in": [],
  "validity": {

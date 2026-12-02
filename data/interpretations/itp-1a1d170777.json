@@ -16,21 +16,21 @@
  "year_hint": null,
  "sources": [
   {
-   "source_id": "rmis-interpretations",
-   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6116",
-   "serial": null,
-   "fetched_at": "2026-11-21T08:53:35+08:00",
-   "source_key": "rmis:6116"
-  },
-  {
    "source_id": "rmis-lawexp",
    "url": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2012",
    "fetched_at": "2026-11-29T08:05:35+08:00",
    "source_key": "rmis-lawexp:農保規字第1152609833號|有關貴府函詢農業用地存在芒草與月桃植物得否認定為農業使用案復"
+  },
+  {
+   "source_id": "rmis-interpretations",
+   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6116",
+   "serial": null,
+   "fetched_at": "2026-12-03T00:25:52+08:00",
+   "source_key": "rmis:6116"
   }
  ],
  "first_seen": "2026-11-21T08:53:44+08:00",
- "last_synced": "2026-11-21T08:53:44+08:00",
+ "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "flags_in": [],
  "validity": {

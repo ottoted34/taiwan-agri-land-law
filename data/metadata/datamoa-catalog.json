@@ -1,5 +1,5 @@
 {
- "discovered_at": "2026-11-02T07:50:42+08:00",
+ "discovered_at": "2026-12-03T00:20:41+08:00",
  "datasets": [
   {
    "unit_id": "809",
@@ -72,18 +72,18 @@
    "series": "技術專刊"
   },
   {
-   "unit_id": "B83",
-   "title": "臺東區農業改良場農情月刊",
-   "organ": "台東區農業改良場",
-   "agency_id": "ttdares",
-   "series": "農情月刊"
-  },
-  {
    "unit_id": "B84",
    "title": "臺東區農業改良場農業專訊",
    "organ": "台東區農業改良場",
    "agency_id": "ttdares",
    "series": "農業專訊"
+  },
+  {
+   "unit_id": "B83",
+   "title": "臺東區農業改良場農情月刊",
+   "organ": "台東區農業改良場",
+   "agency_id": "ttdares",
+   "series": "農情月刊"
   }
  ]
 }

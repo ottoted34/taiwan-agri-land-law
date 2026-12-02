@@ -697,7 +697,7 @@
    }
   ],
   "modified_date": "2016-11-30",
-  "fetched_at": "2026-12-02T23:41:41+08:00"
+  "fetched_at": "2026-12-03T01:09:13+08:00"
  },
  "content_hash": "589e399357a623ef15bb78b5f582ba684a3c4f427bad22199d92d3f2f1ebbe06",
  "last_checked": "2026-12-02T23:41:38+08:00",
@@ -705,7 +705,7 @@
  "last_changed": "2026-11-27T10:18:24+08:00",
  "cross_check": {
   "source": "rmis-laws",
-  "at": "2026-12-02T23:42:15+08:00",
+  "at": "2026-12-03T01:09:57+08:00",
   "rmis_modified": "2016-11-30",
   "moj_modified": "2026-11-20",
   "article_count_rmis": 85,

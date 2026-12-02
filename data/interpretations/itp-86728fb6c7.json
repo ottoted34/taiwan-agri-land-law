@@ -16,21 +16,21 @@
  "year_hint": null,
  "sources": [
   {
-   "source_id": "rmis-interpretations",
-   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6102",
-   "serial": null,
-   "fetched_at": "2026-11-22T07:38:57+08:00",
-   "source_key": "rmis:6102"
-  },
-  {
    "source_id": "rmis-lawexp",
    "url": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2013",
    "fetched_at": "2026-11-29T08:05:35+08:00",
    "source_key": "rmis-lawexp:農保規字第1152604835號|有關民眾於貴市桃園區○○○地號土地都市計畫住宅區申請設置農作"
+  },
+  {
+   "source_id": "rmis-interpretations",
+   "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=6102",
+   "serial": null,
+   "fetched_at": "2026-12-03T00:26:33+08:00",
+   "source_key": "rmis:6102"
   }
  ],
  "first_seen": "2026-11-22T07:39:13+08:00",
- "last_synced": "2026-11-22T07:39:13+08:00",
+ "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "flags_in": [],
  "validity": {
