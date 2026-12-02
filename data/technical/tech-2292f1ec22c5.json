@@ -1,0 +1,46 @@
+{
+ "id": "tech-2292f1ec22c5",
+ "source_key": "datamoa:740:e735b7abed23c269",
+ "title": "竹筍友善栽培管理",
+ "series": "技術專刊",
+ "issue": "技術專刊115-2(NO.184)",
+ "agency_id": "tndais",
+ "authors": "林國詞、張為斌、黃瑞彰 (按筆畫順序)",
+ "date": "2026-11",
+ "abstract": null,
+ "url": "https://www.tndais.gov.tw/redirect_files.php?link=IJB58OJKh4oINhBQUv66XzSuzOrVll5e1PoQWGEqualWGEqualFM7XTPUC4JPsHIu0KeKEVqkltFw6O0pTQQEmJLnhiQIEsrlrfv&file_name=sGzmlkKBTD58oBSejsWGEqualv5ELD17rINfc3OUfTNjsdWq33",
+ "isbn": "978-626-446-099-6",
+ "gpn": "1011501581",
+ "pages": "27頁",
+ "doc_class": "technical",
+ "license": "政府資料開放授權條款（書目資料）；出版品全文著作權依原發布機關",
+ "dataset": {
+  "unit_id": "740",
+  "title": "臺南區農業改良場技術專刊目錄",
+  "url": "https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?UnitId=740"
+ },
+ "raw": {
+  "編號": "技術專刊115-2(NO.184)",
+  "題目": "竹筍友善栽培管理",
+  "作者": "林國詞、張為斌、黃瑞彰 (按筆畫順序)",
+  "出版日期年月": "11511",
+  "頁數": "27頁",
+  "定價": "100",
+  "政府出版品編號GPN": "1011501581",
+  "ISBN": "978-626-446-099-6",
+  "連結位址1PDF": "https://www.tndais.gov.tw/redirect_files.php?link=IJB58OJKh4oINhBQUv66XzSuzOrVll5e1PoQWGEqualWGEqualFM7XTPUC4JPsHIu0KeKEVqkltFw6O0pTQQEmJLnhiQIEsrlrfv&file_name=sGzmlkKBTD58oBSejsWGEqualv5ELD17rINfc3OUfTNjsdWq33"
+ },
+ "sources": [
+  {
+   "source_id": "datamoa-publications",
+   "url": "https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?UnitId=740",
+   "fetched_at": "2026-12-03T00:21:09+08:00"
+  }
+ ],
+ "content_hash": "871febee2b1c988d0a2e31b0e322421d6020bd538e5fce08a813894874086276",
+ "last_synced": "2026-12-03T00:21:19+08:00",
+ "first_seen": "2026-12-03T00:21:19+08:00",
+ "topics": [
+  "mgmt"
+ ]
+}
