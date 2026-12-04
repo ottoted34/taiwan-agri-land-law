@@ -32,11 +32,13 @@ process.stdin.on("end", () => {
         if (!line.trim()) continue;
         try {
           const e = JSON.parse(line);
-          if (e.type !== "user" || !e.message) continue;
+          if (e.type !== "user" || !e.message || e.isMeta) continue;
           const c = e.message.content;
           const text = typeof c === "string" ? c
             : Array.isArray(c) ? c.filter((x) => x.type === "text").map((x) => x.text).join(" ") : "";
-          if (text.trim() && !text.startsWith("<")) prompts.push(text.trim().replace(/\s+/g, " ").slice(0, 200));
+          // 只排除系統自動產生的訊息，使用者自己用標籤寫的指示照樣保留
+          const synthetic = /^\s*<(command-name|command-message|command-args|local-command-stdout|local-command-stderr|system-reminder)\b/.test(text);
+          if (text.trim() && !synthetic) prompts.push(text.trim().replace(/\s+/g, " ").slice(0, 200));
         } catch (_) {}
       }
     }
