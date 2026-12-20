@@ -46,7 +46,7 @@ export default function Sources() {
         <tbody>{s.registry.sources.map((x) => { const src = x as Record<string, string>; const [l, c] = AUDIT[src.audit_status] || [src.audit_status, ""]; const a = s.audit[src.id];
           return <tr key={src.id}><td>{src.url ? <ExtLink href={src.url}>{src.name}</ExtLink> : src.name}</td><td className="small">{src.agency}</td>
             <td><span className={`status-dot ${c}`} /> {l}</td><td className="small">{src.content}{src.note && <div className="muted">{src.note}</div>}{src.coverage && <div className="muted">涵蓋：{src.coverage}</div>}</td>
-            <td className="small">{a ? <>{a.reachable === true ? "可連線" : a.reachable === false ? `無法連線${a.error ? "（" + a.error + "）" : ""}` : "未連線檢查"}{a.robots_allowed === false && "；robots 不允許"}<div className="tiny muted">{dt(a.checked_at)}</div></> : "—"}</td></tr>; })}</tbody></table></div>
+            <td className="small">{a ? <>{a.reachable === true ? "可連線" : a.reachable === false ? `無法連線${a.error ? "（" + a.error + "）" : ""}` : a.robots_allowed === null ? "無法確認 robots.txt 規則，已暫停檢查" : "未連線檢查"}{a.robots_allowed === false && "；robots 不允許"}<div className="tiny muted">{dt(a.checked_at)}</div></> : "—"}</td></tr>; })}</tbody></table></div>
     </Section>
     <Section title="農業部機關盤點與本站收錄筆數">
       <p className="small muted">依農業部「所屬機關(構)職掌」頁面建立名錄。筆數僅為本站收錄數，非機關資料總數；官方頁面未載明發文機關之函釋（約半數）不計入各機關筆數。法規由法務部全國法規資料庫統一取得，不分機關計算。</p>

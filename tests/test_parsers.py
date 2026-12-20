@@ -20,6 +20,15 @@ def test_roc_dates():
     assert roc_to_iso("115/2/30") is None
 
 
+def test_gregorian_dates_in_official_text():
+    assert roc_to_iso("修正日期：2026年7月28日") == "2026-07-28"
+    assert roc_to_iso("２０２４／０２／２９") == "2024-02-29"
+    assert roc_to_iso("2025.02.29") is None
+    assert roc_to_iso("公告20260728施行") == "2026-07-28"
+    assert roc_to_iso("12026/07/28") is None
+    assert roc_to_iso("115/07/280") is None
+
+
 def test_docno_normalisation():
     assert normalize_docno("農保規字第 1150230515 號") == "農保規字第1150230515號"
     assert normalize_docno("農企字第１０１０７３１３８３號") == "農企字第1010731383號"

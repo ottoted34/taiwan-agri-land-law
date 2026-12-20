@@ -1,5 +1,5 @@
 """農業部農村發展及水土保持署「農地及農舍法規檢索系統」(RMIS).
-Public pages, no robots.txt restrictions (checked at runtime on every run).
+Access is checked against robots.txt on every run.
 Three collectors share the parsers below:
   RmisInterpretations : 最新解釋函列表 (NewsList, full archive since 民國89) + NewsDetail full text
   RmisLaws            : 法規目錄 / 法規內容 / 歷史沿革 (incl. administrative rules not in MOJ)
@@ -303,7 +303,7 @@ class RmisLaws(Collector):
         try:
             entries = parse_directory(self.client.get(BASE + "Directory.aspx", expect_html=True).text)
         except SourceError as e:
-            res.status, res.complete, res.errors = "failed", False, [str(e)]
+            res.status, res.complete, res.errors = e.kind, False, [str(e)]
             return res
         local = [e for e in entries if not e["external"]]
         if len(local) < 5:

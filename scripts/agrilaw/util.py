@@ -56,9 +56,9 @@ def cn_to_int(s: str) -> int | None:
     return total + section + num
 
 
-_ROC_PATTERNS = [
-    re.compile(r"(?:民國)?\s*(\d{2,3})\s*[年/.\-]\s*(\d{1,2})\s*[月/.\-]\s*(\d{1,2})\s*日?"),
-]
+_DATE_PARTS = r"\s*[年/.\-]\s*(\d{1,2})\s*[月/.\-]\s*(\d{1,2})(?!\d)"
+_GREGORIAN_DATE = re.compile(r"(?<!\d)((?:19|20)\d{2})" + _DATE_PARTS)
+_ROC_DATE = re.compile(r"(?<!\d)(\d{2,3})" + _DATE_PARTS)
 
 
 def roc_to_iso(text: str | None) -> str | None:
@@ -66,22 +66,16 @@ def roc_to_iso(text: str | None) -> str | None:
     if not text:
         return None
     t = nfkc(text).translate(FW_DIGITS)
-    m = re.search(r"(19|20)\d{2}-\d{1,2}-\d{1,2}", t)
+    # Require complete digit groups so 2026年 cannot become ROC year 026.
+    m = _GREGORIAN_DATE.search(t)
+    if not m:
+        m = re.search(r"(?<!\d)((?:19|20)\d{2})(\d{2})(\d{2})(?!\d)", t)
     if m:
-        y, mo, d = (int(x) for x in m.group(0).split("-"))
-        return _safe(y, mo, d)
-    m = re.search(r"\b(19|20)(\d{2})(\d{2})(\d{2})\b", t)
+        return _safe(*map(int, m.groups()))
+    m = re.search(r"(?<!\d)(\d{3})(\d{2})(\d{2})(?!\d)", t) or _ROC_DATE.search(t)
     if m:
-        return _safe(int(m.group(1) + m.group(2)), int(m.group(3)), int(m.group(4)))
-    m = re.search(r"(?<!\d)(\d{2,3})(\d{2})(\d{2})(?!\d)", t)
-    if m and len(m.group(0)) == 7:
-        return _safe(int(m.group(1)) + 1911, int(m.group(2)), int(m.group(3)))
-    for p in _ROC_PATTERNS:
-        m = p.search(t)
-        if m:
-            y = int(m.group(1))
-            y = y + 1911 if y < 1000 else y
-            return _safe(y, int(m.group(2)), int(m.group(3)))
+        y, mo, d = map(int, m.groups())
+        return _safe(y + 1911, mo, d)
     return None
 
 

@@ -6,6 +6,22 @@
 
 > **非官方網站聲明**：本網站為非官方農業法規及技術資訊整理平台，並非農業部或其他政府機關官方網站。資料僅供檢索與研究參考，實際法律適用及行政處分仍應以主管機關現行正式資料與個案審認為準。
 
+## 搜尋範例
+
+| 想查的資料 | 輸入範例 |
+|---|---|
+| 法規中的特定條文 | `農業發展條例第八條之一` |
+| 特定日期的函釋 | `115/7/28` 或 `2026年7月28日` |
+| 同時限定主題和日期 | `資材室 2026年7月28日` |
+
+日期請加上年月日或分隔符號。單獨輸入 7 至 12 位數字時，系統會視為發文字號。範例只說明查詢方式，實際結果取決於已收錄資料。
+
+## English overview
+
+This independent, unofficial project helps people research agricultural land use and facility permits in Taiwan. Search in Traditional Chinese across statutes, agency interpretations and agricultural publications. Compare amendments and follow links to official sources. The site labels official, automatically inferred and manually reviewed references separately.
+
+Municipal coverage currently includes Taichung. Check the original government documents before relying on a result. The [maintenance guide](docs/maintenance.md) explains how to check when each source last synced successfully.
+
 ## 功能
 
 - 法規、函釋、農業技術資料交叉搜尋（關鍵字、發文字號、法規＋條號、民國／西元日期、同義詞）

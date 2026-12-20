@@ -26,7 +26,7 @@ export const getSources = () => load<SourcesData>("sources.json");
 
 export interface SourcesData {
   registry: { last_reviewed: string; sources: Record<string, unknown>[] };
-  audit: Record<string, { reachable: boolean | null; robots_allowed?: boolean; http_status?: number; error?: string; checked_at: string }>;
+  audit: Record<string, { reachable: boolean | null; robots_allowed?: boolean | null; http_status?: number; error?: string; checked_at: string }>;
   audit_checked_at?: string;
   agencies: { id: string; name: string; short?: string; level: string; priority: number; official_site: string | null; relevance?: string; note?: string }[];
   historical: { reorg_date: string; mappings: { historical: string; aliases?: string[]; successor: string; note?: string }[] };
