@@ -11,3 +11,13 @@
   1. 向 GitHub Support 申請清除 PR 引用之舊提交（14 個 refs/pull）與快取檢視。
   2. 擁有者本機舊 clone 須 `git fetch origin && git reset --hard origin/main`，不可以舊歷史推送。
 - 注意事項：舊提交 SHA 已失效；任何人以舊 clone push 都可能讓名冊回到歷史中。
+
+## 2026-12-20 15:09　GitHub Support 清除申請已送出
+- 目標：清除 PR 引用（#1–#14）之舊提交與快取檢視中的人員名冊個資。
+- 已完成：以 ottoted34 帳號向 GitHub Support 送出敏感資料清除工單（回覆寄至擁有者 Gmail）；工單未寫出實際個資內容。已確認 repo 無 fork，PR 描述與留言無引用名冊內容。
+- 決策與理由：依 GitHub 支援頁面指引，改寫歷史後殘留之 PR refs 須由 Support 處理。
+- 待辦／下一步：
+  1. 等候 GitHub Support 回覆並依指示配合（可能刪除部分 PR）。
+  2. 擁有者本機舊 clone 仍須 fetch + reset，處理前不可 push。
+  3. 擁有者送出 Claude for OSS 申請。
+- 注意事項：Support 完成前，舊 SHA 仍可能可直接開啟。
