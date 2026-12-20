@@ -35,6 +35,15 @@ describe("query parsing", () => {
     expect(searchInterps(prepInterps([it1, it2]), parseQuery("115/7/28", syn, names)).length).toBe(1);
     expect(roc("2026-07-28")).toBe("115/07/28");
   });
+  it("matches full-width Gregorian dates alongside keywords and preserves document numbers", () => {
+    const q = parseQuery("資材室 ２０２６年７月２８日", syn, names);
+    expect(q.date).toBe("2026-07-28");
+    const other = { ...it1, id: "other", d: "2026-07-27" };
+    expect(searchInterps(prepInterps([it1, other]), q).map(h => h.r.id)).toEqual(["a"]);
+    expect(rocToIso("2024年2月29日")).toBe("2024-02-29");
+    expect(rocToIso("2025年2月29日")).toBeNull();
+    expect(parseQuery("20260728", syn, names).docno).toBe("20260728");
+  });
   it("AND semantics across terms", () => {
     expect(searchInterps(prepInterps([it1, it2]), parseQuery("菇類 起造人", syn, names)).map((h) => h.r.id)).toEqual(["b"]);
     expect(searchInterps(prepInterps([it1, it2]), parseQuery("菇類 資材室", syn, names)).length).toBe(0);

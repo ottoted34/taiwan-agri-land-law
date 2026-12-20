@@ -12,8 +12,8 @@ export function rocToIso(t: string): string | null {
   const s = t.normalize("NFKC");
   let m = s.match(/^(?:民國)?(\d{2,3})[年/.\-](\d{1,2})[月/.\-](\d{1,2})日?$/);
   if (m) return iso(+m[1] + 1911, +m[2], +m[3]);
-  m = s.match(/^(19|20)(\d{2})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-  if (m) return iso(+(m[1] + m[2]), +m[3], +m[4]);
+  m = s.match(/^((?:19|20)\d{2})[年/.\-](\d{1,2})[月/.\-](\d{1,2})日?$/);
+  if (m) return iso(+m[1], +m[2], +m[3]);
   return null;
 }
 function iso(y: number, m: number, d: number) {

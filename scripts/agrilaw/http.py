@@ -47,7 +47,7 @@ class Client:
         self.retries = retries
         self.respect_robots = respect_robots
         self._last: dict[str, float] = {}
-        self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self._robots: dict[str, urllib.robotparser.RobotFileParser | int | str] = {}
         self.requests_made = 0
 
     def robots_allowed(self, url: str) -> bool:
@@ -57,26 +57,32 @@ class Client:
         host = f"{p.scheme}://{p.netloc}"
         if host not in self._robots:
             rp = urllib.robotparser.RobotFileParser()
-            got = False
+            reason = ""
             for attempt in range(3):
                 try:
                     r = self.s.get(host + "/robots.txt", timeout=max(self.timeout, 60))
                     if r.status_code == 200:
                         rp.parse(r.text.splitlines())
                     elif r.status_code in (401, 403):
-                        rp.disallow_all = True
-                    elif r.status_code >= 500:
-                        raise requests.RequestException(f"HTTP {r.status_code}")
-                    else:  # 404 etc. -> no restrictions published
+                        self._robots[host] = r.status_code
+                        break
+                    elif r.status_code not in (404, 410):
+                        raise requests.HTTPError(response=r)
+                    else:  # 404/410 -> no restrictions published
                         rp.allow_all = True
-                    got = True
+                    self._robots[host] = rp
                     break
-                except requests.RequestException:
-                    time.sleep(5 * (attempt + 1))
-            self._robots[host] = rp if got else None
+                except requests.RequestException as exc:
+                    reason = f"HTTP {exc.response.status_code}" if exc.response is not None else type(exc).__name__
+                    if attempt < 2:
+                        time.sleep(5 * (attempt + 1))
+            else:
+                self._robots[host] = reason
         rp = self._robots[host]
-        if rp is None:
-            raise SourceUnavailable(f"robots.txt unreachable for {host}")
+        if isinstance(rp, str):
+            raise SourceUnavailable(f"robots.txt unreachable for {host}: {rp}")
+        if isinstance(rp, int):
+            return False
         return rp.can_fetch(UA, url)
 
     def _wait(self, host: str) -> None:
@@ -89,7 +95,10 @@ class Client:
 
     def get(self, url: str, timeout: float | None = None, expect_html: bool = False) -> Response:
         if not self.robots_allowed(url):
-            raise RobotsDisallowed(url)
+            p = urlparse(url)
+            rp = self._robots.get(f"{p.scheme}://{p.netloc}")
+            reason = f"robots.txt HTTP {rp}" if isinstance(rp, int) else "robots.txt rule"
+            raise RobotsDisallowed(f"{reason}: {url}")
         host = urlparse(url).netloc
         err: Exception | None = None
         for attempt in range(self.retries + 1):

@@ -3,11 +3,9 @@ so a source that was blocked or offline is automatically re-evaluated instead of
 abandoned forever. It never downloads content from sources that disallow robots."""
 from __future__ import annotations
 
-from urllib.parse import urlparse
-
 import requests
 
-from ..http import UA
+from ..http import SourceUnavailable
 from ..paths import CONFIG
 from ..util import load_yaml, now_iso
 from .base import CollectResult, Collector
@@ -18,26 +16,15 @@ class SourceAudit(Collector):
     kind = "audit"
 
     def collect(self, mode: str) -> CollectResult:
-        import urllib.robotparser
         res = CollectResult(self.source_id, self.kind)
         reg = load_yaml(CONFIG / "sources" / "registry.yaml")["sources"]
-        robots_cache: dict = {}
         for src in reg:
             url = src.get("probe_url") or src.get("url")
             if not url:
                 continue
-            host = urlparse(url).netloc
             entry = {"source_id": src["id"], "url": url, "checked_at": now_iso()}
             try:
-                if host not in robots_cache:
-                    rr = self.client.s.get(f"https://{host}/robots.txt", timeout=25)
-                    rp = urllib.robotparser.RobotFileParser()
-                    if rr.status_code == 200:
-                        rp.parse(rr.text.splitlines())
-                    else:
-                        rp.allow_all = True
-                    robots_cache[host] = rp
-                allowed = robots_cache[host].can_fetch(UA, url)
+                allowed = self.client.robots_allowed(url)
                 entry["robots_allowed"] = allowed
                 if allowed:
                     r = self.client.s.get(url, timeout=30)
@@ -46,13 +33,10 @@ class SourceAudit(Collector):
                     entry["reachable"] = r.status_code < 400
                 else:
                     entry["reachable"] = None
-            except requests.RequestException as e:
-                robots_cache.setdefault(host, None)
-                entry["reachable"] = False
-                entry["error"] = type(e).__name__
-            except AttributeError:  # cached None robots (host unreachable)
-                entry["reachable"] = False
-                entry["error"] = "host unreachable"
+            except SourceUnavailable as exc:
+                entry.update(robots_allowed=None, reachable=None, error=str(exc))
+            except requests.RequestException as exc:
+                entry.update(reachable=False, error=type(exc).__name__)
             res.records.append(entry)
         res.requests = self.client.requests_made
         return res
