@@ -35,21 +35,37 @@ def test_talis_merges_into_existing_rmis_letter(data_dir):
     assert len(list(Store(paths.INTERP).all())) == 1
 
 
+def test_forest_fee_not_imported(data_dir):
+    client = FakeClient()
+    log = Run("daily", client=client, only=["forest-interpretations"]).execute()
+    assert log["sources"][0]["added"] == 0
+    assert not any("/0000062/" in url for url in client.calls)
+
+
 def test_forest_new_letter_and_outage(data_dir):
-    log = Run("daily", client=FakeClient(), only=["forest-interpretations"]).execute()
+    def change_topic(html):
+        return html.replace("山坡地開發利用回饋金繳交辦法", "森林法").replace("山坡地開發利用回饋金", "林業設施容許使用")
+
+    client = FakeClient(mutate={
+        "https://www.forest.gov.tw/0000062": change_topic,
+        "https://www.forest.gov.tw/0000062/0001089": change_topic,
+    })
+    log = Run("daily", client=client, only=["forest-interpretations"]).execute()
     s = log["sources"][0]
     assert s["status"] == "ok" and s["added"] == 1
     rec = next(Store(paths.INTERP).all())
     assert rec["docno"] == "農林業字第1152440541號" and rec["date"] == "2026-10-01"
     assert rec["sources"][0]["url"] == "https://www.forest.gov.tw/0000062/0001089"
-    assert rec["category"] == "森林產業組／山坡地開發利用回饋金繳交辦法"
+    assert rec["category"] == "森林產業組／森林法"
     log = Run("daily", client=FakeClient(down=["forest.gov.tw"]), only=["forest-interpretations"]).execute()
     assert log["sources"][0]["status"] == "failed"
     assert Store(paths.INTERP).get(rec["id"])["content"] == rec["content"]
 
 
 def test_forest_filter_is_narrow():
-    assert forest_relevant({"law": "山坡地開發利用回饋金繳交辦法", "subject": "回饋金疑義"})
+    assert not forest_relevant({"law": "山坡地開發利用回饋金繳交辦法", "subject": "農業用地疑義"})
+    assert not forest_relevant({"law": "森林法", "subject": "山坡地回饋金疑義"})
+    assert forest_relevant({"law": "森林法", "subject": "山坡地造林疑義"})
     assert forest_relevant({"law": "森林法", "subject": "林業用地作林業設施容許使用疑義"})
     assert not forest_relevant({"law": "森林法", "subject": "國有林產物處分疑義"})
     assert not forest_relevant({"law": "野生動物保育法", "subject": "保育類野生動物飼養疑義"})

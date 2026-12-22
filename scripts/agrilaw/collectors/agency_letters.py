@@ -18,7 +18,7 @@ TALIS = "https://talis.moa.gov.tw/age/"
 TALIS_LIST = TALIS + "Page/List?group=Regulation&category=Explanation"
 
 # 林保署函釋以野生動物保育、林產等為多；只收錄與農地審查相關者（列表之法規名稱＋主旨比對；2026-10-30 擁有者指定）
-FOREST_KEYWORDS = ["山坡地", "林業用地", "農業用地", "農牧用地", "容許使用", "林業設施", "農業設施", "回饋金"]
+FOREST_KEYWORDS = ["山坡地", "林業用地", "農業用地", "農牧用地", "容許使用", "林業設施", "農業設施"]
 
 
 def _lines(node) -> str:
@@ -71,6 +71,9 @@ def parse_forest_detail(html: str) -> dict | None:
 
 def forest_relevant(row: dict) -> bool:
     t = row.get("law", "") + row.get("subject", "")
+    # 排除整類，即使主旨同時提及農業用地或容許使用。
+    if re.search(r"山坡地(?:開發利用|開發|利用)?回饋金", re.sub(r"\s+", "", t)):
+        return False
     return any(k in t for k in FOREST_KEYWORDS)
 
 
