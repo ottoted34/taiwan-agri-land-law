@@ -25,6 +25,7 @@ export default function Home() {
         </div>
       </form>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
+      <p><Link to="/afa">農糧署函釋專區 → 查農授糧字函、追查縣市政府相關引文</Link></p>
     </section>
 
     <div className="callout" style={{ margin: "16px 0" }}>{DISCLAIMER}</div>

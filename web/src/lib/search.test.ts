@@ -1,3 +1,4 @@
+import { afaEntries, matches } from "./afa";
 import { describe, expect, it } from "vitest";
 import { highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
@@ -69,5 +70,25 @@ describe("query parsing", () => {
   it("highlights", () => {
     const parts = highlight("申請農業資材室容許使用", parseQuery("資材室", syn, names).terms);
     expect(parts.some(([t, m]) => m && t.includes("資材室"))).toBe(true);
+  });
+});
+
+
+describe("農糧引文追查", () => {
+  const a = { ...it1, c: "農糧企字第 ０９３１０１８２７５ 號函，農糧企字第0931018275號函" };
+  const b = { ...it2, c: "溫室開口參見農糧企字0931018275號" };
+  it("合併同文號並保留各引用來源", () => {
+    const entries = afaEntries([a, b]);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].citations.map(c => c.source.id)).toEqual(["a", "b"]);
+    expect(matches(entries[0], "溫室")).toBe(true);
+    expect(matches(entries[0], "0931018275")).toBe(true);
+  });
+  it("已收錄文號排除於僅見引用，保留不同字頭", () => {
+    const other = { ...it2, no: "農授糧字第0931018275號" };
+    expect(afaEntries([a, other]).map(e => e.group)).toEqual(["cited", "delegated"]);
+    const original = { ...it1, agid: "afa", no: "農糧企字第0931018275號" };
+    expect(afaEntries([a, other, original]).map(e => e.group)).toEqual(["delegated", "agency"]);
+    expect(afaEntries([{ ...original, agid: "moa" }])[0].group).toBe("prefix");
   });
 });

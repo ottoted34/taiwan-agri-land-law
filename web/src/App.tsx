@@ -1,3 +1,4 @@
+import Afa from "./pages/Afa";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { DISCLAIMER } from "./components/ui";
@@ -41,6 +42,7 @@ export default function App() {
     <main id="content">
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/afa" element={<Afa />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/laws" element={<LawList />} />
         <Route path="/law/:id" element={<LawPage />} />

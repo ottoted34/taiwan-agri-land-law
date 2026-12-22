@@ -69,6 +69,7 @@ export default function SearchPage() {
       </div>
     </form>
     <QueryInfo pq={pq} man={man} />
+    {showInterp && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
     <div className="layout-search">
       <aside className="card filters" aria-label="篩選條件">
         <details open={wide}><summary><strong>篩選條件</strong>{activeFilters > 0 && <span className="tag neutral" style={{ marginLeft: 6 }}>已套用 {activeFilters}</span>}</summary>
