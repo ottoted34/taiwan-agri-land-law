@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import date
 from urllib.parse import urljoin
 
 from ..articles import article_key, article_label, split_fulltext_articles
@@ -195,6 +196,15 @@ def interp_record(rmis_id: int, d: dict, list_row: dict | None) -> dict:
     }
 
 
+def archive_window(last: int, recent: int, day: date, size: int = 10) -> range:
+    """Daily catch-up independent of weekly crawl failures. Skip recent pages."""
+    if last <= recent:
+        return range(0)
+    blocks = (last - recent + size - 1) // size
+    start = recent + 1 + (day.toordinal() % blocks) * size
+    return range(start, min(start + size, last + 1))
+
+
 class RmisInterpretations(Collector):
     source_id = "rmis-interpretations"
     kind = "interpretation"
@@ -218,6 +228,10 @@ class RmisInterpretations(Collector):
         pages = range(2, (last or 1) + 1) if mode in ("weekly", "monthly", "full") else range(2, daily_pages + 1)
         res.complete = mode in ("weekly", "monthly", "full")
         full_crawl = res.complete
+        if mode == "daily" and last and last > daily_pages:
+            window = archive_window(last, daily_pages, date.fromisoformat(now_iso()[:10]))
+            pages = [*pages, *window]
+            res.notes.append(f"每日輪查歷史列表第 {window.start} 至 {window.stop - 1} 頁")
         empty_pages = []
         for p in pages:
             got = []
@@ -227,12 +241,12 @@ class RmisInterpretations(Collector):
                 except SourceError as e:
                     res.errors.append(f"page {p}: {e}")
                     break
-                if got or p == last:
+                if got:
                     break
                 # the server intermittently answers「目前無資料可顯示」for valid pages: retry with a fresh session
                 self.client.s.cookies.clear()
                 time.sleep(5 * (attempt + 1))
-            if not got and p != last:
+            if not got:
                 empty_pages.append(p)
             rows.extend(got)
         if empty_pages:  # second pass after a pause: the empty blocks are usually transient on the server
@@ -252,7 +266,8 @@ class RmisInterpretations(Collector):
             empty_pages = still
         if empty_pages:
             res.complete = False
-            res.notes.append(f"列表第 {', '.join(map(str, empty_pages[:20]))} 頁重試後仍無資料（官方伺服器回應「目前無資料可顯示」），本次不視為完整比對")
+            res.status = "partial"
+            res.notes.append(f"列表第 {', '.join(map(str, empty_pages[:20]))} 頁重試後仍無資料，本次不視為完整比對")
         seen_ids, uniq_rows = set(), []
         for r in rows:
             if r["rmis_id"] not in seen_ids:

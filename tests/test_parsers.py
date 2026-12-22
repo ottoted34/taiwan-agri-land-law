@@ -122,3 +122,13 @@ def test_datamoa_dates_and_personal_data_guard():
     assert _ym("105年6月") == "2016-06"
     assert _ym("2017-11-01") == "2017-11-01"
     assert {"姓名", "電子信箱"} <= PERSONAL_FIELDS
+
+
+def test_archive_rotation():
+    from datetime import date, timedelta
+    from agrilaw.collectors.rmis import archive_window
+
+    windows = [archive_window(174, 3, date(2026, 12, 22) + timedelta(days=i)) for i in range(18)]
+    assert all(len(w) <= 10 for w in windows)
+    assert sorted(p for w in windows for p in w) == list(range(4, 175))
+    assert not archive_window(3, 3, date.today())

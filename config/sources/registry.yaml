@@ -39,7 +39,7 @@ sources:
     robots: 無 robots.txt（HTTP 404），未限制
     coverage: 系統自述「僅提供通案性質之函釋查詢」；個案函復不在此系統
     license: 政府機關公文（著作權法第9條）；網站另有政府網站資料開放宣告
-    auto_update: daily（前3頁）／weekly（全部列表）／monthly（全部明細重新比對）
+    auto_update: daily（前3頁及輪查最多10頁歷史列表）／weekly（全部列表）／monthly（全部明細重新比對）
     audit_status: synced_full
     collector: rmis_interpretations
   - id: rmis-laws

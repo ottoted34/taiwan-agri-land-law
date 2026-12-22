@@ -92,3 +92,19 @@ describe("農糧引文追查", () => {
     expect(afaEntries([{ ...original, agid: "moa" }])[0].group).toBe("prefix");
   });
 });
+
+it("保留他機關提及的脈絡及已收錄函的反向引用", () => {
+  const a = { ...it1, c: "依農糧 署表示，消毒室宜設於一樓。農糧企字第0931018275號函" };
+  const b = { ...it2, agid: "afa", no: "農糧企字第0931018275號" };
+  const entries = afaEntries([a, b]);
+  expect(entries.map(e => e.group)).toEqual(["mention", "agency"]);
+  expect(entries[0].context).toContain("消毒室");
+  expect(entries[1].citations[0].source.id).toBe(a.id);
+  expect(matches(entries[1], "消毒室")).toBe(true);
+});
+
+it("同號不同來源均顯示引用，不把同號文件當成外部引用", () => {
+  const no = "農授糧字第1070225404號";
+  const rows = afaEntries([{ ...it1, no, c: no }, { ...it2, no }, { ...it1, id: "c", c: no }]);
+  expect(rows.map(e => e.citations.map(c => c.source.id))).toEqual([["c"], ["c"]]);
+});

@@ -1,0 +1,33 @@
+import re
+
+from agrilaw import afa_review as review
+from fakeclient import FakeClient
+
+
+def test_numbers():
+    assert review.numbers("農糧 企字第０９３１０１８２７５號、農糧企字0931018275號") == ["農糧企字第0931018275號"]
+    assert not review.numbers("府農字第0931018275號、農糧企字第1234567890123號")
+
+
+def test_local_links(fixtures):
+    url = "https://law.taichung.gov.tw/LawContent.aspx?id=GL000357"
+    page = (fixtures / "local/taichung_lawcontent_GL000357.html").read_text()
+    hits = list(review.links(page, url))
+    assert any("FileID=133904" in link and pdf for link, pdf in hits)
+    assert all("UseManual" not in link for link, _ in hits)
+    assert not list(review.links('<a href="https://example.org/a.pdf">農糧署函釋</a>', url))
+
+
+def test_review_queue(tmp_path, monkeypatch):
+    monkeypatch.setattr(review, "INTERP", tmp_path)
+    (tmp_path / "one.json").write_text('{"docno":"農糧企字第0931018275號"}')
+    root = "https://law.taichung.gov.tw/index"
+    client = FakeClient({re.escape(root): '<html>農糧企字第0931018275號<a href="a.pdf">農糧函釋</a></html>',
+                         re.escape("https://law.taichung.gov.tw/a.pdf"): b"%PDF-test"})
+    monkeypatch.setattr(review, "pdf_pages", lambda raw: [(2, "ocr", "農授糧字第1070225404號")])
+    report = []
+    review.scan(client, [root, root], [], report)
+    assert len(report) == 2
+    assert report[0]["candidates"][0]["indexed"]
+    assert report[1]["page"] == 2 and not report[1]["candidates"][0]["indexed"]
+    assert report[1]["method"] == "ocr"

@@ -1,0 +1,111 @@
+"""Collect only candidate document numbers. Never publish unreviewed texts or OCR."""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+from .html import soup
+from .http import Client, SourceError
+from .paths import CONFIG, INTERP
+from .util import load_yaml
+
+NUMBER = re.compile(r"(農(?:授糧|糧[一-龥]{0,3}?)字)第?([0-9]{7,12})(?![0-9])")
+TOPIC = re.compile(r"函釋|解釋函|農糧|農授糧|農業設施|農作產銷|容許使用|農舍|農業用地")
+
+
+def numbers(text):
+    text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+    return sorted({f"{prefix}第{digits}號" for prefix, digits in NUMBER.findall(text)})
+
+
+def pdf_pages(raw):
+    if not raw.startswith(b"%PDF-") or len(raw) > 20_000_000:
+        raise ValueError("格式錯誤或 PDF 超過 20 MB")
+
+    def run(*args, data=raw):
+        return subprocess.run(args, input=data, capture_output=True, check=True, timeout=45).stdout
+
+    text = run("pdftotext", "-enc", "UTF-8", "-l", "81", "-", "-").decode()
+    pages = text.split("\f")
+    if pages[-1] == "":
+        pages.pop()
+    if not pages or len(pages) > 80:
+        raise ValueError("無法讀取或超過 80 頁，請分割後複核")
+    for i, page in enumerate(pages, 1):
+        yield i, "text", page
+        if len(re.findall("[一-龥]", page)) < 12 and not numbers(page):
+            png = run("pdftoppm", "-png", "-scale-to", "1900", "-singlefile", "-f", str(i), "-")
+            yield i, "ocr", run("tesseract", "stdin", "stdout", "-l", "chi_tra+eng",
+                                "--psm", "6", data=png).decode()
+
+
+def links(html, url):
+    doc = soup(html)
+    for a in doc.select("a[href]"):
+        dest = urljoin(url, a["href"]).split("#")[0]
+        if urlsplit(dest).netloc != urlsplit(url).netloc or not dest.startswith("https://"):
+            continue
+        label = a.get_text(strip=True) + a.get("title", "")
+        pdf = ".pdf" in (label + urlsplit(dest).path).lower()
+        if TOPIC.search(label) or (pdf and a.find_parent(id=re.compile("ulAnnFiles"))):
+            yield dest, pdf
+
+
+def approved_pages():
+    for county in load_yaml(CONFIG / "local/counties.yaml")["counties"]:
+        if county.get("auto_sync"):
+            for law in county["laws"]:
+                yield urljoin(county["law_system"], "LawContent.aspx?id=" + law["law_system_id"])
+
+
+def scan(client, roots, local_files, report):
+    known = set()
+    for path in INTERP.glob("*.json"):
+        known.update(numbers(json.loads(path.read_text())["docno"] or ""))
+
+    def record(source, page, method, text):
+        report.append(dict(source=source, page=page, method=method, candidates=[
+            dict(docno=no, indexed=no in known) for no in numbers(text)]))
+
+    seen = set()
+    queue = [(url, False, 0) for url in roots]
+    queue.extend((str(path), True, -1) for path in local_files)
+    for url, pdf, depth in queue:
+        if url in seen:
+            continue
+        seen.add(url)
+        try:
+            if depth == -1:
+                raw = Path(url).read_bytes()
+            else:
+                response = client.get(url, expect_html=not pdf)
+                if not pdf:
+                    doc = soup(response.text)
+                    record(url, None, "html", doc.get_text())
+                    if depth == 0:
+                        queue.extend((link, kind, 1) for link, kind in
+                                     list(dict.fromkeys(links(response.text, url)))[:10])
+                    continue
+                raw = response.content
+            for page, method, text in pdf_pages(raw):
+                record(url, page, method, text)
+        except (OSError, SourceError, subprocess.SubprocessError, ValueError) as exc:
+            report.append(dict(source=url, error=str(exc)))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--local", nargs="+", type=Path, help="只檢查本機 PDF")
+    args = parser.parse_args()
+    report = []
+    scan(Client(), [] if args.local else approved_pages(), args.local or [], report)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return int(any("error" in row for row in report))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
