@@ -51,6 +51,10 @@ def links(html, url):
             continue
         label = a.get_text(strip=True) + a.get("title", "")
         pdf = ".pdf" in (label + urlsplit(dest).path).lower()
+        # GLRS also lists DOC and ODT downloads alongside the relevant PDFs.
+        if not pdf and (urlsplit(dest).path.lower().endswith("download.ashx")
+                        or re.search(r"\.(?:docx?|odt|xlsx?|ods|zip)\b", label, re.I)):
+            continue
         if TOPIC.search(label) or (pdf and a.find_parent(id=re.compile("ulAnnFiles"))):
             yield dest, pdf
 

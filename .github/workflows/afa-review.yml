@@ -23,6 +23,23 @@ jobs:
       - name: Check approved sources and PDF attachments
         working-directory: scripts
         run: python -m agrilaw.afa_review > ../afa-review.json
+      - name: Summarize checks
+        if: always() && hashFiles('afa-review.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          rows = json.loads(Path("afa-review.json").read_text())
+          counts = Counter(row.get("method", "error") for row in rows)
+          candidates = {item["docno"] for row in rows for item in row.get("candidates", [])}
+          print(f"::notice::HTML {counts['html']}, PDF pages {counts['text']}, OCR {counts['ocr']}, "
+                f"errors {counts['error']}, distinct references {len(candidates)}")
+          for row in rows:
+              if "error" in row:
+                  detail = (row["source"] + " " + row["error"]).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error::{detail}")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

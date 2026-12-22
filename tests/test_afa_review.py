@@ -14,6 +14,7 @@ def test_local_links(fixtures):
     page = (fixtures / "local/taichung_lawcontent_GL000357.html").read_text()
     hits = list(review.links(page, url))
     assert any("FileID=133904" in link and pdf for link, pdf in hits)
+    assert not list(review.links('<a href="Download.ashx?FileID=4187">農業設施高度審查標準.doc</a>', url))
     assert all("UseManual" not in link for link, _ in hits)
     assert not list(review.links('<a href="https://example.org/a.pdf">農糧署函釋</a>', url))
 
