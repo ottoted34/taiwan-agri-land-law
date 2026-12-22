@@ -5,7 +5,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from .html import soup
-from .collectors.local_glrs import parse_glrs_category
+from .collectors.local_glrs import parse_glrs_category, parse_glrs_law
 from .scope import has_fee
 from .http import Client, SourceError
 from .paths import CONFIG
@@ -13,8 +13,8 @@ from .util import load_yaml, clean, now_iso
 
 OTHER = {
     "court": "https://judgment.judicial.gov.tw/FJUD/default.aspx",
-    "appeal": "https://appeal.moa.gov.tw/",
-    "moa": "https://www.moa.gov.tw/",
+    "appeal": "https://www.moa.gov.tw/ws.php?id=2514408",
+    "su": "https://web.law.ntpc.gov.tw/Su_search01.aspx",
     "open": "https://data.judicial.gov.tw/",
 }
 
@@ -68,6 +68,19 @@ def probe(pair):
                 if ("LawCategoryContentList" in dest and "media=" not in dest and
                         (label in ("下一頁","自治條例","自治規則","行政規則") or "page=" in dest) and dest not in todo):
                     todo.append(dest)
+        verified = []
+        for gid in load_yaml(CONFIG / "local/review.yaml").get(code, []):
+            url = urljoin(root, "LawContent.aspx?id=" + gid)
+            try:
+                page = client.get(url, expect_html=True)
+                law = parse_glrs_law(page.text, url)
+                if law and not has_fee(law["name"]):
+                    verified.append([gid, law["name"],law["modified_date"],law["status"],len(law["articles"]),law["docno_text"]])
+            except SourceError:
+                row.setdefault("missed",[]).append(gid)
+        row["verified"] = verified
+        if code in ("appeal","su"):
+            row["related"] = [(k,v) for k,v in links.items() if re.search("訴願|決定|查詢|行政救濟",v)][:18]
     except SourceError as exc:
         row["error"] = str(exc)
     return row
@@ -76,9 +89,9 @@ def probe(pair):
 def main():
     portals = load_yaml(CONFIG / "local/portals.yaml")
     with ThreadPoolExecutor(max_workers=6) as pool:
-        rows = list(pool.map(probe, {**portals, **OTHER}.items()))
-    for i in range(0,len(rows),3):
-        summary = "\n".join(f"{r['code']} {r.get('title','')} {r['pages']} {r.get('error','')} {str(r.get('routes',{}))[:380]} {r.get('candidates',{})} {r.get('categories',[])[:2]}" for r in rows[i:i+3])
+        rows = list(pool.map(probe, {**{k:portals[k] for k in ("NAN","KHH","TNN")}, **OTHER}.items()))
+    for r in rows:
+        summary = f"{r['code']} {r.get('title','')} {r.get('error','')} {r.get('verified')} {r.get('related')}"
         print("::notice::" + summary.replace("%","%25").replace("\n","%0A").replace("\r","%0D"))
     with open("inventory.json", "w") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
