@@ -5,6 +5,8 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from .html import soup
+from .collectors.local_glrs import parse_glrs_category
+from .scope import has_fee
 from .http import Client, SourceError
 from .paths import CONFIG
 from .util import load_yaml, clean, now_iso
@@ -31,7 +33,7 @@ def menu(html, url):
 
 def probe(pair):
     code, root = pair
-    client = Client(timeout=15, retries=0)
+    client = Client(timeout=12, retries=0, robots_timeout=12, robots_attempts=1)
     row = dict(code=code, url=root, checked=now_iso(), pages=0)
     try:
         home = client.get(root, expect_html=True)
@@ -41,8 +43,31 @@ def probe(pair):
         if cats:
             cat = client.get(cats[0], expect_html=True)
             row["pages"] += 1
-            links.update(menu(cat.text, cat.url)[1])
+            children = menu(cat.text, cat.url)[1]
+            links.update(children)
+            parts = [u for u,v in children.items() if "LawCategoryMain.aspx" in u and "CategoryID" in u and re.search("法規|自治|規章|行政規則", v)]
+            for part in parts[:3]:
+                sub = client.get(part, expect_html=True)
+                links.update(menu(sub.text, sub.url)[1])
+                row["pages"] += 1
+            row["categories"] = [(v,u.split("?")[-1]) for u,v in children.items() if "CategoryID" in u][:6]
         row["routes"] = {u:v for u,v in links.items() if re.search("農業|農林|農政|農務|訴願|裁判書|農經|農漁|農發", v)}
+        candidates = {}
+        row["candidates"] = candidates
+        todo = [u for u in row["routes"] if "LawCategory" in u]
+        for u in todo:
+            if row["pages"] >= 14:
+                break
+            response = client.get(u, expect_html=True)
+            row["pages"] += 1
+            for item in parse_glrs_category(response.text, u):
+                name = item["name"]
+                if not has_fee(name) and re.search("農業用地|農地|農業設施|農舍|容許使用|農作產銷", name):
+                    candidates[item["law_system_id"]] = name
+            for dest, label in menu(response.text, u)[1].items():
+                if ("LawCategoryContentList" in dest and "media=" not in dest and
+                        (label in ("下一頁","自治條例","自治規則","行政規則") or "page=" in dest) and dest not in todo):
+                    todo.append(dest)
     except SourceError as exc:
         row["error"] = str(exc)
     return row
@@ -52,8 +77,8 @@ def main():
     portals = load_yaml(CONFIG / "local/portals.yaml")
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(probe, {**portals, **OTHER}.items()))
-    for r in rows:
-        summary = f"{r['code']} {r.get('title','')} {r['pages']} {r.get('error','')} {str(r.get('routes',{}))[:200]}"
+    for i in range(0,len(rows),3):
+        summary = "\n".join(f"{r['code']} {r.get('title','')} {r['pages']} {r.get('error','')} {str(r.get('routes',{}))[:380]} {r.get('candidates',{})} {r.get('categories',[])[:2]}" for r in rows[i:i+3])
         print("::notice::" + summary.replace("%","%25").replace("\n","%0A").replace("\r","%0D"))
     with open("inventory.json", "w") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)

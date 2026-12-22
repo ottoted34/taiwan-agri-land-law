@@ -39,11 +39,14 @@ class Response:
 
 class Client:
     def __init__(self, min_interval: float = 1.5, timeout: float = 30, retries: int = 2,
-                 respect_robots: bool = True, session: requests.Session | None = None):
+                 respect_robots: bool = True, session: requests.Session | None = None,
+                 robots_timeout: float | None = None, robots_attempts: int = 3):
         self.s = session or requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9"})
         self.min_interval = min_interval
         self.timeout = timeout
+        self.robots_timeout = robots_timeout or max(timeout, 60)
+        self.robots_attempts = max(1, robots_attempts)
         self.retries = retries
         self.respect_robots = respect_robots
         self._last: dict[str, float] = {}
@@ -58,9 +61,9 @@ class Client:
         if host not in self._robots:
             rp = urllib.robotparser.RobotFileParser()
             reason = ""
-            for attempt in range(3):
+            for attempt in range(self.robots_attempts):
                 try:
-                    r = self.s.get(host + "/robots.txt", timeout=max(self.timeout, 60))
+                    r = self.s.get(host + "/robots.txt", timeout=self.robots_timeout)
                     if r.status_code == 200:
                         rp.parse(r.text.splitlines())
                     elif r.status_code in (401, 403):
@@ -74,7 +77,7 @@ class Client:
                     break
                 except requests.RequestException as exc:
                     reason = f"HTTP {exc.response.status_code}" if exc.response is not None else type(exc).__name__
-                    if attempt < 2:
+                    if attempt + 1 < self.robots_attempts:
                         time.sleep(5 * (attempt + 1))
             else:
                 self._robots[host] = reason
