@@ -40,7 +40,7 @@ Municipal coverage currently includes Taichung. Check the original government do
 | 農業部農村發展及水土保持署 農地及農舍法規檢索系統 | 通案函釋、行政規則、歷史沿革、法規對應函釋 | 每日／每週 |
 | 農業部 農業資料開放平臺 | 試驗研究機構出版品書目 | 每週 |
 | 臺中市政府主管法規共用系統 | 經審核列入之臺中市農地相關地方規定 | 每日 |
-| 農業部林業及自然保育署 公文函釋 | 山坡地、林業用地、林業設施等農地相關函釋（排除山坡地開發利用回饋金） | 每日／每週 |
+| 農業部林業及自然保育署 公文函釋 | 山坡地、林業用地、林業設施等農地相關函釋（排除各類回饋金） | 每日／每週 |
 | 農業綠能發展資訊網 函釋查詢 | 農業綠能函釋（與 RMIS 重複者合併） | 每日／每週 |
 
 完整盤點結果與限制：[docs/source-audit.md](docs/source-audit.md)、[docs/known-limitations.md](docs/known-limitations.md)

@@ -12,6 +12,7 @@ import traceback
 from collections import Counter
 
 from . import paths
+from .scope import excluded
 from .agencies import resolve
 from .articles import sort_key
 from .collectors.agency_letters import ForestLetters, TalisLetters
@@ -155,6 +156,11 @@ class Run:
             raise ValueError(sid)
         before = self.client.requests_made
         res = col.collect(self.mode)
+        # 保留原始列表鍵供缺漏檢查，篩選後才建立紀錄及法條關聯。
+        original_count = len(res.records)
+        res.records = [r for r in res.records if not excluded(res.kind, r)]
+        if original_count != len(res.records):
+            res.notes.append(f"排除回饋金資料 {original_count - len(res.records)} 筆")
         res.requests = self.client.requests_made - before
         stats = Counter()
         if res.status in ("failed", "robots_disallowed", "unavailable") or (not res.records and res.errors):
@@ -558,6 +564,8 @@ class Run:
                 official.add((r["docno"], None))
         keep = set()
         for it in items:
+            if excluded("interpretation", it):
+                continue
             docno = normalize_docno(it["docno"])
             date = it.get("date")
             if (docno, date) in official or (not date and (docno, None) in official):

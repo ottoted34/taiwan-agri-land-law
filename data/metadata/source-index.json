@@ -83,10 +83,6 @@
   "id": "itp-e9c7bf863b",
   "list_hash": "12d3fe26f8dc8b5e3366127a5b94e7894520d991fdee8632bb1b198047a81713"
  },
- "rmis:6086": {
-  "id": "itp-7ee701ded6",
-  "list_hash": "ec2157acedb9a8859f4bf7cf4ef347f2bb26b0d03f73eb28b86a8248bac7e348"
- },
  "rmis:6073": {
   "id": "itp-b0a1c647de",
   "list_hash": "a107807596881c0e4a74614a957733cef557c3d43a5bc6616609ea89023fd225"
@@ -138,10 +134,6 @@
  "rmis:6061": {
   "id": "itp-36ccb12559",
   "list_hash": "008423baf199b454678df65ff7e36217e2cdc1927b5274e87050e07a9a85a322"
- },
- "rmis:6080": {
-  "id": "itp-f09c982dbe",
-  "list_hash": "6f5b9c446c7cf6cdda682483db345c8628b56072c003a95012e0d75fce058d91"
  },
  "rmis:6047": {
   "id": "itp-bb4c08c864",
@@ -339,10 +331,6 @@
   "id": "itp-ba0f7eb636",
   "list_hash": "c103297693fc049fa92f863f1582f0342de35cb11e6e483150f8296a042b731f"
  },
- "rmis:5982": {
-  "id": "itp-0facec0f80",
-  "list_hash": "27f0d1a982c0e055f59944846361f9a6dc14bcd40a56aa31bdacbcc75816ae3f"
- },
  "rmis:6014": {
   "id": "itp-b9269229cc",
   "list_hash": "cffbc6ec8e2160f80e971db0f5a853eec586b6b70c90800d2069823135777d34"
@@ -370,14 +358,6 @@
  "rmis:5943": {
   "id": "itp-bd0b95ec32",
   "list_hash": "fd5ea6e92c11f16aa9dabb6641893e23b1a49ea669727406b7cce3ee3b0dc5d2"
- },
- "rmis:5980": {
-  "id": "itp-b7a1a72715",
-  "list_hash": "7cb8472c1cdbced9d490ce8accdad6c9f242ff05a4d1e4fbe2281eb1ca6658b9"
- },
- "rmis:5981": {
-  "id": "itp-9187456fa0",
-  "list_hash": "9299083cad7465b37de49c4987697c1c7da1779387e63cec8f27f683bab321fd"
  },
  "rmis:6009": {
   "id": "itp-d2c325289c",
@@ -438,10 +418,6 @@
  "rmis:6003": {
   "id": "itp-a5e27b52a3",
   "list_hash": "17bc61a0a6ceaac95596f3c2987d125a13bc22e4193e7cf5c6b566f17c7aedb3"
- },
- "rmis:6050": {
-  "id": "itp-9a1b4f8e42",
-  "list_hash": "a182d614f51e5c8652f07073aa3adb6676c2f6be5b743cdf9b4ad8545ec8a5f6"
  },
  "rmis:6032": {
   "id": "itp-a748612870",
@@ -598,10 +574,6 @@
  "rmis:5941": {
   "id": "itp-7968cc2bb0",
   "list_hash": "9cbd08fe196602c1c45d6199b6e0d8bc497fcc53ba580a9740825b3ee39c5a5d"
- },
- "rmis:5931": {
-  "id": "itp-cbe5a977da",
-  "list_hash": "f76b4f50a7a2f412e58a8c55dbf33b4af21f2a66847064488e4eda252a266d7d"
  },
  "rmis:5952": {
   "id": "itp-31a014230c",
@@ -871,10 +843,6 @@
   "id": "itp-a697932f54",
   "list_hash": "59b55dfcfcd59e3dcc2fdbf559c78b4c839f23ec3edb15ff63e53e452dfdb17d"
  },
- "rmis:5950": {
-  "id": "itp-bff8fee123",
-  "list_hash": "f9b9b15f12dba98abf74564d282f38e61bb8930e0f8b11f614245af84efd846d"
- },
  "rmis:5675": {
   "id": "itp-fd7660dde1",
   "list_hash": "1ad7fd6d4183e05c86aa462502009bfc6fb38a7c23352c367ccd3410b893d227"
@@ -1059,14 +1027,6 @@
   "id": "itp-9a41286fce",
   "list_hash": "61904bc26e354a35bd89e9214705f43d306a776822fa7863134f677e8a44a196"
  },
- "rmis:5607": {
-  "id": "itp-47cf0311e5",
-  "list_hash": "3c5ca8fa592ef5cfa04537eee53d1be29db02a6fb20e2f137f2c7e2ef2278fd6"
- },
- "rmis:5605": {
-  "id": "itp-c0465004c4",
-  "list_hash": "cc12e81adeabf7cbb43f9d4f19e6aee400f68af8bcf5fe333295013c4ced9881"
- },
  "rmis:4754": {
   "id": "itp-d34564c530",
   "list_hash": "b29213d0b4dd425e81daf342c73edadf0a99e374b5ad26890bbe19eb7b91e165"
@@ -1102,10 +1062,6 @@
  "rmis:5597": {
   "id": "itp-633a6cec8a",
   "list_hash": "682a3e78f3468177aa1c426998423be090435d3e6550013de2151ed1a0b35a5f"
- },
- "rmis:5606": {
-  "id": "itp-e5002603ea",
-  "list_hash": "1bd815d08a8e3166364c795db0797d99f85e462354371c05171f627415619baa"
  },
  "rmis:4770": {
   "id": "itp-6034168692",
@@ -1211,10 +1167,6 @@
   "id": "itp-75ff8db3d6",
   "list_hash": "cf4e8b83877bb52281990be13646116ff9f16e2cd8154b236afd933a0a6eb3cc"
  },
- "rmis:5979": {
-  "id": "itp-a096d64f74",
-  "list_hash": "880e559c804a9c50f4d633b00a4de32da5db8d7faf69c40d66aed1f4b0d2e72a"
- },
  "rmis:4699": {
   "id": "itp-94a09e8d82",
   "list_hash": "98663bc5a073cae824e47d28b7f6368cf6e1252f6e6e0a8bbec7819e91024ce6"
@@ -1226,10 +1178,6 @@
  "rmis:4697": {
   "id": "itp-b95e5f8a66",
   "list_hash": "11ef218859278fa1f491e71a2ea5651b1ef2d412cc9d964a447b725a50738976"
- },
- "rmis:5932": {
-  "id": "itp-addc3ebce1",
-  "list_hash": "75012aa3cb41971d5b09cd3bd4fbd6e0811cd3ef27a312e27a52c796bcce1d56"
  },
  "rmis:4695": {
   "id": "itp-532e094283",
@@ -1623,10 +1571,6 @@
   "id": "itp-d3bda1c4c0",
   "list_hash": "d1cff1897208516dc6c02cfc6b5bc9deb5f13c31e0a03224d9c2a088869f98f3"
  },
- "rmis:5948": {
-  "id": "itp-3ee4adb991",
-  "list_hash": "16a93c3d161216cb222ed6025be440426011764765f73da68fbec70ecb5a7e2e"
- },
  "rmis:5588": {
   "id": "itp-d6f3c30078",
   "list_hash": "af061d90fcfe9c96fbfd2a691cc3bbf697e86548275be8e8700ca06b2b59aa71"
@@ -1754,10 +1698,6 @@
  "rmis:5613": {
   "id": "itp-6ff467f524",
   "list_hash": "896596f6b26f60ede1958574903d5a1c3f1cdbfac1dd10b7eabc5884fab11d8e"
- },
- "rmis:5611": {
-  "id": "itp-111533b597",
-  "list_hash": "ed7e352ab96e74e1209009e15f1fa408200fd86a86194c68ddaef75d2d54c6bb"
  },
  "rmis:4543": {
   "id": "itp-91d8448a65",
@@ -1927,14 +1867,6 @@
   "id": "itp-540e61b949",
   "list_hash": "8ebc4b7a889b665b5ca9cd576b5254328d84edcbbd42ae5a9bfabafbfcd0f353"
  },
- "rmis:5481": {
-  "id": "itp-8a9a91ad8d",
-  "list_hash": "bc1565a18b1ca1d47d90fc9dc06a7489a439d987ed0d6d4198c5ce47f9a89861"
- },
- "rmis:5190": {
-  "id": "itp-a8b5de7abc",
-  "list_hash": "051edee6dd8ef71be7ea9f439799d659a2337ef4af8fcdd6b03a1caea96b87ee"
- },
  "rmis:5488": {
   "id": "itp-27128db785",
   "list_hash": "59bef8d0d95c16d9fc17587fdf1fd26dadf1b483ba8d60ac6076f00378a26a67"
@@ -1951,14 +1883,6 @@
   "id": "itp-f72addd3f1",
   "list_hash": "c4970eb8335e9b8216d148f0ab3e30863cebc337d46d11b954ea8dac1fddae5d"
  },
- "rmis:5480": {
-  "id": "itp-1e0e2e8066",
-  "list_hash": "b3ca0cb727f7b7810172da6a31f01295e02f81f7eba4f306f18702a66a257d76"
- },
- "rmis:5483": {
-  "id": "itp-b6c1883342",
-  "list_hash": "fc6c9a48f653484ba8b67a28a78bfa180fffd4f17681497844fcad52ad211c51"
- },
  "rmis:5193": {
   "id": "itp-eb5a09d182",
   "list_hash": "c1c5f3efcd5c4dd65aef826662cab4e1038a0f0ff0207123814550b956973067"
@@ -1970,10 +1894,6 @@
  "rmis:4529": {
   "id": "itp-00041ec9ab",
   "list_hash": "80467ac1322878becd5559edda6ac1fcd8a162ec81f3b88c37ef902f10180b0e"
- },
- "rmis:5479": {
-  "id": "itp-1d2d862213",
-  "list_hash": "f0e0dd31af9c279edf781710c9d96b75c25f72bbd83958c49799e655ddd34d00"
  },
  "rmis:4303": {
   "id": "itp-73f8ac1bbe",
@@ -2078,10 +1998,6 @@
  "rmis:3251": {
   "id": "itp-5632219961",
   "list_hash": "4c17a4a8a852400217c5de3d7e7f4a584bd4b3a5bcc5a5a4c87434d2ab386869"
- },
- "rmis:5443": {
-  "id": "itp-14157cf4d1",
-  "list_hash": "1eebb246ae2456f28ace321ca410711af5e0a63f9d9962be674e00dcc9de92b6"
  },
  "rmis:5439": {
   "id": "itp-4c531c351f",
@@ -2330,10 +2246,6 @@
  "rmis:4212": {
   "id": "itp-d1b7f3806f",
   "list_hash": "a4c77af325e2e70c007dad95c855b1646e4612ac368f4acdb6eee0b434330763"
- },
- "rmis:3981": {
-  "id": "itp-57bd53ecec",
-  "list_hash": "9fbfc2923adbaeee4b1f9b33b1f9b31add55af7b5bfc39c05f8a1d617c6c56ee"
  },
  "rmis:4005": {
   "id": "itp-25d5bbdfd8",
@@ -3091,10 +3003,6 @@
   "id": "itp-74dd7434d7",
   "list_hash": "f94302e825dddaae2ecc408b03045dc0a67e4b83bc062edc55016b135cd97d14"
  },
- "rmis:5346": {
-  "id": "itp-a69caf4e2c",
-  "list_hash": "0d543fb4178ca6987505312a00b66df72acc946adf149dd53c145fc96be60c5f"
- },
  "rmis:3883": {
   "id": "itp-824d9a4fa6",
   "list_hash": "8b16e64b18bad07a2b4ac845570cd2df5f4d996e4f6b83b34daf16937b9ff95f"
@@ -3535,10 +3443,6 @@
   "id": "itp-fe43ccf96b",
   "list_hash": "278df1e3726e3c6b79ac1def7ef6034f521ca37378f55e5adf2fa4bd010b277d"
  },
- "rmis:5277": {
-  "id": "itp-1846c0aa1d",
-  "list_hash": "dbaa2c3f04fe6913c338eaa5061bdc4db70771d5676abfb46459bb9ccf2c0d04"
- },
  "rmis:5269": {
   "id": "itp-125fbcef88",
   "list_hash": "395bea590bb8df62018527922b5efe75e9ede2bff1aad6e0a084590b5472ff51"
@@ -3666,10 +3570,6 @@
  "rmis:5543": {
   "id": "itp-690527054a",
   "list_hash": "ccd6b4fe7609c0714b117d987648bb94ac891939c3ec97ea9a382763b032fc52"
- },
- "rmis:5276": {
-  "id": "itp-a0398e26b2",
-  "list_hash": "2ed969dd909e462f63e6aa19b1f8121275bc2c5c0c6e9e400f389a41632c00c6"
  },
  "rmis:4792": {
   "id": "itp-25c3803fa1",
@@ -4079,10 +3979,6 @@
   "id": "itp-cbb5bf6e82",
   "list_hash": "1f69130ea02ecc2aba01c33d778d8403dfa7e2c39029bf48b06ce59d492d9224"
  },
- "rmis:5040": {
-  "id": "itp-4fce6c2960",
-  "list_hash": "14e2714a6367bc05f552cfd04156f3d58132fe83193191d415794d0306831abd"
- },
  "rmis:3750": {
   "id": "itp-8bafa4807a",
   "list_hash": "7a812f1dc789f09278f28484750533ec90d2dc6ea5c5ec823548f4b9e0c4616a"
@@ -4339,10 +4235,6 @@
   "id": "itp-590abd4201",
   "list_hash": "35babb911b1add59417ddd4b6231ab61a3dbaa4102663c424e474f81c78c2b2a"
  },
- "rmis:5575": {
-  "id": "itp-10e59c7c51",
-  "list_hash": "88952b29b3bf7101b00efb40632af34bf5de1bddfaeb0d1f1340221be694249c"
- },
  "rmis:5573": {
   "id": "itp-9cb23bb854",
   "list_hash": "377254f37d80c4cebb928c0e14639a13d417d255a535ca990c5a1abde5c50820"
@@ -4403,10 +4295,6 @@
   "id": "itp-04998d1b37",
   "list_hash": "18f4f8ef9c2e3a17f9367a6ee7102ddbc9829f2a58a4c69021bbd82db89120ed"
  },
- "rmis:5574": {
-  "id": "itp-ffa630384a",
-  "list_hash": "75e1b344b7401a5169310076829f00a9260df0cc4a97e8a01ba548735bcd45fa"
- },
  "rmis:4787": {
   "id": "itp-f1f802bad8",
   "list_hash": "eb965010fb4fa8a9741eb128da21462cb76100219da2d51d6d9c3504dea058c3"
@@ -4422,10 +4310,6 @@
  "rmis:5561": {
   "id": "itp-ee8ef28000",
   "list_hash": "699f86f00710fd7b2fe6b9b93449e8cb31ba16d1961e952b223fecebea408140"
- },
- "rmis:5558": {
-  "id": "itp-52f3b6c648",
-  "list_hash": "847aab592003d04c6b1c20fbe08fdbbd9f6d9be4b50642bdd4fe6f84030cdcdf"
  },
  "rmis:2808": {
   "id": "itp-7fe9497998",
@@ -4507,10 +4391,6 @@
   "id": "itp-3df39e22a4",
   "list_hash": "04ed48ed0628fe5b923b75ecfe17ec229f158d7f3bff91a2e3175de46b30b98f"
  },
- "rmis:5105": {
-  "id": "itp-057bee8a39",
-  "list_hash": "40f7b8779aa2881a75938efa2155263ce0bb2962cf949bdb236c3ffd3aaa15fa"
- },
  "rmis:5107": {
   "id": "itp-a3456ccce0",
   "list_hash": "ed4ed1d0ed79661901ad63a38702cb71e3025e51a2f6ecec2ea1c63e2277b15f"
@@ -4534,10 +4414,6 @@
  "rmis:5103": {
   "id": "itp-7346644f8f",
   "list_hash": "e5f47c6342ecb783460b170503469bbf0c48ae9d87e68b4bd9f2c97126db2af2"
- },
- "rmis:5096": {
-  "id": "itp-2bdb5c72e6",
-  "list_hash": "375fe88bb2c9affc0e80743f9193624baa3a8490e53edef8e4742df12a3a2935"
  },
  "rmis:5102": {
   "id": "itp-5df0bb9c89",
@@ -4563,10 +4439,6 @@
   "id": "itp-08a6cffdaa",
   "list_hash": "3e0048a625bd04d792158530cacb6bd5937423ed18fca6647e2d4e3c00956081"
  },
- "rmis:5095": {
-  "id": "itp-55786292f6",
-  "list_hash": "0e25e103d1c3e066084262f51fa31d676fbd322de9deb0eccbba1e841277ba91"
- },
  "rmis:5081": {
   "id": "itp-dee56eca07",
   "list_hash": "556a7c620945a79908fa1e26ef8d4836258981acb1eeafaa31dc5222a0c68168"
@@ -4590,10 +4462,6 @@
  "rmis:2779": {
   "id": "itp-4e9e1fa466",
   "list_hash": "fa8bf45533497d5df1c6ad2d1b193ba23cb50251f4e6874e919cecc2290adc17"
- },
- "rmis:5094": {
-  "id": "itp-a62bed2f6d",
-  "list_hash": "f07c336337030fc4eb78dfe08f0cb9c1fd106484fb1d3111bcbe2c177cd12eaf"
  },
  "rmis:1817": {
   "id": "itp-9286467c09",
@@ -4654,10 +4522,6 @@
  "rmis:1895": {
   "id": "itp-458e0b21db",
   "list_hash": "fc8b367d048997c23dd71925b7be8fc4516064a194e4153aaf0b907fa04a64d1"
- },
- "rmis:5403": {
-  "id": "itp-48c8ac1aee",
-  "list_hash": "bc9e70e706c82edf6d7ad63a3185f76a8868beec12d92030c9a38e7341de8e54"
  },
  "rmis:1828": {
   "id": "itp-c5c741a247",
@@ -4727,10 +4591,6 @@
   "id": "itp-d4f66cde95",
   "list_hash": "4b54ddd999a4e7a3cfba483815176e7b8d3fe18fbc7d7515dd0ba6f79302cec6"
  },
- "rmis:5389": {
-  "id": "itp-92bfd37d80",
-  "list_hash": "0909337185f3a7fecb681186817fd9397ca64d7c022d32999eddc06bab6ecf62"
- },
  "rmis:5422": {
   "id": "itp-8af3a280d0",
   "list_hash": "e74f24525d3e61809b0756501ea161be539927c1f5f265e921899a43000b3ad7"
@@ -4754,18 +4614,6 @@
  "rmis:5428": {
   "id": "itp-f321184e52",
   "list_hash": "8bbb7db7e15ec4e46bab11b5c92366eab425785a0515f4c6710741f9940e4280"
- },
- "rmis:5402": {
-  "id": "itp-aa698c7092",
-  "list_hash": "7f932f61de43418bd58b3ecb668110d2e875a20797acdfe13d7227456b2cf76d"
- },
- "rmis:5401": {
-  "id": "itp-ce7a5a8a95",
-  "list_hash": "077198125f32fc3b30a3c094bfdf7e78dd2d403107b6005e76507b56c3880ad6"
- },
- "rmis:5400": {
-  "id": "itp-3870f0388b",
-  "list_hash": "0cd6d12018003c26a8d81bc0395cc94c1616918b60cde03478e6f8389d2901ac"
  },
  "rmis:5424": {
   "id": "itp-6bc40bd908",
@@ -4795,10 +4643,6 @@
   "id": "itp-552af16232",
   "list_hash": "d7cc6f4d1396dcbbc1130f47aa66355719eb41205bca2c6a8b3ce4592133eb93"
  },
- "rmis:5399": {
-  "id": "itp-484ef4c991",
-  "list_hash": "bf4d36b054478626cc4812e2568ac897dc4e09bb8dead8e9c9faaf1100992d70"
- },
  "rmis:5406": {
   "id": "itp-c4780c7632",
   "list_hash": "de8433b5a27ce561dc98caedb43e7fa39fdadeafafc3a89b9d2d001127a5d914"
@@ -4827,10 +4671,6 @@
   "id": "itp-3738b6f584",
   "list_hash": "5d75ff10781fe02d92b0f8c0ff2bbad51c0653828b86111e3e356bc876751364"
  },
- "rmis:5398": {
-  "id": "itp-d341473a6f",
-  "list_hash": "53f4a02cca54cb4988debb8f9d405dc766f6f9ecc3c9d0a2aaa2337602c6c844"
- },
  "rmis:5405": {
   "id": "itp-f6860cac48",
   "list_hash": "75a1ed43617eb7d8568e276abca05110308b076ef7d27220092dddae9e74fa89"
@@ -4839,17 +4679,9 @@
   "id": "itp-fa5fc0ab44",
   "list_hash": "8985a4708c35b96d7f75c4e51c1c801e7367993a847e39eed4d0ef2e7dc164af"
  },
- "rmis:5397": {
-  "id": "itp-7bf6dabdea",
-  "list_hash": "862efd5bec9780c3024177d888b23447f990d92fef5cb8834c43b28b58853fad"
- },
  "rmis:5454": {
   "id": "itp-971713e822",
   "list_hash": "18c3911ad7adae23f68d18536c9c5854be259e45f2cdf5f068a4901281607fec"
- },
- "rmis:5396": {
-  "id": "itp-ceaf2b846b",
-  "list_hash": "331ff3f3db5769dd2ebaeae32a4989d0338eb0e513fca7faf658fc38bc5d32d3"
  },
  "rmis:489": {
   "id": "itp-bab271e4a6",
@@ -4859,17 +4691,9 @@
   "id": "itp-cb206b5a6c",
   "list_hash": "c6c552c67b80696350168378b58ed2940f47c9cfe59913a269cba58b3ad92a1d"
  },
- "rmis:5395": {
-  "id": "itp-9d73c2c29d",
-  "list_hash": "ce94d9161c6afb1b6fd91af0897fb82c585b16bd8258628fa7715bfeb067647d"
- },
  "rmis:5572": {
   "id": "itp-74691bab20",
   "list_hash": "d2d87e9e231c8da10eaebbc60875108faa0c4b30c60bb121a9265c2444bc77dd"
- },
- "rmis:5394": {
-  "id": "itp-7041f5cabc",
-  "list_hash": "cccb49ec5497abb522a2b3b06248eb97604886e09127e9e95e85897883c8555f"
  },
  "rmis:5465": {
   "id": "itp-b42c34646a",
@@ -4903,10 +4727,6 @@
   "id": "itp-f9686f09b9",
   "list_hash": "1b2a1250e35e337a71db595f47a7049f6bd71e9463a9bbf21ae9819aec0ae1b7"
  },
- "rmis:5393": {
-  "id": "itp-dfb849a692",
-  "list_hash": "b0c28b9ad7a5e798ac8f55d3e2a9a29a6ca0f27fa0719779510002048a3a1faf"
- },
  "rmis:5384": {
   "id": "itp-a0c2d5641d",
   "list_hash": "1fc38079a9df3742109683386dc878771b2b2fec94b03887918c3ebb29dad32d"
@@ -4918,10 +4738,6 @@
  "rmis:5945": {
   "id": "itp-a6829d15b7",
   "list_hash": "0b55a3174ec5df5760510ae90f2e516ae2c89b460a89beaa9d86dd1d95cb9ea2"
- },
- "rmis:5365": {
-  "id": "itp-792a374ed9",
-  "list_hash": "a540d46c1430ceea2cc569f16b471af7c0c461e1c0b41bba287b77f17529af80"
  },
  "rmis:5372": {
   "id": "itp-64a941537c",
@@ -4947,10 +4763,6 @@
   "id": "itp-4bcca3702b",
   "list_hash": "fbb79bc96edea059a17fb680b417677c070002c2af6bd436981512643c12b58e"
  },
- "rmis:5363": {
-  "id": "itp-d910ba80cf",
-  "list_hash": "74fef54fc9b8d217293b2c6576afbe6898880f3f94e7d18412070d4c4f09463a"
- },
  "rmis:5452": {
   "id": "itp-fb6759df0a",
   "list_hash": "dd9b9ef56d67d91a1db326242a9ac4a845883f9a92b18046d66cc3aafea9d6e2"
@@ -4958,22 +4770,6 @@
  "rmis:4519": {
   "id": "itp-b9ed5b00a1",
   "list_hash": "087a3a48a1925135eccb98d757ebd9cefb992127d245335fe1bb9906d8a6e61d"
- },
- "rmis:5069": {
-  "id": "itp-46270a6871",
-  "list_hash": "2e9b11d489360d8b577cd3e26a09d9fb8606a1338b8caea8e233f061497e413d"
- },
- "rmis:5361": {
-  "id": "itp-bc336c5c6a",
-  "list_hash": "774ecfe401f4c4c9f47d4ce2bcfa84b6f87610802fd48ec60bcc20af5ae1e65e"
- },
- "rmis:5362": {
-  "id": "itp-b06e48fd74",
-  "list_hash": "e541733da45a9b7744b0cab773ce6ae9f98922135f381c584e8952c8ef4453ac"
- },
- "rmis:5071": {
-  "id": "itp-dd5a643c2a",
-  "list_hash": "1169fb4fa8fe1127c8d29693bd683282744739e0cc361ce7a7805a3942ec2bcc"
  },
  "rmis:5256": {
   "id": "itp-ff16522010",
@@ -5023,10 +4819,6 @@
   "id": "itp-138b8b2932",
   "list_hash": "2e8cb6ac3cfd92dc42021236cdd20578bc29ff4131f2e956f9497d54edccee10"
  },
- "rmis:5072": {
-  "id": "itp-175d46cdcd",
-  "list_hash": "8c3308d42ddcaa96f1d81831bd461de60bfee93aed5db22fdff71ed7b430d4cd"
- },
  "rmis:5252": {
   "id": "itp-7f5636559b",
   "list_hash": "aa2ac3ff14666a8700a423fa445f8b324f1998c93d8f7cccef60ca60c55ecf66"
@@ -5034,10 +4826,6 @@
  "rmis:5255": {
   "id": "itp-8e4a7ec489",
   "list_hash": "580a36ed27e2093ca80fa6d722a6dc5a783185a5b304777430f7276ce5461f9c"
- },
- "rmis:5073": {
-  "id": "itp-f0a45bd243",
-  "list_hash": "b9aa466a27fddf205ac18af079f83c47bebf1162dbbcb61579839bd63c037ef5"
  },
  "rmis:5004": {
   "id": "itp-047314ecc3",
@@ -5067,22 +4855,6 @@
   "id": "itp-b2c7eaa9d7",
   "list_hash": "2945a7b4597cc74447975f9e89457aee56dfed75da88fca368a33f56b9f04fe4"
  },
- "rmis:5076": {
-  "id": "itp-8acff64be2",
-  "list_hash": "1787e0315be53e5b2d1344e36155e054b642156141872e075f3baddb9bf8f1fb"
- },
- "rmis:5070": {
-  "id": "itp-70cb9ee3b0",
-  "list_hash": "d5f319b508a0e02cbcd4f9af8f76872696e147f55e31fa9ba4102544968ddc38"
- },
- "rmis:5075": {
-  "id": "itp-9c2b573713",
-  "list_hash": "188d255928a09c93fabe4cf4bff7ea50e75e732f1fad6c9af1a2b64491a0803d"
- },
- "rmis:5077": {
-  "id": "itp-ac97b4c71f",
-  "list_hash": "5435209a035bba5876de554df09393724797237dadf223961913312b689ec160"
- },
  "rmis:410": {
   "id": "itp-98fabfc2ec",
   "list_hash": "2fa7a7e43390a4cff43d10e596b0f614dc6c0dc9e3a179b27cdcd0e086d12c34"
@@ -5099,10 +4871,6 @@
   "id": "itp-86294f8ff6",
   "list_hash": "bb2511f3fe27d285f010ce2f6a1a6904664b5bc9976607325c5d275115a1c583"
  },
- "rmis:5078": {
-  "id": "itp-d50a6c228b",
-  "list_hash": "5fa3056a18f9461aa7885a8643f47342c25a5cb82d09eeebe77cdeba7bcbb126"
- },
  "rmis:2342": {
   "id": "itp-ec043de6d4",
   "list_hash": "8760745f2073fd4f824a4b017621ac1610dbb9325023b1999eccb7ee7f713f3e"
@@ -5110,18 +4878,6 @@
  "rmis:4945": {
   "id": "itp-bde14e4c1f",
   "list_hash": "e4e161c015321acf3fba1f811d093106e2f8cf467e1fe0558e20e9abafa95965"
- },
- "rmis:5079": {
-  "id": "itp-dc1e472282",
-  "list_hash": "bd1a63aefe653e061eb81d5727b3c2aca111ec43def75aecc4505bfc2d1e6f3c"
- },
- "rmis:5074": {
-  "id": "itp-58b64657e0",
-  "list_hash": "caf3842c88762d0e42c9118bc64c1c1c899743fb897bc018e649d7672db9087b"
- },
- "rmis:5082": {
-  "id": "itp-bc555a8d47",
-  "list_hash": "c582a67f2b2b70341919c7964993f8c7de1f32652dd0f0ddef48966448c457af"
  },
  "rmis:4879": {
   "id": "itp-cb78cf3202",
@@ -5131,18 +4887,6 @@
   "id": "itp-96e0ed3987",
   "list_hash": "ef64f7223c253f43ddb4e3a78cc15dbe3f8663b5585e5013a2a32663c97680a7"
  },
- "rmis:5224": {
-  "id": "itp-bc5f3a9f11",
-  "list_hash": "abda9d793f737bed933409078744b5d56d52a9fd1bfca55d19d7fa3260c37251"
- },
- "rmis:5083": {
-  "id": "itp-0981b7dcc7",
-  "list_hash": "6e4a5f29405035485b213b3eb3523ad1d137dda78ec5dfd0b88d91ed71c57adb"
- },
- "rmis:5084": {
-  "id": "itp-f1fe078898",
-  "list_hash": "a570d51c70c3def935d2b34ff59f3aab5a496aad31290843d6eb3bdaf7b04670"
- },
  "rmis:5246": {
   "id": "itp-89e314ef56",
   "list_hash": "5a4cd171a0e060230d886567924f93a6d6954157593c5587366dbff60ee52898"
@@ -5150,10 +4894,6 @@
  "rmis:2351": {
   "id": "itp-c3a20ead79",
   "list_hash": "c73200b988c6c2eeac84e261e81a5f856282dc5dbfc117fdfcd8020a2428bf33"
- },
- "rmis:5085": {
-  "id": "itp-74d346e020",
-  "list_hash": "cd3d6bf7ff6c727930be6bd207b656b0448a49bf12575a3e49d88d677018ecdd"
  },
  "rmis:5502": {
   "id": "itp-04826fecf7",
@@ -5163,25 +4903,13 @@
   "id": "itp-d8e00d8a49",
   "list_hash": "61124c3a5ab1d2b75bdbfc757b51ff9674eb5f6340821f9ce34b91992db4597f"
  },
- "rmis:5086": {
-  "id": "itp-e8a81561da",
-  "list_hash": "0072ea2abee01d7503eba2a7fb8cebdc026c78584684ca0d790e5529725bea2d"
- },
  "rmis:4807": {
   "id": "itp-bf2854699e",
   "list_hash": "03b9b096907059aa8b6b170b1c5cb7a746e575477ab12a4f4f318f631677659c"
  },
- "rmis:5088": {
-  "id": "itp-a1f7f64b35",
-  "list_hash": "77d96b55e10e2900daa4cb13d5dd7885b4693cf482a7ec3a439a71848eec52a1"
- },
  "rmis:2321": {
   "id": "itp-eb2e254189",
   "list_hash": "8f58c9915f54a6e71a206d0408cb89ba43795188f6d96ff06f31ea1d19d7afae"
- },
- "rmis:5087": {
-  "id": "itp-c61057492c",
-  "list_hash": "f7578f81970e1dbc2673df46f425b385ac6169cac53d00b11a076f8803bd8a32"
  },
  "rmis:4876": {
   "id": "itp-be61fba581",
@@ -5247,10 +4975,6 @@
   "id": "itp-b75073ff2c",
   "list_hash": "ec35b2ad0ee6f4cca8103648111ba6e06ff987ec9e07b4a3bfe18ba4c2c7265a"
  },
- "rmis:5226": {
-  "id": "itp-0bd7697d3a",
-  "list_hash": "f41b036b517a343ca960934b36f2c437556ecdf5d729aff94a8f69acacc5b2a3"
- },
  "rmis:5262": {
   "id": "itp-28e898a89f",
   "list_hash": "981d090ef07e7148e9ef822eba72e47624ebe3386e565f5aed0846d9a94c09c8"
@@ -5299,10 +5023,6 @@
   "id": "itp-69ea124696",
   "list_hash": "6fcfc3ce9ba4483f3e3ca6ae307ba125f82d5cf475b8817fce52dde07bef851d"
  },
- "rmis:5089": {
-  "id": "itp-fc0ad3c0cf",
-  "list_hash": "e81e4c039b5038700a3abbd8833bcf2afb7c757048c198b9e68df519810657cc"
- },
  "rmis:4894": {
   "id": "itp-a5f5c3f2eb",
   "list_hash": "4a838817283de69e1f816fd2042d6edddd6c603f3dc483912ce2ca9e034d7caf"
@@ -5322,10 +5042,6 @@
  "rmis:5225": {
   "id": "itp-082d07995e",
   "list_hash": "a994660abd8394c435ecd5126a06429478c428747ea3759ee36bec4044bc3fd9"
- },
- "rmis:5121": {
-  "id": "itp-e6dbf415c7",
-  "list_hash": "117f54c69f1ffc3c319cf7d7698192237aeb2e32bbb0e9021893177aa9705fcc"
  },
  "rmis:4904": {
   "id": "itp-980c3ddd04",
@@ -5375,10 +5091,6 @@
   "id": "itp-3de6738bbf",
   "list_hash": "bc851dc81218a9aae8351d3ed006165afb70869024bf382d6bc33ba790b080b6"
  },
- "rmis:5123": {
-  "id": "itp-c0898b13cf",
-  "list_hash": "16c58694191ba214c3151bf181c503db9f944be3b49221739189911dc46d3c1c"
- },
  "rmis:4934": {
   "id": "itp-5efde69581",
   "list_hash": "6311ccab50512cefa4c60031778522d11e6336d9efc577b2233307b28e8e222e"
@@ -5411,14 +5123,6 @@
   "id": "itp-35b1fc99ae",
   "list_hash": "d68ceb4b9a940c51affa74bbe285af29b741bb0fa481832136750cc7688e37e4"
  },
- "rmis:5122": {
-  "id": "itp-648d4645cd",
-  "list_hash": "27619384cf28d8d6a3b9fbc5bb64e5c2764cec948191db6937dc833ecde39fdf"
- },
- "rmis:5124": {
-  "id": "itp-214d93df8c",
-  "list_hash": "d975e70b1c3038d3d24ce271c9ec50e426ac4422ca157e50b2d5d9eeaf5b9c1d"
- },
  "rmis:4980": {
   "id": "itp-3c06034a27",
   "list_hash": "d64f90be8566b074d61be3a1aed777ff029088d1d808d2507433dafbee234fac"
@@ -5434,10 +5138,6 @@
  "rmis:5231": {
   "id": "itp-8067d79a8a",
   "list_hash": "94e1a1fcf50db84196de7ab07799a8f02a4976349cb0d3cb8bf15a913b7d2cbc"
- },
- "rmis:5125": {
-  "id": "itp-9eb9a3be33",
-  "list_hash": "628404070ed7cd57375a1d459cb5dd6cc460d2169428cb10ae50ba5e564debd4"
  },
  "rmis:5504": {
   "id": "itp-a4d8964419",
@@ -5479,53 +5179,17 @@
   "id": "itp-eb0b70848d",
   "list_hash": "af47d90c70b87247f14a119c9da4d65ce248ff011c184b3c7df6aeeaaa3bcdf8"
  },
- "rmis:5126": {
-  "id": "itp-21c364be76",
-  "list_hash": "e5b499585c742a9e5c8c73830088d064698eca1c51047ca08962f11af4996967"
- },
  "rmis:300": {
   "id": "itp-d0cc74ee0b",
   "list_hash": "ac58ee9e11a84aa6fb37bd9325f1951823fe0a609c5f31165662a2f7d7d0a63e"
- },
- "rmis:5127": {
-  "id": "itp-4078866a8d",
-  "list_hash": "aa541323bf7563c83af3df63afc2b0a1a5de24e1d84aa1a5a1b931fa64d5b6ea"
- },
- "rmis:5232": {
-  "id": "itp-8a6327e5ff",
-  "list_hash": "5dd7f2d8a5c41d76bba161b28474aa9c56f9cf099e0bd3f5206cbc9477ab4770"
  },
  "rmis:294": {
   "id": "itp-6ae8d9a7fb",
   "list_hash": "7b8c0b98f017aa53311e0a020f845224d4ed2d266e988c4e635a40ebe7a54f02"
  },
- "rmis:5128": {
-  "id": "itp-622340090d",
-  "list_hash": "f9ad33a2a007a5c0c015a554685df8531fca7520830dc89b6bab4b941a7844cb"
- },
  "rmis:5293": {
   "id": "itp-933f31bac2",
   "list_hash": "53705b5b91bc9ac2da5bccba0907cc3431267f0b7ab607f5e5757a118ba94b6c"
- },
- "rmis:5129": {
-  "id": "itp-05e4aef911",
-  "list_hash": "e0bd3896bde02879603e793bd5d5202b7c74cf90b2f856eae7032f492468d5af"
- },
- "rmis:5130": {
-  "id": "itp-a3f3aa5084",
-  "list_hash": "ecb513bff7a92c0fc8358532f835d3739439d5a4d883d2b59a793631d005031c"
- },
- "rmis:5139": {
-  "id": "itp-9f6f133eb9",
-  "list_hash": "5ea64dcff48624b8fb02b0bfd09b03d5f2880992b4f838e61efa5638c38d4119"
- },
- "rmis:5138": {
-  "id": "itp-2349f05f83",
-  "list_hash": "42c491e7eeab8533f0e7816fa36705163f1cbec580703c7c89debf2d3615058e"
- },
- "rmis:5140": {
-  "id": "itp-0afd6f07aa",
-  "list_hash": "4e8711fd535086735f82eb32e60ac7e88d096fb19afe2ee7ea254f6f5e6e9f65"
  },
  "rmis:5013": {
   "id": "itp-dba78228c0",
@@ -5563,10 +5227,6 @@
   "id": "itp-f55f626a1a",
   "list_hash": "805eea884a89ed30205af31ff74cd7d4c981368c418e9103a2349e1306f068f4"
  },
- "rmis:5145": {
-  "id": "itp-a5bbe0103a",
-  "list_hash": "bfe8629f86a213f32aee3a1dd47d2f1fb54bb35f1deed606ec79519615fdf4cb"
- },
  "rmis:5297": {
   "id": "itp-64413fdb8f",
   "list_hash": "ebd0d62bec7d73a195003d91a66f8724ec36c26f9829a367908ea25c0b82483d"
@@ -5579,17 +5239,9 @@
   "id": "itp-cf75041cb9",
   "list_hash": "b5a98d1fb61c65bbc83477d5ca03fa1e576b53ee99cbd87ae1a1cd5062759421"
  },
- "rmis:5142": {
-  "id": "itp-bcafd1ed93",
-  "list_hash": "3fadb2ea437e91e40a1be90869bb1f8e50e949043557ff60bc926ed7a7991bca"
- },
  "rmis:5299": {
   "id": "itp-d54d705ee8",
   "list_hash": "626ec4c78be438c08bd5e903f8d5291060cc98edced5f703188ced1e5a6caad8"
- },
- "rmis:5146": {
-  "id": "itp-33282196cd",
-  "list_hash": "88fef0691fae3fe7950a410453eb56f14e509a23d116d83f7b7a41971b4fb9d0"
  },
  "rmis:4954": {
   "id": "itp-f5ff34851c",
@@ -5623,17 +5275,9 @@
   "id": "itp-29874ad0fb",
   "list_hash": "0efecb3544c1df0753235346df12ce270b1d974d521ecdd22af6f90449b173d5"
  },
- "rmis:5147": {
-  "id": "itp-ffb479705f",
-  "list_hash": "ad89b1822db23b43b28d0e454773d9b275d486c115055fd6cdaef0cf9d261297"
- },
  "rmis:5493": {
   "id": "itp-3699f29100",
   "list_hash": "18fed33af1cf292e24aaa3e0f00790c518ddcf4ce7ce05fd61b37cd09996fb03"
- },
- "rmis:5151": {
-  "id": "itp-fba00ebed8",
-  "list_hash": "1f72c5c46a980b325ebfc82a4e32a6dcd00b99072cf61bd91cdca0118d8c2329"
  },
  "rmis:4801": {
   "id": "itp-ca0570b5dc",
@@ -5655,22 +5299,6 @@
   "id": "itp-63ea702214",
   "list_hash": "fbcfa8d9dec242a10c762d32f38945d28dec11ca3207388705e35a16cad4929b"
  },
- "rmis:5152": {
-  "id": "itp-526f50e146",
-  "list_hash": "259bbbb7b327150eecf8642cf1b25dc16951802bae2d5b3dbf715ebe1883b1c7"
- },
- "rmis:5153": {
-  "id": "itp-284945ffeb",
-  "list_hash": "bfeeb8ae0d8eca4bd4ca32ef344e5bc33a425e5f452da526b1b17d0adf898bcd"
- },
- "rmis:5154": {
-  "id": "itp-454662cb8d",
-  "list_hash": "59ebb999fb4af7b56cd32210b2ce48b08206ab6c309b9b6a5b5144f08a320388"
- },
- "rmis:5155": {
-  "id": "itp-43d8e62026",
-  "list_hash": "e3a14d3833fd405481c636e575d52b44fb8f2d94a5380f3dfd417b959f32aa15"
- },
  "rmis:4796": {
   "id": "itp-a819043284",
   "list_hash": "c84c472150b3b72ca191a75b61ac3c6968f61fdd2d79285bd83934b6a3595ed3"
@@ -5691,25 +5319,13 @@
   "id": "itp-ee21ca7523",
   "list_hash": "f1c94381627e0694dd9f0f026130e8932cbf65b636d36f112dfba78164831cac"
  },
- "rmis:5197": {
-  "id": "itp-20eb324394",
-  "list_hash": "b311b64d6f01080e86ec37c6fd51be71d74ecca8a43f21e5660ed1edb048f876"
- },
  "rmis:5499": {
   "id": "itp-7e2841b7c1",
   "list_hash": "421262273b3ec7ddf678d30489be2995a6a4c9a7080cf8286fedb18326da3989"
  },
- "rmis:5181": {
-  "id": "itp-3525ccb583",
-  "list_hash": "19c517bad048aaaf7bc97c30db85264fbdc3c5238baa15b067f106f9ee3c2650"
- },
  "rmis:5064": {
   "id": "itp-d51c852109",
   "list_hash": "ac27406589460cd1eafd853693dbbfd6204a917f7f57fca3c8acf46dea5deb42"
- },
- "rmis:5200": {
-  "id": "itp-20a8166991",
-  "list_hash": "a63fe5f688f85657a614913aab32122ae787a968df315b93877d2dc3345d40f6"
  },
  "rmis:4804": {
   "id": "itp-00f56a8953",
@@ -5718,14 +5334,6 @@
  "rmis:5538": {
   "id": "itp-8ae0f459c2",
   "list_hash": "f24712486e1ad0794881fd384313e05e6b5bbc7c1e79c26bfad96983fc16b23e"
- },
- "rmis:5201": {
-  "id": "itp-bfb02aebda",
-  "list_hash": "de581845c073dfbe5a3f59b9b8680b7e89aaa73ada87659c67f51da59f272b3b"
- },
- "rmis:5202": {
-  "id": "itp-fdb2e4b2dc",
-  "list_hash": "6c0b136b69a38c79c0be7bf9f4ac79c6320160baa5ed36393d95e9de744a2c97"
  },
  "rmis:4899": {
   "id": "itp-cd335545c4",
@@ -5759,14 +5367,6 @@
   "id": "itp-aa939bdad7",
   "list_hash": "6fd3aafce34ec8b3f0dea49bab79da7e3654c112e91cace5597effdf7bca9a7f"
  },
- "rmis:5203": {
-  "id": "itp-563aa1f595",
-  "list_hash": "dcdcf2b7aa6fbcf9dc66975a4709dc30600e653b756bbbca4cafed71b0f53003"
- },
- "rmis:5204": {
-  "id": "itp-3c76397a6d",
-  "list_hash": "8057cdad15bfc1f3dab924887aebca31e36a21353f41a99b465485a26325de90"
- },
  "rmis:4977": {
   "id": "itp-28d36e8910",
   "list_hash": "e1d660951825075e676eb35818fdcf3e648310fe13a3926b13818a823fc792c0"
@@ -5783,21 +5383,9 @@
   "id": "itp-2d77e86446",
   "list_hash": "c7a0df136ec2e65c74a2ef7ff440a454b351fda70a120aecfe07bd4d1d77042b"
  },
- "rmis:5211": {
-  "id": "itp-08b2cbe079",
-  "list_hash": "f02406341d82bcb1676a02b4950fc9e6f1b7c7b14911fbe8cdb59eca2b0314b8"
- },
- "rmis:5205": {
-  "id": "itp-0e7bd2bf5d",
-  "list_hash": "4274b9315ec0192d53a99f20bef869ed1fc8ea6bdca603b8260a199d4ab002ac"
- },
  "rmis:4805": {
   "id": "itp-b3bf989047",
   "list_hash": "0de2bb8ecdb8c2bb6f87ac8fa0564581e6e5a990dbbbd63c5849aa3df3f33769"
- },
- "rmis:5206": {
-  "id": "itp-67a5cdd769",
-  "list_hash": "8014588d43e88fbdac0914a42fafe032d2779cb2431be350e807b6b5964a924b"
  },
  "rmis:4871": {
   "id": "itp-ee6dbc71f5",
@@ -5818,14 +5406,6 @@
  "rmis:5500": {
   "id": "itp-95246941e5",
   "list_hash": "4f0debafdd0584755b50708d0e0d9439c4a5cbe0ef07e8ff30493a62dcf3b0c3"
- },
- "rmis:5207": {
-  "id": "itp-923bc10355",
-  "list_hash": "9099bda634db8a098cb1b866c9ca9a4a93e2775716e6847e45d81c9761976e52"
- },
- "rmis:5143": {
-  "id": "itp-fcd5e56fec",
-  "list_hash": "f36551503d1c01d4ea713a6e9966f8ced1c5bc36988b70b62bc60174b43dc5c6"
  },
  "rmis:5540": {
   "id": "itp-b287e6f232",
@@ -5859,25 +5439,9 @@
   "id": "itp-3dec563467",
   "list_hash": "edc84f20be49c1b4ac4e89763783f8d5c849cbb3b6bedb17ebfeb734cc9ef8f3"
  },
- "rmis:5208": {
-  "id": "itp-c3ecaacd1c",
-  "list_hash": "0db2ac7a5c6281b49b79d71d7d698a492d632ca2e07def902f8e3d7a6af7e1ae"
- },
- "rmis:5209": {
-  "id": "itp-ed6e9aab00",
-  "list_hash": "1a305d28619de59f930d421f7f132fae11557acb7d5be31e8c02072a186efb77"
- },
- "rmis:5210": {
-  "id": "itp-760ad72cb7",
-  "list_hash": "f9573382a95bf22c1f02f9d848c6c9e3975b2dccf91ed0fac067b2efce224f9d"
- },
  "rmis:5497": {
   "id": "itp-aa3c8539df",
   "list_hash": "3387cd258004095cdc054ffc72ed69e956a5ed5b332447c18dbab71684679f91"
- },
- "rmis:5212": {
-  "id": "itp-2bf4b526d5",
-  "list_hash": "416bb6a80e0d93a802e6059a0a6a21ae2e2ae26577876230bbc0ac103dd87084"
  },
  "rmis:5253": {
   "id": "itp-1914fa022d",
@@ -5915,41 +5479,17 @@
   "id": "itp-c68b7765e2",
   "list_hash": "131c8c4edfa0b9ebf8da46215004e296d9eb6e8a6a055cf8d43f2a369e1382c2"
  },
- "rmis:5213": {
-  "id": "itp-cc46edad07",
-  "list_hash": "c82c9f3fa4f2dfe92e444941113b0268b3737e369dab434a9b83e1be048004b6"
- },
  "rmis:4982": {
   "id": "itp-b42cb21581",
   "list_hash": "19671dfbc04302d427e47903d8d020cb89207f902ee5ac97dfdd08f3041fc5c5"
- },
- "rmis:5214": {
-  "id": "itp-091515ac60",
-  "list_hash": "8ed424f14b07cfbc8db10b159b8b1af79086cbf1c445fa459dafc4a9974f1747"
- },
- "rmis:5215": {
-  "id": "itp-1395035e9f",
-  "list_hash": "f296ebc423565cfc8cff7ea8a61e075cc98e1d98a6c6535053d1d4a7ac615313"
- },
- "rmis:5216": {
-  "id": "itp-6bc7f94cd9",
-  "list_hash": "fc05ebd8fbdf31633eab38372b6e0713dc9cac42a7906b2822f913f407646169"
  },
  "rmis:5492": {
   "id": "itp-421e18564a",
   "list_hash": "6806afceb566d39554e01f4b7c7079b6aacba8f4986c40d481a179707d3ee2a0"
  },
- "rmis:5217": {
-  "id": "itp-d4ce3e68d8",
-  "list_hash": "0b3497b0528fc71084c67963b7e4205199e4a1389552b0b53003b9eaf5228c85"
- },
  "rmis:5496": {
   "id": "itp-4260ccc5c5",
   "list_hash": "dcd2c87b4633d3c12bbefcb341bdbe485b80dc00f497fd641a338c6f50753c70"
- },
- "rmis:5218": {
-  "id": "itp-ecd6df313b",
-  "list_hash": "e572134e65457c3e4d546e961ec3182f62eaefd66ebcb8083d13a9eac6ef0a1f"
  },
  "rmis:4881": {
   "id": "itp-7c035ec8e2",
@@ -7051,432 +6591,6 @@
  "rmis-lawexp:農企字第1020235375號|農業用地違規使用檢舉獎勵金發給疑義案": {
   "id": "itp-7a9f3646ef"
  },
- "rmis-lawexp:農企字第1020729737號|都市計畫農業區依都市計畫法等相關規定辦理分區變更是否應繳交農": {
-  "id": "itp-4fce6c2960"
- },
- "rmis-lawexp:農企字第0980152163號|有關○○技術學院○○分校籌設得否免繳交農業用地變更回饋金之疑": {
-  "id": "itp-46270a6871"
- },
- "rmis-lawexp:農企字第0970167702號|釋申請農業用地變更編定案因經地政單位回復該用地為原編定用地別": {
-  "id": "itp-70cb9ee3b0"
- },
- "rmis-lawexp:農企字第0980147196號|有關農業用地申請變更編定為特定目的事業用地作為幼稚園使用繳交": {
-  "id": "itp-dd5a643c2a"
- },
- "rmis-lawexp:農企字第0980103113號|釋依農業用地變更回饋金撥繳及分配利用辦法第5條第1款規定得否": {
-  "id": "itp-175d46cdcd"
- },
- "rmis-lawexp:農企字第0970170612號|釋示申請都市計畫農業區變更分區作非農業使用商業使用依農業發展": {
-  "id": "itp-f0a45bd243"
- },
- "rmis-lawexp:農企字第0970990461號|釋農村社區土地重劃條例第9條規定由土地所有權人自行辦理之農村": {
-  "id": "itp-58b64657e0"
- },
- "rmis-lawexp:農企字第0970165751號|釋山坡地範圍農業用地申請變更編定其審查費及回饋金繳交疑義案": {
-  "id": "itp-9c2b573713"
- },
- "rmis-lawexp:農企字第0970169599號|釋都市計畫農業區變更分區作非農業使用涉及回饋金繳交之疑義案": {
-  "id": "itp-8acff64be2"
- },
- "rmis-lawexp:農企字第0970163382號|釋促進民間參與興建高雄縣○○地區五星級度假旅館案是否應繳納農": {
-  "id": "itp-ac97b4c71f"
- },
- "rmis-lawexp:農企字第0970157270號|釋都市計畫農業區變更分區作農業使用之回饋金繳交疑義案": {
-  "id": "itp-d50a6c228b"
- },
- "rmis-lawexp:農企字第0970990470號|釋都市計畫農業區申請設置臨時路外停車場繳交農業用地變更回饋金": {
-  "id": "itp-dc1e472282"
- },
- "rmis-lawexp:農企字第0970145898號|釋台灣電力公司為興建電源開發及電力設施需要辦理農業用地變更案": {
-  "id": "itp-bc555a8d47"
- },
- "rmis-lawexp:農企字第0970142821號|釋都市計畫農業區申請設置屠宰場是否應依農業用地變更回饋金撥繳": {
-  "id": "itp-0981b7dcc7"
- },
- "rmis-lawexp:農企字第0970141555號|釋私立學校申請農業用地變更作非農業使用得否適用農業發展條例第": {
-  "id": "itp-f1fe078898"
- },
- "rmis-lawexp:農企字第0970140351號|釋○○汽車駕駛人訓練班籌備處函為農業用地變更回饋金申請退還案": {
-  "id": "itp-74d346e020"
- },
- "rmis-lawexp:農企字第0970137332號|釋○○股份有限公司申請於貴縣○○鄉非都市土地一般農業區農牧用": {
-  "id": "itp-e8a81561da"
- },
- "rmis-lawexp:農企字第0970124912號|釋依農業用地變更回饋金撥繳及分配利用辦法第3條規定核算都市計": {
-  "id": "itp-c61057492c"
- },
- "rmis-lawexp:農企字第0970132976號|釋農業用地經核准變更為特定目的事業用地繳交之農業用地變更回饋": {
-  "id": "itp-a1f7f64b35"
- },
- "rmis-lawexp:農企字第0960156984號|釋土地所有權人辦理農村社區土地重劃是否應繳交農業用地變更回饋": {
-  "id": "itp-fc0ad3c0cf"
- },
- "rmis-lawexp:農企字第1000155357號|函詢變更基隆市七堵暖暖地區主要計畫部分保護區為產業專用區道路": {
-  "id": "itp-a62bed2f6d"
- },
- "rmis-lawexp:農企字第1000168810號|○○○申請退還農業用地變更回饋金疑義案": {
-  "id": "itp-55786292f6"
- },
- "rmis-lawexp:農企字第1000176693號|有關民眾申請施設太陽光電發電設施可否免繳回饋金疑義案": {
-  "id": "itp-2bdb5c72e6"
- },
- "rmis-lawexp:農企字第1010706645號|都市計畫農業用地變更案之捐獻現金撥交執行疑義案": {
-  "id": "itp-057bee8a39"
- },
- "rmis-lawexp:農企字第0960149667號|釋農業用地變更回饋金之疑義案": {
-  "id": "itp-e6dbf415c7"
- },
- "rmis-lawexp:農企字第0960132736號|釋電信股份有限公司申請於山坡地保育區農牧用地設置行動電話基地": {
-  "id": "itp-648d4645cd"
- },
- "rmis-lawexp:農企字第0960138497號|釋於95年2月4日九二一重建暫行條例施行期限屆滿前依九二一震": {
-  "id": "itp-c0898b13cf"
- },
- "rmis-lawexp:農企字第0960132139號|釋辦理臺中縣豐洲科技工業園區開發是否免繳農業用地變更回饋金之": {
-  "id": "itp-214d93df8c"
- },
- "rmis-lawexp:農企字第0960014026號|釋辦理農業用地變更回饋金收繳作業暨農業發展基金執行情形相關問": {
-  "id": "itp-9eb9a3be33"
- },
- "rmis-lawexp:農企字第0960107321號|釋非屬用地變更編定之農業用地申請作為非農業使用案件涉及農業用": {
-  "id": "itp-21c364be76"
- },
- "rmis-lawexp:農企字第0960111197號|釋農業用地變更為交通用地時因該交通用地係屬有編號之鄉道而申請": {
-  "id": "itp-4078866a8d"
- },
- "rmis-lawexp:農企字第0960107183號|釋市公所為設置納骨塔辦理農業用地變更使用是否得適用農業發展條": {
-  "id": "itp-622340090d"
- },
- "rmis-lawexp:農企字第0960103703號|釋依非都市土地使用管制規則第37條規定經變更編定為原使用地類": {
-  "id": "itp-05e4aef911"
- },
- "rmis-lawexp:農企字第0960103065號|釋涉及申請都市計畫農業區變更為醫療專用區其應繳納之農業用地變": {
-  "id": "itp-a3f3aa5084"
- },
- "rmis-lawexp:農企字第0960100993號|釋有關都市計畫範圍內農業用地變更為非農業使用高壓氣體儲藏室其": {
-  "id": "itp-2349f05f83"
- },
- "rmis-lawexp:農企字第0960102711號|釋於95年2月4日九二一重建暫行條例施行期限屆滿前依九二一震": {
-  "id": "itp-9f6f133eb9"
- },
- "rmis-lawexp:農企字第0950174186號|釋非都市土地農業用地申請變更遊憩用地時其部分用地依法規定應變": {
-  "id": "itp-0afd6f07aa"
- },
- "rmis-lawexp:農企字第0950132615號|有關農業用地變更編定為特定目的事業用地作屠宰場使用建議免繳交": {
-  "id": "itp-d96e0194dd"
- },
- "rmis-lawexp:農企字第0950158636號|釋農業用地申請變更為非農業使用案件如已依山坡地開發利用回饋金": {
-  "id": "itp-bcafd1ed93"
- },
- "rmis-lawexp:農林字第900118858號|釋山坡地範圍內農業用地變更使用回饋金收取問題案": {
-  "id": "itp-fcd5e56fec"
- },
- "rmis-lawexp:農企字第0950165762號|有關受理都市計畫農業用地變更使用申請案件之變更回饋金計算疑義": {
-  "id": "itp-a5bbe0103a"
- },
- "rmis-lawexp:農企字第0950154141號|有關都市計畫農業區申請設置廢棄物資源回收貯存場之農業用地變更": {
-  "id": "itp-33282196cd"
- },
- "rmis-lawexp:農企字第0950146403號|釋農業用地變更回饋金疑義案": {
-  "id": "itp-ffb479705f"
- },
- "rmis-lawexp:農企字第0950137031號|有關○○股份有限公司於貴縣六甲鄉都市計畫保護區土地申請興建水": {
-  "id": "itp-02134d7231"
- },
- "rmis-lawexp:農企字第0950133502號|有關一般農業區農牧用地變更為同區甲種建築用地是否得免繳交農業": {
-  "id": "itp-8cede42dd8"
- },
- "rmis-lawexp:農企字第0950145935號|釋都市計畫農業區申請設置停車場涉及農業用地變更回饋金計算之疑": {
-  "id": "itp-fba00ebed8"
- },
- "rmis-lawexp:農企字第0950010597號|有關申請案中涉及農業用地變更回饋金撥繳及分配利用辦法之回饋金": {
-  "id": "itp-526f50e146"
- },
- "rmis-lawexp:農企字第0950010595號|有貴府設置之農業發展基金請加強農地管理業務運用及規劃案": {
-  "id": "itp-284945ffeb"
- },
- "rmis-lawexp:農企字第0950140440號|有關財團法人中央廣播電臺申請農業用地變更為特定目的事業用地該": {
-  "id": "itp-454662cb8d"
- },
- "rmis-lawexp:農企字第0950140191號|有關申請農業用地變更之農業用地變更回饋金繳交案": {
-  "id": "itp-43d8e62026"
- },
- "rmis-lawexp:農企字第0950131969號|有關行水區內未登錄地是否得逕為認定非屬農業用地範疇得免繳農業": {
-  "id": "itp-2aab629bb6"
- },
- "rmis-lawexp:農企字第0950131455號|有關申請農業用地變更為非農業使用其繳交農業用地變更回饋金之當": {
-  "id": "itp-65ac19696b"
- },
- "rmis-lawexp:農企字第0950127408號|有關依非都市土地農牧用地容許採取黏土作為自用窯業製磚原料來源": {
-  "id": "itp-919418eab4"
- },
- "rmis-lawexp:農企字第0950125313號|有關依非都市土地使用管制規則規定以容許使用方式作土石採取其回": {
-  "id": "itp-2fb770a76f"
- },
- "rmis-lawexp:農企字第0950118308號|有關非都市土地農業用地依非都市土地使用管制規則規定以容許使用": {
-  "id": "itp-24e078592f"
- },
- "rmis-lawexp:農企字第0950117504號|有關籌設風力發電廠是否應收取農業用地變更回饋金疑義案": {
-  "id": "itp-7ae7527a45"
- },
- "rmis-lawexp:農企字第0950122290號|有關依經濟部函訂非都市土地農牧用地容許採取土石審查作業要點申": {
-  "id": "itp-9be8d3b46a"
- },
- "rmis-lawexp:農企字第0950113287號|都市計畫內保護區地目為建之土地申請原建築物修建是否應依農業用": {
-  "id": "itp-7faa3a7301"
- },
- "rmis-lawexp:農企字第0940165779號|有關臺灣電力股份有限公司為興建電力設施需要申請農業用地變更使": {
-  "id": "itp-39789af2fb"
- },
- "rmis-lawexp:農企字第0940163998號|有關建議中華電信股份有限公司為經營電信需要所興建之設施申請農": {
-  "id": "itp-9c28871bbd"
- },
- "rmis-lawexp:農企字第0950111783號|都市計畫農業區申請設置運動場館設施游泳池涉及收取農業用地變更": {
-  "id": "itp-2f6a302d6a"
- },
- "rmis-lawexp:農企字第0950110065號|農業發展條例修法前已合法設立之工廠至修法後始辦理用地變更是否": {
-  "id": "itp-29976e9113"
- },
- "rmis-lawexp:農企字第0950109181號|有關申請設置月眉土石方資源運轉處理場之農業用地變更回饋金繳交": {
-  "id": "itp-27d66f92c2"
- },
- "rmis-lawexp:農企字第0950106961號|農業用地於劃定或變更為非農業使用時其繳交農業用地變更回饋金之": {
-  "id": "itp-91593be5bb"
- },
- "rmis-lawexp:農企字第0940170383號|農業用地變更回饋金收取之標準與範圍疑義案": {
-  "id": "itp-447d873f29"
- },
- "rmis-lawexp:農企字第0940162190號|有關高鐵軌道工程T220標承包商接續使用原土建工程C250標": {
-  "id": "itp-8acb5aadc2"
- },
- "rmis-lawexp:農企字第0940155744號|有關申請土石方資源運轉處理場容許使用案得否適用農業發展條例8": {
-  "id": "itp-4dd1c7e8ec"
- },
- "rmis-lawexp:農企字第0940164436號|有關辦理基隆市政府鼓勵民間機構興建營運一般事業廢棄物含垃圾焚": {
-  "id": "itp-8e75a93bf2"
- },
- "rmis-lawexp:農企字第0940121156號|有關申請人申請退還以繳交之農業用地變更回饋金相關事宜案": {
-  "id": "itp-31e04f771f"
- },
- "rmis-lawexp:農企字第0920169161號|釋有關已繳交農業用地變更回饋金因原變更土地被政府徵收無法作變": {
-  "id": "itp-0fedb6f2e9"
- },
- "rmis-lawexp:農企字第0920165301號|釋已依區域計畫法繳交開發影響費是否仍須繳交農業用地變更回饋金": {
-  "id": "itp-1b0ab7cdda"
- },
- "rmis-lawexp:農企字第0920161438號|釋都市計畫農業區建地目申請變更免繳交回饋金": {
-  "id": "itp-d1d773c6e2"
- },
- "rmis-lawexp:農企字第0920160737號|釋都市計畫申請變更休閒農場設置繳交回饋金問題": {
-  "id": "itp-06849f4d23"
- },
- "rmis-lawexp:農企字第0920161675號|釋都市計畫申請變更含臨時性設施使用繳交回饋金問題": {
-  "id": "itp-e200376527"
- },
- "rmis-lawexp:農企字第0920161007號|釋再釋非都市土地申請設置土石芳資源堆置場繳交回饋金規定": {
-  "id": "itp-d7ecca2b88"
- },
- "rmis-lawexp:農企字第0910107101號|釋有關非都市土地經編定為工業區農牧用地申請變更為非農業使用涉": {
-  "id": "itp-3525ccb583"
- },
- "rmis-lawexp:農企字第0920138230號|釋都市計畫農業區或保護區分區變更繳交回饋金問題": {
-  "id": "itp-55316d3f43"
- },
- "rmis-lawexp:農企字第0920136398號|釋有關依據土地改良方式申請設置土石方資源堆置場仍應依規定繳交": {
-  "id": "itp-c68a10f34e"
- },
- "rmis-lawexp:農企字第0920114246號|釋有關被徵收土地申請自有農地變更興建不適用政府興辦之公共建設": {
-  "id": "itp-cc3b60aa55"
- },
- "rmis-lawexp:農企字第0920114465號|釋有關經濟部加工出口區設置是否應依規定繳交回饋金": {
-  "id": "itp-ab1390f21c"
- },
- "rmis-lawexp:農企字第0910137637號|釋國防部所屬單位申請農業用地變更使用作為炮陣地使用之回饋金免": {
-  "id": "itp-23fcc26c16"
- },
- "rmis-lawexp:授工字第10620434910號|經濟部107年1月25日經授工字第10620434910號": {
-  "id": "itp-a8b5de7abc"
- },
- "rmis-lawexp:農企字第0910137654號|釋有關中二高工程用地徵收後原土地所有權人以自有農業用地申請變": {
-  "id": "itp-3572eba47c"
- },
- "rmis-lawexp:農企字第0910010044號|釋有關適用免繳農業用地變更回饋金之偏遠地區範圍問題": {
-  "id": "itp-a0cddbc09d"
- },
- "rmis-lawexp:農企字第0910110939號|釋有關非都市土地申請作宗教建築使用涉及農業用地變更使用其農業": {
-  "id": "itp-20eb324394"
- },
- "rmis-lawexp:農企字第900168023號|釋台灣省自來水公司辦理自來水工程申請農業用地變更得否免予繳交": {
-  "id": "itp-20a8166991"
- },
- "rmis-lawexp:無|釋駕駛訓練班是否適用農業用地變更回饋金撥繳及分配利用辦法第四": {
-  "id": "itp-bfb02aebda"
- },
- "rmis-lawexp:農企字第900153848號|釋縣市政府成立農業發展基金後要求回撥已繳回饋金之作業方式問題": {
-  "id": "itp-fdb2e4b2dc"
- },
- "rmis-lawexp:農企字第900145887號|釋私立中國文化大學申請都市計畫變更涉及農業用地變更回饋金收取": {
-  "id": "itp-563aa1f595"
- },
- "rmis-lawexp:農企字第900145887號|釋都市計畫範圍內及非都市土地農業用地變更使用回饋金之繳交標準": {
-  "id": "itp-3c76397a6d"
- },
- "rmis-lawexp:農企字第900139456號|釋台灣省自來水公司辦理自來水工程申請農業用地變更得否免予繳交": {
-  "id": "itp-0e7bd2bf5d"
- },
- "rmis-lawexp:農企字第900134069號|釋都市計畫範圍內農業用地申請變更為各目的事業用地之農地變更回": {
-  "id": "itp-67a5cdd769"
- },
- "rmis-lawexp:農企字第900121349號|釋中華電信股份有限公司為經營電信事業需要辦理農業用地變更免繳": {
-  "id": "itp-923bc10355"
- },
- "rmis-lawexp:農企字第900116518號|釋都市計畫範圍內農業用地變更使用回饋金之計算方式一": {
-  "id": "itp-c3ecaacd1c"
- },
- "rmis-lawexp:農企字第900116518號|釋駕駛訓練班是否適用農業用地變更回饋金撥繳及分配利用辦法第四": {
-  "id": "itp-ed6e9aab00"
- },
- "rmis-lawexp:農企字第900116518號|釋都市計畫範圍內及非都市土地農業用地變更使用回饋金之繳交標準": {
-  "id": "itp-760ad72cb7"
- },
- "rmis-lawexp:農企字第900139456號|釋都市計畫土石方資源堆置場使用之繳交回饋金計算案": {
-  "id": "itp-08b2cbe079"
- },
- "rmis-lawexp:農企字第900114189號|釋非都市土地農牧用地容許作非農業使用設施者收取農業用地變更審": {
-  "id": "itp-2bf4b526d5"
- },
- "rmis-lawexp:農企字第890159517號|釋北二高徵收拆遷戶另擇農業用地變更為建築使用繳納回饋金案": {
-  "id": "itp-cc46edad07"
- },
- "rmis-lawexp:農企字第890158009號|釋台灣電力公司興建電力設施申請農業用地變更得否免予繳交回饋金": {
-  "id": "itp-091515ac60"
- },
- "rmis-lawexp:農企字第890158775號|釋台灣省自來水公司辦理自來水工程申請農業用地變更得否免予繳交": {
-  "id": "itp-1395035e9f"
- },
- "rmis-lawexp:農企字第890156715號|釋國家公園範圍內農業用地變更使用繳交回饋金案": {
-  "id": "itp-6bc7f94cd9"
- },
- "rmis-lawexp:農企字第890010348號|釋關於農業用地變更回饋金撥繳及分配利用辦法八十九年八月十一日": {
-  "id": "itp-d4ce3e68d8"
- },
- "rmis-lawexp:農企字第890150483號|釋都市計畫農業區變更作為加油站使用是否收取回饋金案": {
-  "id": "itp-ecd6df313b"
- },
- "rmis-lawexp:農企字第1030202211號|自然人申請農業用地變更作為路外停車場使用得否適用農業用地變更": {
-  "id": "itp-a0398e26b2"
- },
- "rmis-lawexp:農企字第1030207648號|都市計畫農業區道地目土地作私設通路使用是否須依農業用地變更回": {
-  "id": "itp-1846c0aa1d"
- },
- "rmis-lawexp:農企字第1030245118號|農業用地變更回饋金是否計收利息或滯納金疑義案": {
-  "id": "itp-a69caf4e2c"
- },
- "rmis-lawexp:農企字第0980150838號|有關依非都市土地使用管制規則第33條規定審查變更編定為丁種建": {
-  "id": "itp-bc336c5c6a"
- },
- "rmis-lawexp:農企字第0980150885號|案由摘要有關農村社區土地重劃條例第9條規定由土地所有權人自行": {
-  "id": "itp-b06e48fd74"
- },
- "rmis-lawexp:農企字第0980157117號|案由摘要有關都市計畫農業區核准設置應回收廢棄物回收業設施其應": {
-  "id": "itp-d910ba80cf"
- },
- "rmis-lawexp:農企字第0980172541號|有關農民團體申請於都市計畫農業區內興建冷藏庫使用可否比照非都": {
-  "id": "itp-792a374ed9"
- },
- "rmis-lawexp:農企字第0990169596號|○○有限公司申請退還溢繳之農地變更使用回饋金疑義案": {
-  "id": "itp-92bfd37d80"
- },
- "rmis-lawexp:農企字第0990100508號|○○有限公司申請於台東市○○○地號土地以容許方式採取土石之農": {
-  "id": "itp-dfb849a692"
- },
- "rmis-lawexp:農企字第0990108683號|○○○陳請退還先前已繳納之農業用地變更回饋金或得免重新繳納農": {
-  "id": "itp-7041f5cabc"
- },
- "rmis-lawexp:農企字第0990117591號|集村興建農舍建案以毗鄰都市計畫農業區之土地作為建築基地聯外道": {
-  "id": "itp-9d73c2c29d"
- },
- "rmis-lawexp:農企字第0990114518號|太麻里地區農會依本會農糧署農糧產業重建計畫之補助於都市計畫農": {
-  "id": "itp-ceaf2b846b"
- },
- "rmis-lawexp:農企字第0990121264號|函詢○○有限公司於都市計畫農業區申請設置汽車運輸業停車場站之": {
-  "id": "itp-7bf6dabdea"
- },
- "rmis-lawexp:農企字第0990133965號|私人土地擬捐贈鄉鎮公所並由公所提出農業用地申請變更為交通用地": {
-  "id": "itp-d341473a6f"
- },
- "rmis-lawexp:農企字第0990150897號|○○○申請退還農業用地變更回饋金之執行疑義一案": {
-  "id": "itp-484ef4c991"
- },
- "rmis-lawexp:農企字第0990154784號|非都市土地農牧用地作戶外廣告物設施之容許使用其農業用地作農業": {
-  "id": "itp-3870f0388b"
- },
- "rmis-lawexp:農企字第0990158652號|都市計畫農業區申請設置汽車駕駛訓練班之農業用地變更回饋金計算": {
-  "id": "itp-ce7a5a8a95"
- },
- "rmis-lawexp:農企字第0990161412號|非都市土地農業用地申請變更開發社區住宅是否應繳交農業用地變更": {
-  "id": "itp-aa698c7092"
- },
- "rmis-lawexp:農企字第1000140398號|○○○所有之鄉村區農牧用地申請變更為同區乙種建築用地得否免依": {
-  "id": "itp-48c8ac1aee"
- },
- "rmis-lawexp:農企字第1050012635號|經濟部公告劃定之特定地區辦理區內未登記工廠土地變更編定為丁種": {
-  "id": "itp-14157cf4d1"
- },
- "rmis-lawexp:農企字第1050222303號|有關農業用地變更回饋金撥繳及分配利用辦法修正發布前已受理之變": {
-  "id": "itp-7e3381feaa"
- },
- "rmis-lawexp:農企字第1060219470號|釋特定農業區農業用地變更回饋金加成20%應訂定要點公開周知據": {
-  "id": "itp-1d2d862213"
- },
- "rmis-lawexp:農企字第1060235300號|釋農業用地申請設置風力發電點狀使用之農業用地變更回饋金繳交之": {
-  "id": "itp-1e0e2e8066"
- },
- "rmis-lawexp:農企字第1070204127號|釋各縣市府依產業創新條例核定設置產業園區因全區廢止退還回饋金": {
-  "id": "itp-8a9a91ad8d"
- },
- "rmis-lawexp:農企字第1060228809號|釋農田水利會經管灌溉排水之水利用地配合國家能源政策設置太陽光": {
-  "id": "itp-b6c1883342"
- },
- "rmis-lawexp:農企字第1010113026號|依興辦工業人使用毗連非都市土地擴展計畫申請審查辦法申請農業用": {
-  "id": "itp-52f3b6c648"
- },
- "rmis-lawexp:農企字第0940134158號|有關設置風力發電機組及相關運輸道路涉及農業用地變更回饋金繳交": {
-  "id": "itp-31c754294b"
- },
- "rmis-lawexp:農企字第1010116021號|有關經依水土保持單位核准水土保持計畫面積並通知繳交山坡地開發": {
-  "id": "itp-ffa630384a"
- },
- "rmis-lawexp:農企字第1010125967號|有關臺灣中油股份有限公司以下簡稱中油公司為事業所需興建之設施": {
-  "id": "itp-10e59c7c51"
- },
- "rmis-lawexp:農牧字第1090042002號|釋申辦非都市土地作動物保護相關設施容許使用繳交農業用地變更回": {
-  "id": "itp-addc3ebce1"
- },
- "rmis-lawexp:農企字第1090722098號|復○○公司鹽業用地不在農業用地之適用範圍無涉回饋金之繳交": {
-  "id": "itp-c0465004c4"
- },
- "rmis-lawexp:農企字第1090716705號|復○○○計畫國土保安用地之變更審查事宜及回饋金仍應繳交": {
-  "id": "itp-e5002603ea"
- },
- "rmis-lawexp:農企字第1120215560號|釋非都市土地農業用地變更作特定工廠之回饋金繳交事宜": {
-  "id": "itp-cbe5a977da"
- },
- "rmis-lawexp:農企字第1090200918號|有關貴局函詢興辦工業人申請使用毗連非都市土地擴展計畫位於山坡": {
-  "id": "itp-a096d64f74"
- },
- "rmis-lawexp:農授農保字第1130238958號|有關貴府觀光局受理非山坡地範圍之農業用地設置露營場新增聯絡通": {
-  "id": "itp-b7a1a72715"
- },
- "rmis-lawexp:農授農保字第1130239378號|有關依據產業創新條例辦理使用地變更之回饋金繳交涉及農業發展條": {
-  "id": "itp-9187456fa0"
- },
- "rmis-lawexp:農授農保字第1130253471號|有關依據產業創新條例辦理使用地變更之回饋金繳交涉及農業發展條": {
-  "id": "itp-0facec0f80"
- },
- "rmis-lawexp:農保規字第1152604332號|有關○○○申請籌設路外停車場涉及農業用地變更回饋金應繳交金額": {
-  "id": "itp-7ee701ded6"
- },
  "rmis-lawexp:農企字第1010731383號|已取得農業用地作農業設施菇類栽培場容許使用同意書之案件得否於": {
   "id": "itp-3cc88326bc"
  },
@@ -8248,9 +7362,6 @@
  "rmis-lawexp:農企字第1080203996號|依容許辦法第2829條申請之綠能設施期維修通道是否應納入設施": {
   "id": "itp-b9fe70be2a"
  },
- "rmis-lawexp:農企字第1080206279號|都市計畫農業區內之土地設置再生能源發電設備需否依容許辦法之規": {
-  "id": "itp-111533b597"
- },
  "rmis-lawexp:農企字第1080206180號|容許辦法第29條綠能設施使用範圍面積審認疑義": {
   "id": "itp-6ff467f524"
  },
@@ -8356,14 +7467,8 @@
  "rmis-lawexp:農企字第1080219474號|有關貴市民眾於麻豆區農業用地申設再生能源發電設施疑義案復如說": {
   "id": "itp-9e9e5ab819"
  },
- "rmis-lawexp:農糧企字第1080222501號|有關貴府函詢種植於地面型太陽能板下之切葉植物產量計算及該筆土": {
-  "id": "itp-3ee4adb991"
- },
  "rmis-lawexp:農企字第1080013743號|有關農業用地存在有固定基礎之下田坡道俗稱路頭下田道車路於受理": {
   "id": "itp-2fa9cba309"
- },
- "rmis-lawexp:農授漁字第1100712160號|有關貴所函詢○○○持有農牧用地屏東縣高樹鄉○○○地號已設置地": {
-  "id": "itp-bff8fee123"
  },
  "rmis-lawexp:農企字第1100257317號|有關貴府函詢存在違規使用情形之共有農業用地申請農業設施容許使": {
   "id": "itp-c4a948b5d5"
@@ -9216,9 +8321,6 @@
  },
  "rmis-lawexp:農授水保字第0951851020號|貴府函詢有關夫妻2人在農業發展條例修正施行前各自取得相鄰2筆": {
   "id": "itp-9057a4488b"
- },
- "rmis-lawexp:農企字第0950115741號|有關電信業者申請於非都市土地農牧用地架設基地臺使用時農業主管": {
-  "id": "itp-be918640fe"
  },
  "rmis-lawexp:營署綜字第0950016166號|關於苗栗縣政府函詢有關不同地段而毗鄰之農地得否將該毗鄰土地視": {
   "id": "itp-42fb3e4351"
@@ -12280,9 +11382,6 @@
  "rmis-lawexp:農授水保字第0961848312號|興建中農舍或興建完成之農舍經法院拍賣者其投標人資格應符合無自": {
   "id": "itp-8c42426ef0"
  },
- "rmis-lawexp:農水保字第0961848353號|台端陳情為集村興建農舍之配合農業用地相關疑義案復如說明請查照": {
-  "id": "itp-3dc15dff5a"
- },
  "rmis-lawexp:農水保字第0961848423號|依法興建之農舍將多餘之房間出租是否違反非都市土地使用管制規則": {
   "id": "itp-e5b8570bf6"
  },
@@ -15079,9 +14178,6 @@
  "rmis-lawexp:農授水保字第1040237189號|貴部函轉地政稅務法律研究諮詢服務處陳為有關農業用地興建農舍辦": {
   "id": "itp-9af3a7c116"
  },
- "rmis-lawexp:府商建字第1040255061B號|關於苗栗縣議會移請本府輔導舊有農舍就地合法登記1案詳如說明請": {
-  "id": "itp-57bd53ecec"
- },
  "rmis-lawexp:水保農字第1041811664號|有關貴縣農民○○○○○○等2人申請坐落於貴縣內埔鄉○○○地號": {
   "id": "itp-1aa7facff4"
  },
@@ -17872,14 +16968,8 @@
  "rmis-lawexp:農企字第0960158892號|釋○○有限公司申請特定農業區農牧用地變更作廢棄物回收設施使用": {
   "id": "itp-6f1205340f"
  },
- "rmis-lawexp:農企字第0970142893號|釋國家通訊傳播委員會為農牧用地設置行動電話業務基地臺徵詢貴府": {
-  "id": "itp-bc5f3a9f11"
- },
  "rmis-lawexp:農企字第0960149929號|有關提供規劃平地砂石開發之高雄縣○○農場土地因屬特定專用區農": {
   "id": "itp-082d07995e"
- },
- "rmis-lawexp:農企字第0970010600號|釋有關以非都市土地山坡地保育區農牧用地及林業用地同時申請以容": {
-  "id": "itp-0bd7697d3a"
  },
  "rmis-lawexp:農企字第0960159015號|釋補辦登記寺廟位於特定農業區農地重劃土地輔導處理方案之同意變": {
   "id": "itp-198a92f559"
@@ -17896,9 +16986,6 @@
  "rmis-lawexp:農企字第0960129472號|釋有關環保處理工程行設置第一類乙級廢棄物廠一般農業區特定目的": {
   "id": "itp-8067d79a8a"
  },
- "rmis-lawexp:農企字第0960108020號|釋有關現階段以容許使用方式申請於非都市土地農牧用地架設戶外廣": {
-  "id": "itp-8a6327e5ff"
- },
  "rmis-lawexp:農企字第0960118832號|釋非都市土地申請變更作為糧商興擴建碾米設備及相關設施使用事業": {
   "id": "itp-99c427a7d9"
  },
@@ -17910,12 +16997,6 @@
  },
  "rmis-lawexp:農企字第0950126498號|釋辦理農業用地變更為非農業使用有關規劃配置隔離綠帶作通道使用": {
   "id": "itp-2520c9512b"
- },
- "rmis-lawexp:農企字第0950123052號|釋農業用地容許作非農業使用性質之項目時現階段應依據農業主管機": {
-  "id": "itp-6d9edd682f"
- },
- "rmis-lawexp:農企字第0950115741號|有關申請於非都市土地農牧用地架設基地臺使用時農業主管機關應如": {
-  "id": "itp-4f86ad97ff"
  },
  "rmis-lawexp:農企字第1030012075號|依非都市土地使用管制規則第6條規定申請臨時使用案件涉及使用農": {
   "id": "itp-2c4d661a5d"
@@ -17997,9 +17078,6 @@
  },
  "rmis-lawexp:農企字第1090710748號|函釋特農區零星夾雜農地變更丁建": {
   "id": "itp-798b8c1016"
- },
- "rmis-lawexp:農企字第1090234617號|復新竹市府非都市土地變更為特定目的事業用地不再以可建築用地面": {
-  "id": "itp-47cf0311e5"
  },
  "rmis-lawexp:農企字第1090235679號|依產創條例申請特農區農地變更作產業園區疑義案": {
   "id": "itp-89f9f02c31"
@@ -18097,9 +17175,6 @@
  "rmis-lawexp:農保規字第1132601265號|有關貴府函詢非都市土地開發審議作業規範規定之不可開發區留設隔": {
   "id": "itp-c7e7bf1105"
  },
- "rmis-lawexp:農保規字第1132629428號|有關貴府函詢農業主管機關同意農業用地變更使用審查作業要點涉及": {
-  "id": "itp-9a1b4f8e42"
- },
  "rmis-lawexp:農保規字第1132609613號|有關貴公司函詢申請農業用地變更為特定目的事業用地儲能設備是否": {
   "id": "itp-ec972d36ee"
  },
@@ -18129,9 +17204,6 @@
  },
  "rmis-lawexp:農保規字第1152600174號|有關貴局函詢非都市土地農牧用地申請私設通路涉及農業用地變更使": {
   "id": "itp-6dc1e5c4e2"
- },
- "rmis-lawexp:農保規字第1152600508號|有關○○股份有限公司擬規劃氣候韌性基礎建設公益綠能促參計畫涉": {
-  "id": "itp-f09c982dbe"
  },
  "rmis-lawexp:農保規字第1150701794號|有關貴公司函詢室外漁電共生案場之變電箱設置規模超過45平方公": {
   "id": "itp-f06f647383"
@@ -18172,10 +17244,6 @@
  "forest:0000886": {
   "id": "itp-1eb7699644",
   "list_hash": "88f1b9903bdb8523e0e2c71dd61d810d450c20d11df73df3591792171514db1f"
- },
- "forest:0000872": {
-  "id": "itp-ffa630384a",
-  "list_hash": "372d53aab478684ae26ba73cece41f84821aad84c532ebfa567de5925979b640"
  },
  "forest:0000888": {
   "id": "itp-9f3b7026b5",
@@ -18277,10 +17345,6 @@
   "id": "itp-8bee1d4895",
   "list_hash": "c5c06f2b98f6e2af3a41f3c18a390e5ee03822422e20775227385d062a69a628"
  },
- "forest:0000617": {
-  "id": "itp-bc555a8d47",
-  "list_hash": "46f74c689a950d9b00c827540f7b5465cf9bb4ba877c18dda9e966e652cfe9c3"
- },
  "forest:0000432": {
   "id": "itp-533089aeba",
   "list_hash": "2990ee863458eaf54b75818f0b90563a26d6c835d2b5e29210f50c29eb4c233c"
@@ -18337,10 +17401,6 @@
   "id": "itp-efe56a5f80",
   "list_hash": "553a14608d84660e22508e5e498af287760689b5bc2a3bbf2fe6a6341f0836b3"
  },
- "forest:0000794": {
-  "id": "itp-332bc652e2",
-  "list_hash": "328eb810bfb92c11d312c5d4ef5dc00697efc32abba802b3ba932cc213ffe95c"
- },
  "forest:0000712": {
   "id": "itp-208813fb96",
   "list_hash": "2b418698035ef9557c37c03ae7c1dec36b301d6e5b9110ef98838bdb1e21d4a8"
@@ -18388,10 +17448,6 @@
  "talis:0056447d-83fe-4aff-bfe1-f860d1835dc2": {
   "id": "itp-4ad9b6478c",
   "list_hash": "6120147f169594e24c04b42506c693e44f6f51a888d06490dbf45e147f9bc72e"
- },
- "talis:792fb3fa-fe5b-4f2e-90b0-42319459eb55": {
-  "id": "itp-ff71068222",
-  "list_hash": "d66bf7cef01002f328fea82c2e3039c54b30b313611e50baf99b8c28466492ee"
  },
  "talis:0f76be7e-a31d-4f6a-92b8-58ad3e6b4aa0": {
   "id": "itp-f1627028c0",
@@ -18476,14 +17532,6 @@
  "talis:295b1b11-3851-4ca7-8b78-719385adbdbe": {
   "id": "itp-3b8efaec16",
   "list_hash": "3e4cae0014188fd9a8188de2c56e5ef9d2297f99775e483d38f18116cc86a0d8"
- },
- "talis:bb55e949-a445-4e22-bc10-b7042ba75b66": {
-  "id": "itp-ffc6bcf606",
-  "list_hash": "dc1de863708967966094f5ce1cd3be47986dcffa0b4586f3f62f65e4eb99bac6"
- },
- "talis:610d8eda-135b-43fa-a693-cc516b79853d": {
-  "id": "itp-bff8fee123",
-  "list_hash": "d5aa877f4e77ab2ae9d24b50f30ed9d5ecd20011c7e4bfe28c7b0c1a09b8e2c8"
  },
  "talis:fc68c834-51a8-4512-a045-d519bba3afdd": {
   "id": "itp-d5686a341f",
@@ -18697,10 +17745,6 @@
   "id": "itp-6ff467f524",
   "list_hash": "294752cd3e46180340199b99e201224cda17dbcc59b45fb1234bc2cc9c2c0f5d"
  },
- "talis:d06430aa-76cd-407c-8079-714078ede999": {
-  "id": "itp-111533b597",
-  "list_hash": "ff36a89a9bc8420f9cb56497af91656f98beb5e9c014b30fb773a6f1860715b0"
- },
  "talis:d3ee60d0-e217-4702-b363-51f9fe278dee": {
   "id": "itp-b37a2c2fc5",
   "list_hash": "1ac009980573f066bffcf56dc65985f1f86be87bbb484bc43bf584d8738ba9d6"
@@ -18757,10 +17801,6 @@
   "id": "itp-7a9216c150",
   "list_hash": "c99c6d11292a2fafa8923834d858a4e4ecddd4f7e8d90c861808c26ef00b0ec0"
  },
- "talis:637a693a-8c61-4f43-b130-4990571a584f": {
-  "id": "itp-92abd8e6c6",
-  "list_hash": "e6fc3f0dd1534f2d2a9197b519bec48708a0d8a542446088bd5b7fd7a91cb65e"
- },
  "talis:46b01cd8-f7cb-4f82-959b-70856e110110": {
   "id": "itp-27f51b2a35",
   "list_hash": "5aa09aa290510f1695533585be7628186a65218e16dd82a52d687b9bd13c3721"
@@ -18813,10 +17853,6 @@
   "id": "itp-7b43ea292e",
   "list_hash": "70bc1e4683fa0ce258829a63514d098d60074557c28b48e35b44a77015a897dc"
  },
- "rmis:5148": {
-  "id": "itp-845b8347a6",
-  "list_hash": "1dfe8a31a3402330810b3c33bfb016cf0702fae34f8ef06093f443e7dc45c1f8"
- },
  "rmis:5237": {
   "id": "itp-b9b8987c8c",
   "list_hash": "f857c0c74ed258332b81c46aee276f77d6b28704cb323ecedc24d4037126207b"
@@ -18833,29 +17869,13 @@
   "id": "itp-346815260f",
   "list_hash": "0bdf9a1569c3e00a7cf2d8e3367b5c4c2c2cb7dc43c8da02a4f3098dc9abee55"
  },
- "rmis:5149": {
-  "id": "itp-a3f59960a8",
-  "list_hash": "443dd53adc80e2e8401cc52bed15f55281cf1f6721768e16bb1ae9c65426ddd2"
- },
  "rmis:4900": {
   "id": "itp-e16c6c987b",
   "list_hash": "501eaee663e1d177bfc02d4b37d8bb84fd448b3942d0e7f59ac47db3e30f891d"
  },
- "rmis:5141": {
-  "id": "itp-e682e0e00b",
-  "list_hash": "fa1ab03a177be8cd9e7610395db6a37cabb3751a76d409bdd36a1d2aa4e4237d"
- },
  "rmis:5060": {
   "id": "itp-0b14e2cff8",
   "list_hash": "241238e54f1de513416ebb9d738558ef1c3f8856ff8b569a4bac9bef4d3272b3"
- },
- "rmis:5156": {
-  "id": "itp-2aab629bb6",
-  "list_hash": "3785831f3cf2ad85e5978ef8626fef04584485ab8550eda661d7df4b81ab0b34"
- },
- "rmis:5157": {
-  "id": "itp-fd647a8fd5",
-  "list_hash": "84533dd69c3192a5c8bc226b5e3b46e3c12abd1365fe4d53001e24967f16417a"
  },
  "rmis:4802": {
   "id": "itp-20e024ce5b",
@@ -18872,14 +17892,6 @@
  "rmis:4936": {
   "id": "itp-07b9b4e03c",
   "list_hash": "dd96a9813fd2fb40a23ed91f6d6ce688c32846da6b82112382d5c4e7c793e00f"
- },
- "rmis:5158": {
-  "id": "itp-919418eab4",
-  "list_hash": "a547e4b9ef81d448b891bc95ebafb427f79af243c932c75dcb98601d126931f8"
- },
- "rmis:5159": {
-  "id": "itp-2fb770a76f",
-  "list_hash": "bf90648881e7ddda6c5e21864d7004484246a94f358182d94cb229f4276344a5"
  },
  "rmis:5018": {
   "id": "itp-024097819a",
@@ -18913,33 +17925,13 @@
   "id": "itp-eb7e001b25",
   "list_hash": "7a85cfeddb1e1f46dedc93f1205f9ba76c5f7006faf537448cbce7972406a6e7"
  },
- "rmis:5239": {
-  "id": "itp-b330c1d01f",
-  "list_hash": "adfc34dd790465eefed3d667f475b047df98540ecfcf428eb02d11bd9a499778"
- },
- "rmis:5162": {
-  "id": "itp-b51e412ef3",
-  "list_hash": "1706ef41033ec8f8df8612df37af31960d4bcfe494003582eded6297f6046b26"
- },
  "rmis:4937": {
   "id": "itp-3535887205",
   "list_hash": "ee5eb82611b003fc21db2409b064456cd60a483d1c1c6589054a89f7cf89060e"
  },
- "rmis:5161": {
-  "id": "itp-ce27b3561b",
-  "list_hash": "0c879c77b02d7146ea48f4ffc46891077e7dccf49981ed1809a87fa4e67fc763"
- },
- "rmis:5160": {
-  "id": "itp-24e078592f",
-  "list_hash": "cb9b0722dac8c17defa6bc7b5d0cf638668102d3c593a6250bcebb8f211fe0e1"
- },
  "rmis:5061": {
   "id": "itp-50a0d391b2",
   "list_hash": "98d04e1f284d2c82d724b2371649faac8cf28cdd28ca8dcab47c8f92f6e18138"
- },
- "rmis:5240": {
-  "id": "itp-4f86ad97ff",
-  "list_hash": "985852164c41449756f1ee914a8292e4521ebb8c14205c09362f1927fa468fac"
  },
  "rmis:4901": {
   "id": "itp-cd399eae75",
@@ -18949,17 +17941,9 @@
   "id": "itp-9725d12d4b",
   "list_hash": "ee7fa1bc707e7137c2bcda3c0aa4a1bb925acab5f5a385659727ece3d541d824"
  },
- "rmis:5163": {
-  "id": "itp-7faa3a7301",
-  "list_hash": "870ba899cb6656187278d0bca3776140444dc91d1077a2a6d5c62d0c8e715caa"
- },
  "rmis:5320": {
   "id": "itp-d6559084e5",
   "list_hash": "457d6df4dcf0bd08c56a55485422a7c829f4e687088c5c5ae164db5a3913f297"
- },
- "rmis:5166": {
-  "id": "itp-2f6a302d6a",
-  "list_hash": "e60ce526b2fd9a55905f1fdcf2cdc98e821af14da3fe5c13b51fc516b6868bb5"
  },
  "rmis:5019": {
   "id": "itp-57e6e727e4",
@@ -18968,14 +17952,6 @@
  "rmis:5001": {
   "id": "itp-f1ed0f4a57",
   "list_hash": "9800ddeeb2f6db5c6d72ec012c47d39485cba2adc6ffd9ab378881ad1515acb1"
- },
- "rmis:5167": {
-  "id": "itp-f116c84df5",
-  "list_hash": "f143479e65639bea980ea42738a1908899b47d3923ce9b1315c2e12e6b3e77b9"
- },
- "rmis:5168": {
-  "id": "itp-933d83d811",
-  "list_hash": "762b52647ecc3d3b2cabb03346d65a8829a1dd77978f6c65aa1a4d2ee37f3666"
  },
  "rmis:5318": {
   "id": "itp-a349cfe40c",
@@ -18988,10 +17964,6 @@
  "rmis:5056": {
   "id": "itp-95bfc3e1d9",
   "list_hash": "688b73c3e3bced56292999460e79de682ae356c844f0d4668e034bca44f6b97f"
- },
- "rmis:5169": {
-  "id": "itp-91593be5bb",
-  "list_hash": "337cc76ea337eb329505c98225faa8f633f6057d1681df774eb0d74303441d7b"
  },
  "rmis:2198": {
   "id": "itp-5dd1008e9d",
@@ -19008,10 +17980,6 @@
  "rmis:4989": {
   "id": "itp-5d29466aa0",
   "list_hash": "d976e1cd6b62de53bbd693bbc99e3d2a7d1495329fa4ffb0e56ab000e8f44a94"
- },
- "rmis:5170": {
-  "id": "itp-447d873f29",
-  "list_hash": "f20aa977c5dea70ee1b599e503a13974e4a7ac1ff4b532a73ccb964e296a3df8"
  },
  "rmis:5319": {
   "id": "itp-141c224fbf",
@@ -19053,29 +18021,13 @@
   "id": "itp-993f9c4647",
   "list_hash": "17b184051777f70a451cd200f7cc03f5c9371ad9da0b0c7ef85e6760aee2a73b"
  },
- "rmis:5164": {
-  "id": "itp-39789af2fb",
-  "list_hash": "c91b6d761a1429107d52bd05e230cc9ca45fe6ff741ecda6c34a618c43f0dcaa"
- },
  "rmis:4798": {
   "id": "itp-bbda0b5b9d",
   "list_hash": "7b9ec8345bb288b7adc15829b6f28f8c5a44ec45c688e768896abb10e323743d"
  },
- "rmis:5173": {
-  "id": "itp-8e75a93bf2",
-  "list_hash": "2cc76d9f3d8eebd1765aa9d74488339b4c6a90e39e6b45c69abfc1f8b3e932e4"
- },
  "rmis:5325": {
   "id": "itp-be947016bd",
   "list_hash": "f5c347cec3ac498af44dece339dd94c0de517908a278c564952153b2427a836b"
- },
- "rmis:5165": {
-  "id": "itp-9c28871bbd",
-  "list_hash": "cb236303887e82d5e6b26ffcccd3e03d968523dc74e1b538eeeb10688ee9d200"
- },
- "rmis:5171": {
-  "id": "itp-8acb5aadc2",
-  "list_hash": "204b2c9b301f2b30578641db5b0b44b5ad7443829d9c52e91882b9212dfcf1a0"
  },
  "rmis:5326": {
   "id": "itp-eb96e36255",
@@ -19088,10 +18040,6 @@
  "rmis:4956": {
   "id": "itp-0beb60fb22",
   "list_hash": "fe815cf44abbe81233f5f19970abf53d7c8d23c8cc466324419eeb6df2621fb9"
- },
- "rmis:5172": {
-  "id": "itp-4dd1c7e8ec",
-  "list_hash": "24119df7278491dd1997772807662c5990d23459b1ab3ae92057fee7fb95ef85"
  },
  "rmis:4991": {
   "id": "itp-0acad23656",
@@ -19136,10 +18084,6 @@
  "rmis:4823": {
   "id": "itp-dadb54927b",
   "list_hash": "a0efec389a00c07d432a3186de45e85a34be5fcb06d700e7fde4f2797da12259"
- },
- "rmis:5568": {
-  "id": "itp-e03aeaa1ed",
-  "list_hash": "53c8f19c9c2ae78bfd958590903baaa8554cb129b7feecef0699be67fb7e7d3e"
  },
  "rmis:4895": {
   "id": "itp-94b5fc4d91",
@@ -19200,10 +18144,6 @@
  "rmis:5250": {
   "id": "itp-0cf3384d65",
   "list_hash": "9330714949d509a9fa300c7fc6b87a10e84eaaf64e6505412f7a201430da7507"
- },
- "rmis:5174": {
-  "id": "itp-77376a4f44",
-  "list_hash": "dac86bd4dd2536eae2ac43b7f2d502afe753b5e760dee10d8bd880637462a86b"
  },
  "rmis:4811": {
   "id": "itp-7f5d348319",
@@ -19489,10 +18429,6 @@
   "id": "itp-23640a3fda",
   "list_hash": "d01ce1db4c419f4614339d57fa97c264a880047d79ddf8718ab6ffb62c75df53"
  },
- "rmis:5175": {
-  "id": "itp-d1988eb0f0",
-  "list_hash": "ed307baa139054224ef6450f08f71c2685dfa470501016339a62ed1edbac082f"
- },
  "rmis:5530": {
   "id": "itp-3724ef1be0",
   "list_hash": "0a3c21a2d3dc971a4ad1867c7493a9085c1570be891c183c917e030b01377faa"
@@ -19505,10 +18441,6 @@
   "id": "itp-b9f6504bbb",
   "list_hash": "44eae6f5713697a55ccb963db901f13d82b396c81a1e2ffb99d509a1550a2d93"
  },
- "rmis:5176": {
-  "id": "itp-482bbd1826",
-  "list_hash": "cfebbfed7bc30425b036bb778047b3f20d75df7cf71fccfc24ccf5503737e877"
- },
  "rmis:5257": {
   "id": "itp-8255d1dd62",
   "list_hash": "34cad08493fd6db8506c2ce27807ee049eecc7fcb4ad45e1644a2bfdc755e26b"
@@ -19517,37 +18449,13 @@
   "id": "itp-8255d1dd62",
   "list_hash": "03112f31b718f1517c6f16079e1ce747ad2169cc4e1a20cd094fcdbb5fd1e5fa"
  },
- "rmis:5177": {
-  "id": "itp-e59e16a192",
-  "list_hash": "e886fbfbf912c76f7ac1e5032c03507d20037c4d1df1fe1354dba2956061accc"
- },
- "rmis:5178": {
-  "id": "itp-49b02e090e",
-  "list_hash": "2f56d7b004690b79daf680f75e524b2f74ce9b3b07de4d4191e35970e01ba3cb"
- },
- "rmis:5179": {
-  "id": "itp-e200376527",
-  "list_hash": "f21d801459c5aff428586f52826254a036ac8e0dd6b50885c59e49ac43a96c65"
- },
  "rmis:4931": {
   "id": "itp-cca9952d28",
   "list_hash": "c0e1a20da0f2b95234a6cb23060d71130c93ae7edbb6da1b3706ad4d3bfbec60"
  },
- "rmis:5180": {
-  "id": "itp-f36206b5c6",
-  "list_hash": "24408a983195027611ecfcf5a834b85e2043f31b3d95b6db209f38050789389e"
- },
  "rmis:4964": {
   "id": "itp-f87f63bdfe",
   "list_hash": "3d092bb9d90f62784f9e7a92bab81f713bfc02cf34df07a59946557e1ba57fdb"
- },
- "rmis:5182": {
-  "id": "itp-55316d3f43",
-  "list_hash": "8177f6d313e1ac9c8a4024b56abf8a4be60d2ba5a0c809c0b74cc1813a38a9f7"
- },
- "rmis:5183": {
-  "id": "itp-c68a10f34e",
-  "list_hash": "f50b6d960df8332bd037c7c77fc15c3849323ca59b50b9c23e9658623c3eac59"
  },
  "rmis:4993": {
   "id": "itp-6a5b49d68e",
@@ -19564,14 +18472,6 @@
  "rmis:4815": {
   "id": "itp-e68caf05e7",
   "list_hash": "6a6b7227ea2c72c0301ee82fb6aa7e39828ba5b25d8450c03da226bfe5788c80"
- },
- "rmis:5184": {
-  "id": "itp-fceedffa7f",
-  "list_hash": "47cdedc45a0249bd4edf901db7cf7b5c0f03dac3a119eeb0d4de7d4b850df201"
- },
- "rmis:5185": {
-  "id": "itp-e2d5602bed",
-  "list_hash": "96d5b24711a7eb4cbc3278283dea2d54733caf930dab2f51ab738ec7c64a771b"
  },
  "rmis:36": {
   "id": "itp-e0a721e77f",
@@ -19592,14 +18492,6 @@
  "rmis:5532": {
   "id": "itp-cb4378cd71",
   "list_hash": "d18bd919e27e84fb15ca4fca4211034711929ecdf91c7cdd16e25f4ab0ffdf79"
- },
- "rmis:5188": {
-  "id": "itp-23fcc26c16",
-  "list_hash": "d2370a341f4f606cbbfeae9c7bab885aa4ec5438c3faf159e7d2dfd619a0c71d"
- },
- "rmis:5191": {
-  "id": "itp-ef7c7806bb",
-  "list_hash": "075b3ca196a0cef42e7e1b52f51858cee3258049ca62dd7e0854d2deec4365a9"
  },
  "rmis:4821": {
   "id": "itp-7f596ace80",
@@ -19632,10 +18524,6 @@
  "rmis:4816": {
   "id": "itp-c86ea3bc73",
   "list_hash": "35ac76160dada3b626e7c1395631d780531b09e7d9b2aab11ee9e9782a9208bb"
- },
- "rmis:5194": {
-  "id": "itp-a0cddbc09d",
-  "list_hash": "01f3d9f8db7e1c35f880c27cfffd90a85d6e6e4293247fca00b6b7b435b436a7"
  },
  "rmis:4869": {
   "id": "itp-3d02187c59",

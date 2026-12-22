@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urljoin
 
+from ..scope import has_fee
 from ..html import soup
 from ..http import SourceError
 from ..util import clean, nfkc, normalize_docno, now_iso, roc_to_iso, sha256
@@ -72,7 +73,7 @@ def parse_forest_detail(html: str) -> dict | None:
 def forest_relevant(row: dict) -> bool:
     t = row.get("law", "") + row.get("subject", "")
     # 排除整類，即使主旨同時提及農業用地或容許使用。
-    if re.search(r"山坡地(?:開發利用|開發|利用)?回饋金", re.sub(r"\s+", "", t)):
+    if has_fee(t):
         return False
     return any(k in t for k in FOREST_KEYWORDS)
 

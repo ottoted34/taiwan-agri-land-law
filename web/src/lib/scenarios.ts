@@ -66,7 +66,7 @@ export const SCENARIOS: Scenario[] = [
     facts: [...COMMON_FACTS, "經營計畫書記載內容", "現場勘查照片與紀錄"],
     cautions: [] },
   { id: "land_change", triggers: ["變更使用", "變更編定", "非農業使用"], title: "農地變更使用", summary: "農業用地變更為非農業使用。",
-    laws: [{ law: "農業發展條例", keywords: ["變更使用", "回饋金"] }, { law: "農業主管機關同意農業用地變更使用審查作業要點", keywords: ["變更", "審查"] }, { law: "非都市土地使用管制規則", keywords: ["變更編定"] }],
+    laws: [{ law: "農業發展條例", keywords: ["變更使用"] }, { law: "農業主管機關同意農業用地變更使用審查作業要點", keywords: ["變更", "審查"] }, { law: "非都市土地使用管制規則", keywords: ["變更編定"] }],
     interpTopics: ["land_change"], interpKeywords: ["變更使用"], techTopics: [],
     facts: [...COMMON_FACTS, "變更目的及興辦事業計畫", "目的事業主管機關意見"],
     cautions: ["農地變更使用涉及土地使用管制程序，與容許使用、農用證明屬不同程序。"] },

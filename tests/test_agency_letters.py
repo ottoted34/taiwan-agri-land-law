@@ -44,7 +44,7 @@ def test_forest_fee_not_imported(data_dir):
 
 def test_forest_new_letter_and_outage(data_dir):
     def change_topic(html):
-        return html.replace("山坡地開發利用回饋金繳交辦法", "森林法").replace("山坡地開發利用回饋金", "林業設施容許使用")
+        return html.replace("山坡地開發利用回饋金繳交辦法", "森林法").replace("山坡地開發利用回饋金", "林業設施容許使用").replace("回饋金", "規費")
 
     client = FakeClient(mutate={
         "https://www.forest.gov.tw/0000062": change_topic,

@@ -41,3 +41,14 @@ def test_afa_doc_prefix_inferred_when_issuer_missing():
     r = resolve("", "2015-01-01", "農糧企字第1040000001號")
     assert r["agency_id"] == "afa" and r["is_historical"] and "農糧署" in r["historical_name"]
     assert resolve("", "2016-11-14", "農授糧字第1051061342號")["agency_id"] != "afa"  # 授權函仍屬農委會／農業部名義
+
+
+def test_fee_scope():
+    from agrilaw.scope import excluded
+
+    assert excluded("law", {"name": "農業用地變更回饋金撥繳及分配利用辦法"})
+    assert not excluded("law", {"name": "農業發展條例", "articles": [{"text": "回饋金"}]})
+    assert excluded("interpretation", {"subject": "變更使用", "content": "免繳回 饋\n金"})
+    assert excluded("relation", {"title": "農地變更回饋金"})
+    assert excluded("interpretation", {"excerpt": "回餽金疑義"})
+    assert not excluded("interpretation", {"subject": "農地變更使用"})

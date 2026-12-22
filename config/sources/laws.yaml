@@ -10,7 +10,6 @@ laws:
   - {name: 農業主管機關受理申請許可案件及核發證明文件收費標準, topics: [farm_use, facility]}
   - {name: 農業用地違規使用檢舉獎勵辦法, topics: [farm_use]}
   - {name: 休閒農業輔導管理辦法, topics: [facility]}
-  - {name: 農業用地變更回饋金撥繳及分配利用辦法, topics: [land_control]}
   - {name: 非都市土地使用管制規則, topics: [land_control, facility]}
   - {name: 區域計畫法, topics: [land_control]}
   - {name: 區域計畫法施行細則, topics: [land_control]}
