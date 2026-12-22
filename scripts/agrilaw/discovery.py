@@ -15,7 +15,6 @@ OTHER = {
     "court": "https://judgment.judicial.gov.tw/FJUD/default.aspx",
     "appeal": "https://www.moa.gov.tw/ws.php?id=2514408",
     "su": "https://web.law.ntpc.gov.tw/Su_search01.aspx",
-    "open": "https://data.judicial.gov.tw/",
 }
 
 
@@ -40,7 +39,7 @@ def probe(pair):
         title, links = menu(home.text, home.url)
         row.update(title=title[:80], pages=1, final=home.url)
         cats = [u for u, label in links.items() if "LawCategoryMain" in u or "法規類別" in label]
-        if cats:
+        if cats and code not in OTHER:
             cat = client.get(cats[0], expect_html=True)
             row["pages"] += 1
             children = menu(cat.text, cat.url)[1]
@@ -50,7 +49,6 @@ def probe(pair):
                 sub = client.get(part, expect_html=True)
                 links.update(menu(sub.text, sub.url)[1])
                 row["pages"] += 1
-            row["categories"] = [(v,u.split("?")[-1]) for u,v in children.items() if "CategoryID" in u][:6]
         row["routes"] = {u:v for u,v in links.items() if re.search("農業|農林|農政|農務|訴願|裁判書|農經|農漁|農發", v)}
         candidates = {}
         row["candidates"] = candidates
@@ -62,20 +60,25 @@ def probe(pair):
             row["pages"] += 1
             for item in parse_glrs_category(response.text, u):
                 name = item["name"]
-                if not has_fee(name) and re.search("農業用地|農地|農業設施|農舍|容許使用|農作產銷", name):
+                if "改制前" not in name and not has_fee(name) and re.search("農業用地|農地|農業設施|農舍|容許使用|農作產銷", name):
                     candidates[item["law_system_id"]] = name
             for dest, label in menu(response.text, u)[1].items():
                 if ("LawCategoryContentList" in dest and "media=" not in dest and
                         (label in ("下一頁","自治條例","自治規則","行政規則") or "page=" in dest) and dest not in todo):
                     todo.append(dest)
         verified = []
-        for gid in load_yaml(CONFIG / "local/review.yaml").get(code, []):
+        for gid, previous in load_yaml(CONFIG / "local/review.yaml").get(code, {}).items():
             url = urljoin(root, "LawContent.aspx?id=" + gid)
             try:
                 page = client.get(url, expect_html=True)
                 law = parse_glrs_law(page.text, url)
                 if law and not has_fee(law["name"]):
-                    verified.append([gid, law["name"],law["modified_date"],law["status"],len(law["articles"]),law["docno_text"]])
+                    changed = (law["name"], law["modified_date"], law["docno_text"]) != (
+                        previous["name"], previous["date"], previous["docno"])
+                    verified.append(dict(id=gid, name=law["name"], date=law["modified_date"],
+                                         status=law["status"], docno=law["docno_text"], changed=changed))
+                else:
+                    row.setdefault("missed", []).append(gid)
             except SourceError:
                 row.setdefault("missed",[]).append(gid)
         row["verified"] = verified
@@ -89,10 +92,19 @@ def probe(pair):
 def main():
     portals = load_yaml(CONFIG / "local/portals.yaml")
     with ThreadPoolExecutor(max_workers=6) as pool:
-        rows = list(pool.map(probe, {**{k:portals[k] for k in ("NAN","KHH","TNN")}, **OTHER}.items()))
-    for r in rows:
-        summary = f"{r['code']} {r.get('title','')} {r.get('error','')} {r.get('verified')} {r.get('related')}"
-        print("::notice::" + summary.replace("%","%25").replace("\n","%0A").replace("\r","%0D"))
+        rows = list(pool.map(probe, {**portals, **OTHER}.items()))
+    directories = load_yaml(CONFIG / "local/review.yaml")
+    for i in range(0, len(rows), 3):
+        lines = []
+        for row in rows[i:i+3]:
+            code = row["code"]
+            changes = [v["id"] for v in row.get("verified", []) if v["changed"] or v["status"] != "current"]
+            new = sorted(set(row.get("candidates", {})) - set(directories.get(code, {})))
+            lines.append(f"{code} {row.get('title', '')} pages={row['pages']} new={new} "
+                         f"changed={changes} missed={row.get('missed', [])} {row.get('error', '')}")
+        print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
+    if not any(r["pages"] for r in rows if r["code"] in portals):
+        raise RuntimeError("無法讀取任何地方目錄")
     with open("inventory.json", "w") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
 

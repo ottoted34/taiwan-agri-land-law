@@ -60,6 +60,11 @@ def links(html, url):
 
 
 def approved_pages():
+    # 另查核目錄中的官方附件，只回報文號候選，不寫入地方規定。
+    portals = load_yaml(CONFIG / "local/portals.yaml")
+    for code, items in load_yaml(CONFIG / "local/review.yaml").items():
+        for gid in items:
+            yield urljoin(portals[code], "LawContent.aspx?id=" + gid)
     for county in load_yaml(CONFIG / "local/counties.yaml")["counties"]:
         if county.get("auto_sync"):
             for law in county["laws"]:
