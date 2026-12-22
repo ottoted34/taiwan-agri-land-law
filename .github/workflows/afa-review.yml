@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   candidates:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -47,3 +48,20 @@ jobs:
           path: afa-review.json
           retention-days: 30
           if-no-files-found: error
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - working-directory: scripts
+        run: python -m agrilaw.discovery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory
+          path: scripts/inventory.json
