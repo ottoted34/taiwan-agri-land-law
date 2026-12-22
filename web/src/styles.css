@@ -47,9 +47,16 @@ nav.main a { padding: 6px 10px; border-radius: 6px; text-decoration: none; color
 nav.main a.active, nav.main a:hover { background: var(--brand-soft); color: var(--brand); }
 .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
 @media (max-width: 860px) {
-  .menu-btn { display: block; }
+  .menu-btn { display: block; flex: none; }
   nav.main { display: none; position: absolute; top: 58px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--line); flex-direction: column; padding: 8px 16px; }
-  nav.main.open { display: flex; }
+  nav.main.open { display: flex; max-height: calc(100dvh - 58px); overflow-y: auto; flex-wrap: nowrap; }
+}
+@media (max-width: 410px) {
+  .site-inner { gap: 8px; padding: 0 12px; }
+  .brand { white-space: normal; line-height: 1.25; }
+  .brand .logo { flex: none; }
+  .brand small { display: none; }
+  .grid > .card { min-width: 0; overflow-wrap: anywhere; }
 }
 
 main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
