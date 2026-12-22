@@ -1,3 +1,4 @@
+import { questionWords } from "./research";
 /**
  * Search engine. Chinese text is matched by normalised substring (no word segmentation needed,
  * so 專有名詞 like「資材室」are never split). Each whitespace-separated term must match (AND),
@@ -17,6 +18,8 @@ export interface ParsedQuery {
 
 export function parseQuery(raw: string, synonyms: string[][], lawNames: Record<string, string>): ParsedQuery {
   let q = raw.normalize("NFKC").trim();
+  const words = questionWords(q);
+  if (words.length) return {raw, terms:words.map(g=>g.map(norm)), docno:null, date:null, article:null, lawHint:null};
   let docno: string | null = null;
   const dm = q.match(/([一-鿿]{1,8}字)\s*第\s*([0-9A-Za-z\-]+)\s*號/);
   if (dm) { docno = docnoKey(`${dm[1]}第${dm[2]}號`); q = q.replace(dm[0], " "); }

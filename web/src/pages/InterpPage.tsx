@@ -46,6 +46,8 @@ export default function InterpPage() {
       </Section>}
     </article>
     <aside>
+      {(/行政法院\s*\d+\s*年度?\s*(?:[一-龥]+字)?\s*第|訴願決定/.test(r.subject + r.content)) && <p><Link to={"/remedies?q="+encodeURIComponent(r.docno)}>查本函提及的裁判與訴願</Link></p>}
+      {r.flags.includes(COURSE_FLAG) && <p><Link to={"/courses?q="+encodeURIComponent(r.docno)}>查講義來源</Link></p>}
       <div className="card">
         <strong>相關法規及條文</strong>
         {rels.length === 0 && <p className="small muted">尚無關聯資料。</p>}
@@ -65,8 +67,8 @@ function ValidityBox({ v, man, lawNames }: { v: { status: string; confirmed: boo
   return <div className={`callout ${cls}`} style={{ marginBottom: 16 }}>
     <strong>效力查核資訊：{man[v.status] || v.status}</strong>{v.confirmed ? "（人工確認）" : "（系統依已收錄資料比對，未經人工確認）"}
     {v.status === "no_known_cessation" && <p className="small" style={{ margin: "4px 0 0" }}>僅表示本站已收錄之官方資料中，尚未查得停止適用或變更資訊；<strong>不代表本函釋目前仍有效</strong>，引用前請查證現行法規與後續函釋。</p>}
-    {v.basis.length > 0 && <ul className="small" style={{ margin: "6px 0 0" }}>{v.basis.slice(0, 10).map((b, i) => <li key={i}>
-      {b.type === "law_amendment" && <>所涉 <Link to={`/law/${b.law_id}${b.article ? "#" + articleAnchor(String(b.article)) : ""}`}>{lawNames[String(b.law_id)] || String(b.law_name)}{b.article ? " " + articleName(String(b.article)) : ""}</Link> 於 {roc(String(b.amended_on), true)} 修正（{String(b.history)}），晚於本函發文日，適用前請確認修正內容。</>}
+    {v.basis.length > 0 && <ul className="small" style={{ margin: "6px 0 0" }}>{v.basis.map((b, i) => <li key={i}>
+      {b.type === "law_amendment" && <>所涉 <Link to={`/law/${b.law_id}${b.article ? "#" + articleAnchor(String(b.article)) : ""}`}>{lawNames[String(b.law_id)] || String(b.law_name)}{b.article ? " " + articleName(String(b.article)) : ""}</Link> 於 {roc(String(b.amended_on), true)} 修正（{String(b.history)}），晚於本函發文日，適用前請確認修正內容。 <Link to={`/law/${b.law_id}/compare`}>查看可比對版本</Link></>}
       {b.type === "cessation_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 提及停止／不再適用本函：「{String(b.phrase).slice(0, 120)}」</>}
       {b.type === "amend_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 可能補充或變更本函：「{String(b.phrase).slice(0, 120)}」</>}
       {b.type === "manual" && <>人工查核：{String(b.text || "")} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}

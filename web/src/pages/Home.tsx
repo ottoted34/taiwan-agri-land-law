@@ -25,7 +25,15 @@ export default function Home() {
         </div>
       </form>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
-      <p><Link to="/afa">農糧署函釋專區 → 查農授糧字函、追查縣市政府相關引文</Link></p>
+      <nav aria-label="主題查詢" className="research-links">
+        {[
+          ["/facilities","設施專區","按 10 類設施找審查資料"],
+          ["/regions","縣市規定","查地方規範與相關公文"],
+          ["/remedies","裁判與訴願","追查案號與公文引文"],
+          ["/afa","農糧署函釋","比對字號與引用來源"],
+          ["/courses","教育訓練","按講義查函釋摘錄"],
+        ].map(([path,label,hint])=><Link key={path} to={path}><strong>{label} →</strong><span>{hint}</span></Link>)}
+      </nav>
     </section>
 
     <div className="callout" style={{ margin: "16px 0" }}>{DISCLAIMER}</div>
@@ -35,7 +43,7 @@ export default function Home() {
     {man && <>
       <div className="grid cols-4" style={{ marginBottom: 16 }}>
         <Link to="/laws" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.laws}</b><span>部法規（{man.counts.articles.toLocaleString()} 條／點）</span></Link>
-        <Link to="/search?type=interp" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.interps.toLocaleString()}</b><span>件函釋</span></Link>
+        <Link to="/search?type=interp" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.interps.toLocaleString()}</b><span>筆函釋與課程摘錄</span></Link>
         <Link to="/search?type=tech" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.tech.toLocaleString()}</b><span>筆農業技術書目</span></Link>
         <div className="card stat"><b style={{ fontSize: "1rem", paddingTop: 6 }}>{dt(man.last_success_any)}</b><span>最後成功同步（臺灣時間）</span></div>
       </div>

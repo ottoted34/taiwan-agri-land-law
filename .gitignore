@@ -15,3 +15,7 @@ web/tsconfig.tsbuildinfo
 
 # Claude Code 壓縮前的完整對話備份（僅留本機，不上傳）
 docs/worklog/transcripts/
+
+# 本機查核報告
+/scripts/inventory.json
+/afa-review.json

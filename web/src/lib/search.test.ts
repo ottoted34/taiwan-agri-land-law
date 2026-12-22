@@ -1,4 +1,4 @@
-import { afaEntries, matches } from "./afa";
+import { afaEntries, matches, requestList } from "./afa";
 import { describe, expect, it } from "vitest";
 import { highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
@@ -107,4 +107,21 @@ it("同號不同來源均顯示引用，不把同號文件當成外部引用", (
   const no = "農授糧字第1070225404號";
   const rows = afaEntries([{ ...it1, no, c: no }, { ...it2, no }, { ...it1, id: "c", c: no }]);
   expect(rows.map(e => e.citations.map(c => c.source.id))).toEqual([["c"], ["c"]]);
+});
+
+it("沿革保留英文尾碼，分開列出主旨引文，排除回饋金", () => {
+  const law = {id:"law", n:"農場登記規則", h:[["","農糧字第 1020348Ａ 號令修正發布"],["","回饋金農糧字第1234567號"]]} as LawIdx;
+  const items = afaEntries([{...it1,s:"參照農糧字第1020348號",c:""}],[law]);
+  expect(items.map(e=>[e.group,e.no])).toEqual([["cited","農糧字第1020348號"],["history","農糧字第1020348A號"]]);
+  expect(matches(items[1],"1020348a")).toBe(true);
+  expect(matches(items[1],"農場")).toBe(true);
+});
+
+it("待查清單提供來源，排除已有正式資料的文號", () => {
+  const original = { ...it1, agid:"afa", no:"農糧企字第0931018275號", c:"農糧字第1020348A號" };
+  const course = { ...it2, agid:"afa", no:"農糧企字第1101000001號", fl:["course_summary"], courses:["講義甲"] };
+  const list = requestList(afaEntries([original, course]), "https://example.org/");
+  expect(list).toContain("□ 農糧字第1020348A號");
+  expect(list).toContain("講義甲　https://example.org/#/interp/b");
+  expect(list).not.toContain("□ " + original.no);
 });

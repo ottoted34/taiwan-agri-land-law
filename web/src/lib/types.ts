@@ -1,6 +1,7 @@
 export type Article = [key: string, label: string | null, chapter: string | null, text: string];
 export interface LawIdx { id: string; n: string; lv: string; st: string; md: string | null; tp: string[]; core: boolean; src: string; a: Article[]; h?: [string, string][]; u?: string | null; cty?: string | null; scn?: string[] }
 export interface InterpIdx {
+  courses?: string[];
   id: string; no: string; d: string | null; ag: string; agid: string | null; h: boolean; cat: string; s: string; c: string;
   tp: string[]; v: string; rel: [lawId: string, article: string | null, kind: string][]; fl: string[]; yh?: number | null;
 }
@@ -20,7 +21,7 @@ export interface Manifest {
   counties?: County[];
 }
 /** 縣市地方規定查核狀態。checked=false 時網站一律顯示「尚未查核」。 */
-export interface County { name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
+export interface County { inventory_at?: string; directory?: {url:string;name:string;date:string;docno:string}[]; portal?: string; name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
 export interface Relation { law_id: string; article: string | null; kind: "official" | "extracted" | "manual"; evidence?: string; snippet?: string; note?: string }
 export interface InterpDetail {
   id: string; docno: string; date: string | null; date_text: string; agency_text: string; agency_id: string | null; agency_name: string | null;

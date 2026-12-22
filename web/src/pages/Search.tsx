@@ -1,3 +1,4 @@
+import { questionWords,facilities } from "../lib/research";
 import { LocalTag } from "../components/county";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -68,6 +69,7 @@ export default function SearchPage() {
         <button className="btn">搜尋</button>
       </div>
     </form>
+    {questionWords(q).length>0 && <p className="callout small">已將提問轉為主題檢索。請依個案核對原文，查無結果可改查 <Link to={"/facilities/"+facilities.find(f=>f.match.test(q))?.id}>相關設施專區</Link>。</p>}
     <QueryInfo pq={pq} man={man} />
     {showInterp && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
     <div className="layout-search">

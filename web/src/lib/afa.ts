@@ -1,4 +1,4 @@
-import type { InterpIdx } from "./types";
+import type { InterpIdx, LawIdx } from "./types";
 
 export const groups = {
   mention: "其他公文提及農糧署",
@@ -6,21 +6,23 @@ export const groups = {
   agency: "農糧署名下",
   delegated: "農授糧字",
   prefix: "其他農糧字頭",
+  history: "法規沿革",
 };
 type Entry = {
   group: keyof typeof groups;
   no: string;
   record?: InterpIdx;
   context?: string;
+  law?: LawIdx;
   citations: { source: InterpIdx; excerpt: string }[];
 };
 
 const compact = (s: string) => s.normalize("NFKC").replace(/\s/g, "");
 // Keep the prefix and leading zeros. A number alone cannot identify the issuer.
-const pattern = /農(?:授糧|糧[一-龥]{0,3}?)字第?(\d{7,12})(?!\d)號?/g;
-const canonical = (s: string) => s.replace(/字第?/, "字第").replace(/號?$/, "號");
+const pattern = /農(?:授糧|糧[一-龥]{0,3}?)字第?(\d{7,12}[A-Za-z]?)(?![\dA-Za-z])號?/g;
+const canonical = (s: string) => s.toUpperCase().replace(/字第?/, "字第").replace(/號?$/, "號");
 
-export function afaEntries(rows: InterpIdx[]): Entry[] {
+export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
   const known = new Map<string, Entry[]>();
   const missing = new Map<string, Entry>();
   const records: Entry[] = [];
@@ -46,7 +48,7 @@ export function afaEntries(rows: InterpIdx[]): Entry[] {
     }
   }
   for (const source of rows) {
-    const body = compact(source.c || "");
+    const body = compact([source.s, source.c].join("。"));
     const seen = new Set<string>();
     for (const match of body.matchAll(pattern)) {
       const no = canonical(match[0]);
@@ -65,12 +67,38 @@ export function afaEntries(rows: InterpIdx[]): Entry[] {
       }
     }
   }
+  // 修正令、格式修正函與函釋分列。沿革可能早於農糧署成立。
+  for (const law of laws) {
+    for (const [, context] of law.h || []) {
+      const body = compact(context);
+      if (/回[饋餽馈]金/.test(body)) continue;
+      const numbers = new Set([...body.matchAll(pattern)].map(m => canonical(m[0])));
+      for (const no of numbers) records.push({group: "history", no, law, context, citations: []});
+    }
+  }
   return [...missing.values(), ...records];
 }
 
 export function matches(entry: Entry, query: string) {
-  const q = compact(query);
-  if (!q || compact(entry.no).includes(q)) return true;
+  const q = compact(query).toUpperCase();
+  if (!q || compact(entry.no).toUpperCase().includes(q)) return true;
+  if (entry.law) return compact(entry.law.n + entry.context).toUpperCase().includes(q);
   const r = entry.record;
-  return Boolean(r && compact([r.s, r.c, r.ag].join(" ")).includes(q)) || entry.citations.some(({ source, excerpt }) => compact([source.no, source.s, excerpt].join(" ")).includes(q));
+  return Boolean(r && compact([r.s, r.c, r.ag].join(" ")).toUpperCase().includes(q)) || entry.citations.some(({ source, excerpt }) => compact([source.no, source.s, excerpt].join(" ")).toUpperCase().includes(q));
+}
+
+export function needsOriginal(e: Entry) {
+  return e.group === "cited" || (e.group !== "mention" && !!e.record?.fl.includes("course_summary"));
+}
+
+export function requestList(entries: Entry[], base: string) {
+  const link = (r: InterpIdx) => base + "#/interp/" + encodeURIComponent(r.id);
+  return entries.filter(needsOriginal).map(e => {
+    const sources = e.citations.map(({source}) => "引用公文　" + source.no + "　" + link(source));
+    if (e.record) {
+      const course = e.record.courses?.join("、") || "講義名稱待查";
+      sources.unshift("講義摘錄　" + course + "　" + link(e.record));
+    }
+    return ["□ " + e.no + (e.record?.d ? "　" + e.record.d : ""), ...sources].join("\r\n");
+  }).join("\r\n\r\n");
 }

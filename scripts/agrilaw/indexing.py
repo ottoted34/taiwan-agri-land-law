@@ -51,18 +51,23 @@ def build() -> dict:
         law_index.append({"id": l["id"], "n": l["name"], "lv": l.get("level"), "st": l.get("status"), "md": l.get("modified_date"),
                           "tp": l.get("topics", []), "core": bool(l.get("core")), "src": l.get("primary_source"),
                           "u": l.get("official_url"), **({"cty": l["county"], "scn": l.get("scenarios", [])} if l.get("county") else {}),
-                          "h": [[h.get("date"), h.get("text", "")[:160]] for h in l.get("histories", []) if h.get("date")],
+                          "h": [[h.get("date") or "", h.get("text", "")[:160]] for h in l.get("histories", [])],
                           "a": [[a["key"], a.get("label"), a.get("chapter"), a["text"]] for a in l["articles"]]})
     write_json(out / "search-laws.json", law_index, compact=True)
 
     # ---- interpretations
     it_index = []
+    course_path = paths.CONFIG / "relations" / "course_summaries.yaml"
+    lectures = {(r["docno"], r.get("date")): r["course"]
+                for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
     for r in interps:
         rel = [[x["law_id"], x.get("article"), x["kind"]] for x in r.get("relations", [])]
         it_index.append({"id": r["id"], "no": r["docno"], "d": r.get("date"), "ag": r.get("agency_text") or r.get("historical_name") or "",
                          "agid": r.get("agency_id"), "h": bool(r.get("is_historical")), "cat": r.get("category"),
                          "s": r.get("subject"), "c": r.get("content"), "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
+        if "course_summary" in r.get("flags", []):
+            it_index[-1]["courses"] = lectures.get((r["docno"], r.get("date")), [])
         write_json(out / "interps" / f"{r['id']}.json", {k: r.get(k) for k in (
             "id", "docno", "date", "date_text", "agency_text", "agency_id", "agency_name", "historical_name", "is_historical",
             "category", "subject", "content", "memo", "sources", "validity", "topics", "flags", "relations", "first_seen",
@@ -128,7 +133,14 @@ def county_summary(laws: list[dict]) -> list[dict]:
     for l in laws:
         if l.get("county"):
             n[l["county"]] = n.get(l["county"], 0) + 1
-    out = [{"name": c["name"], "checked": bool(c.get("checked")), "laws": n.get(c["name"], 0), "law_system": c.get("law_system"),
+    portals = load_yaml(p.parent / "governments.yaml")
+    systems = load_yaml(p.parent / "portals.yaml")
+    directories = load_yaml(p.parent / "review.yaml")
+    inventory = load_yaml(p.parent / "inventory.yaml")
+    out = [{"portal": portals[c["code"]], "inventory_at": inventory["checked_at"],
+            "directory": [{"url": systems[c["code"]] + "LawContent.aspx?id=" + gid, **item}
+                          for gid, item in directories.get(c["code"], {}).items()],
+            "name": c["name"], "checked": bool(c.get("checked")), "laws": n.get(c["name"], 0), "law_system": c.get("law_system") or (systems[c["code"]] if c["code"] in inventory["reachable"] else None),
             "auto_sync": bool(c.get("auto_sync")), "note": " ".join(str(c.get("audit") or "").split())} for c in cfg]
     return sorted(out, key=lambda c: (not c["checked"], -c["laws"]))
 

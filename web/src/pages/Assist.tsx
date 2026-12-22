@@ -1,5 +1,7 @@
+import Worksheet from "../components/Worksheet";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { facilities } from "../lib/research";
+import { Link, useSearchParams } from "react-router-dom";
 import { getInterps, getLaws, getManifest, getTech } from "../lib/data";
 import { CountySelect, countyInfo, LocalTag } from "../components/county";
 import { COMMON_FACTS, SCENARIOS, type Scenario } from "../lib/scenarios";
@@ -12,7 +14,8 @@ const HINTS = ["農用證明", "部分面積", "鋪設水泥", "填土", "貨櫃
 
 export default function Assist() {
   const d = useAsync(() => Promise.all([getManifest(), getLaws(), getInterps(), getTech()]), []);
-  const [facts, setFacts] = useState("");
+  const [params] = useSearchParams();
+  const [facts, setFacts] = useState(() => facilities.find(x=>x.id === params.get("facility"))?.name || "");
   const [caseDate, setCaseDate] = useState("");
   const [county, setCounty] = useState(() => { try { return localStorage.getItem("assist-county") || ""; } catch { return ""; } });
   const pickCounty = (c: string) => { setCounty(c); try { localStorage.setItem("assist-county", c); } catch { /* storage unavailable */ } };
@@ -49,9 +52,14 @@ function Report({ facts, caseDate, county, man, laws, interps, tech }: { facts: 
     <p className="small muted" style={{ marginTop: 0 }}>辨識到的主題：{r.matched.length ? r.matched.map((s) => <span key={s.id} className="tag neutral" style={{ marginRight: 4 }}>{s.title}</span>) : "（未辨識到特定主題，以下依事實文字檢索；可補充設施名稱、使用情形等描述）"}
       {r.factKeywords.length > 0 && <> ｜ 關鍵詞：{r.factKeywords.join("、")}</>}｜資料版本 {man.built_at.slice(0, 10)}</p>
 
+    <Worksheet facts={facts} county={county} questions={r.openQuestions} citations={uniq([
+      ...r.articles.flatMap(({law,items})=>items.map(a=>law.n+" "+(a[1]||articleName(a[0])))),
+      ...r.interps.filter(({x})=>x.no && x.d && !x.fl.includes("course_summary") && x.v==="no_known_cessation")
+        .map(({x})=>[x.ag,roc(x.d,true),x.no].join(" ")),
+    ])} />
     <h2>一、可能適用的法規條文 <TypeTag kind="law" /></h2>
     {!county && <p className="small muted">未選擇縣市：僅列出全國性法規。選擇縣市可一併列出該縣市地方規定。</p>}
-    {county && !ci.checked && <div className="callout small" style={{ margin: "4px 0 8px" }}><strong>{county}：尚未查核</strong>。本站尚未收錄{county}之地方規定，請自行至該縣市法規查詢系統查詢；歡迎 <Link to="/sources#local">提供地方規定</Link>。</div>}
+    {county && !ci.checked && <div className="callout small" style={{ margin: "4px 0 8px" }}><strong>{county}：尚未查核</strong>。本站尚未收錄{county}之地方規定，請至<Link to={"/regions?area="+encodeURIComponent(county)}>縣市專區</Link>查詢；歡迎 <Link to="/sources#local">提供地方規定</Link>。</div>}
     {r.articles.length === 0 && <p className="muted small">未檢索到相關條文，請補充事實描述，或至 <Link to="/laws">法規</Link> 查詢。</p>}
     {r.articles.map(({ law, items, amendments }) => <div key={law.id} style={{ marginBottom: 10 }}>
       <strong><Link to={`/law/${law.id}`}>{law.n}</Link></strong> {law.cty && <LocalTag county={law.cty} />} <span className="small muted">（最新修正 {roc(law.md)}）</span>

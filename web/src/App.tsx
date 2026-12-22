@@ -1,3 +1,7 @@
+import Courses from "./pages/Courses";
+import Regions from "./pages/Regions";
+import Remedies from "./pages/Remedies";
+import Facilities from "./pages/Facilities";
 import Afa from "./pages/Afa";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
@@ -16,13 +20,15 @@ import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
   ["/search", "全站搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"], ["/search?type=tech", "農業技術"],
-  ["/assist", "案件審查輔助"], ["/sources", "資料來源"], ["/guide", "使用說明"],
+  ["/facilities", "設施專區"], ["/assist", "案件審查輔助"], ["/sources", "資料來源"], ["/guide", "使用說明"],
 ];
 
 export default function App() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
-  useEffect(() => { setOpen(false); if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.search, loc.hash]);
+  useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
+  useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
+  useEffect(() => { if (loc.pathname === "/search") window.scrollTo(0, 0); }, [loc.pathname, loc.search]);
   return <>
     <a className="skip" href="#content">跳到主要內容</a>
     <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link></div>
@@ -42,6 +48,10 @@ export default function App() {
     <main id="content">
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/facilities/:id?" element={<Facilities />} />
+        <Route path="/remedies" element={<Remedies />} />
+        <Route path="/regions" element={<Regions />} />
+        <Route path="/courses" element={<Courses />} />
         <Route path="/afa" element={<Afa />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/laws" element={<LawList />} />

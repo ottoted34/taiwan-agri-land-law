@@ -1,3 +1,4 @@
+import { facilities } from "./research";
 /**
  * 案件審查輔助情境。使用者不需選擇：依輸入之事實文字自動判斷相關情境（函釋主題關鍵字＋triggers）。只定義「去哪裡找」（法規名稱＋關鍵字、函釋主題、技術主題）與待釐清事項；
  * 實際條文與函釋一律於執行時自已收錄之官方資料檢索，不寫死條號，避免條號隨修法變動而錯誤。
@@ -13,6 +14,12 @@ export interface Scenario {
 export const COMMON_FACTS = ["土地使用分區（非都市土地／都市計畫區）", "使用地編定類別（如農牧用地）", "土地面積及申請範圍面積", "現場實際農業經營內容（作物種類、栽培面積、經營期間）", "地上物、設施之用途、構造及面積", "是否曾取得農業設施容許使用及核准日期、文號", "相關申請日期及案件事實發生日期（判斷適用之法規版本）"];
 
 export const SCENARIOS: Scenario[] = [
+  ...facilities.filter(f => !["material","machinery","greenhouse"].includes(f.id)).map(f => ({
+    id: f.id, triggers: [f.name, ...f.match.source.split("|")], title: f.name, summary: f.question,
+    laws: [{law:"申請農業用地作農業設施容許使用審查辦法",keywords:f.id==="energy"?["綠能設施"]:["農作產銷設施","經營計畫"]}],
+    interpTopics: [], interpKeywords: f.match.source.split("|"), techTopics: [],
+    facts: [...COMMON_FACTS,f.check], cautions: [],
+  })),
   { id: "farm_cert", triggers: ["農用證明", "農業使用證明", "不課徵", "免徵"], title: "農用證明申請", summary: "農業用地作農業使用認定及核發證明。",
     laws: [{ law: "農業用地作農業使用認定及核發證明辦法", keywords: ["申請", "認定", "核發", "會勘", "現場"] }, { law: "農業發展條例", keywords: ["農業使用", "不課徵", "免徵"] }],
     interpTopics: ["farm_use_cert"], interpKeywords: ["農業使用證明"], techTopics: [],
