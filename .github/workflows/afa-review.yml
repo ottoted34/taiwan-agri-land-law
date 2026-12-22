@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   candidates:
+    needs: inventory
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -35,6 +37,9 @@ jobs:
           candidates = {item["docno"] for row in rows for item in row.get("candidates", [])}
           print(f"::notice::HTML {counts['html']}, PDF pages {counts['text']}, OCR {counts['ocr']}, "
                 f"errors {counts['error']}, distinct references {len(candidates)}")
+          missing = sorted({item["docno"] for row in rows for item in row.get("candidates", []) if not item["indexed"]})
+          if missing:
+              print("::notice::待查文號 " + "、".join(missing[:30]))
           for row in rows:
               if "error" in row:
                   detail = (row["source"] + " " + row["error"]).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
@@ -64,3 +69,4 @@ jobs:
         with:
           name: inventory
           path: scripts/inventory.json
+          retention-days: 30

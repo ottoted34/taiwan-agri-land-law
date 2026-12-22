@@ -32,3 +32,13 @@ def test_review_queue(tmp_path, monkeypatch):
     assert report[0]["candidates"][0]["indexed"]
     assert report[1]["page"] == 2 and not report[1]["candidates"][0]["indexed"]
     assert report[1]["method"] == "ocr"
+
+
+def test_candidate_scope(tmp_path, monkeypatch):
+    monkeypatch.setattr(review, "INTERP", tmp_path)
+    assert review.numbers("農糧字第 1020348Ａ 號令") == ["農糧字第1020348A號"]
+    root = "https://law.taichung.gov.tw/index"
+    html = '<html>農糧字第1020348A號<a href="a.pdf">農糧回 饋 金函釋</a></html>'
+    report = []
+    review.scan(FakeClient({re.escape(root): html}), [root], [], report)
+    assert len(report) == 1 and report[0]["excluded_fee"] and not report[0]["candidates"]

@@ -11,15 +11,16 @@ from urllib.parse import urljoin, urlsplit
 from .html import soup
 from .http import Client, SourceError
 from .paths import CONFIG, INTERP
+from .scope import has_fee
 from .util import load_yaml
 
-NUMBER = re.compile(r"(農(?:授糧|糧[一-龥]{0,3}?)字)第?([0-9]{7,12})(?![0-9])")
+NUMBER = re.compile(r"(農(?:授糧|糧[一-龥]{0,3}?)字)第?([0-9]{7,12}[A-Za-z]?)(?![0-9A-Za-z])")
 TOPIC = re.compile(r"函釋|解釋函|農糧|農授糧|農業設施|農作產銷|容許使用|農舍|農業用地")
 
 
 def numbers(text):
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
-    return sorted({f"{prefix}第{digits}號" for prefix, digits in NUMBER.findall(text)})
+    return sorted({f"{prefix}第{digits.upper()}號" for prefix, digits in NUMBER.findall(text)})
 
 
 def pdf_pages(raw):
@@ -50,6 +51,8 @@ def links(html, url):
         if urlsplit(dest).netloc != urlsplit(url).netloc or not dest.startswith("https://"):
             continue
         label = a.get_text(strip=True) + a.get("title", "")
+        if has_fee(label):
+            continue
         pdf = ".pdf" in (label + urlsplit(dest).path).lower()
         # GLRS also lists DOC and ODT downloads alongside the relevant PDFs.
         if not pdf and (urlsplit(dest).path.lower().endswith("download.ashx")
@@ -77,7 +80,8 @@ def scan(client, roots, local_files, report):
         known.update(numbers(json.loads(path.read_text())["docno"] or ""))
 
     def record(source, page, method, text):
-        report.append(dict(source=source, page=page, method=method, candidates=[
+        excluded = has_fee(text)
+        report.append(dict(source=source, page=page, method=method, excluded_fee=excluded, candidates=[] if excluded else [
             dict(docno=no, indexed=no in known) for no in numbers(text)]))
 
     seen = set()

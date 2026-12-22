@@ -94,12 +94,14 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(probe, {**portals, **OTHER}.items()))
     directories = load_yaml(CONFIG / "local/review.yaml")
+    abolished = load_yaml(CONFIG / "local/inventory.yaml")["abolished"]
     for i in range(0, len(rows), 3):
         lines = []
         for row in rows[i:i+3]:
             code = row["code"]
             changes = [v["id"] for v in row.get("verified", []) if v["changed"] or v["status"] != "current"]
-            new = sorted(set(row.get("candidates", {})) - set(directories.get(code, {})))
+            new = sorted(set(row.get("candidates", {})) - set(directories.get(code, {}))
+                         - set(abolished.get(code, [])))
             lines.append(f"{code} {row.get('title', '')} pages={row['pages']} new={new} "
                          f"changed={changes} missed={row.get('missed', [])} {row.get('error', '')}")
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
