@@ -1,34 +1,26 @@
-TNN:
-  - https://agron.tainan.gov.tw/cp.aspx?n=33916&s=13078&ccms_cs=1&state=F5D336F102ACBC68
-  - https://agron.tainan.gov.tw/cp.aspx?n=33924&s=12854
-  - https://agron.tainan.gov.tw/cp.aspx?n=33924&s=12856
-  - https://agron.tainan.gov.tw/News_Content.aspx?n=34222&s=11977
-  - https://agron.tainan.gov.tw/News_Content.aspx?n=34222&state=F5D336F102ACBC68&s=11979
-TAO:
-  - https://agriculture.tycg.gov.tw/News.aspx?n=10649&sms=14334
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215080
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215082
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215087
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079490
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079494
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079468
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10649&s=1019764
-  - https://agriculture.tycg.gov.tw/News_Content.aspx?n=10649&s=1019766
-NWT:
-  - https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php?type_no=6
-  - https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php?type_no=4
-KEE:
-  - https://www.klcg.gov.tw/tw/economy/2646.html
-  - https://www.klcg.gov.tw/tw/economy/2645.html
-  - https://www.klcg.gov.tw/tw/economy/3668.html
 TPE:
-  - https://www.doed.gov.taipei/Content_List.aspx?n=3FDF5729EC9446D7
-  - https://www.doed.gov.taipei/Content_List.aspx?n=9D4A5F50264FFC50
-  - https://www.doed.gov.taipei/News.aspx?n=0239E2D50FEF52AA&sms=9391BC948EC0703C
-  - https://www.doed.gov.taipei/News.aspx?n=E17BFCBE27D83BE8&sms=3EC3049C5B286A19
-  - https://www.doed.gov.taipei/SiteMap.aspx
-LAW:
-  - https://laws.gov.taipei/Law/Home/RelatedWebsite
-  - https://laws.gov.taipei/Law/
-RMIS:
-  - https://rmis.ardswc.gov.tw/Web/TemplateDownload.aspx
+  - title: 農舍申請人資格審查流程、應備資料與切結書
+    url: https://www.doed.gov.taipei/News.aspx?n=0239E2D50FEF52AA&sms=9391BC948EC0703C
+NWT:
+  - title: 申請農業用地作農業設施容許使用
+    url: https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php?fun=page&no=16
+  - title: 農業發展條例第 38 條之 1 土地作農業使用證明
+    url: https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php?fun=page&no=17
+  - title: 農業用地作農業使用證明
+    url: https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php?fun=page&no=34
+TAO:
+  - title: 農業用地作農業設施容許使用申請書
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215080
+  - title: 農業使用認定及核發證明書
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215082
+  - title: 農業用地興建農舍農民資格審查
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10651&s=1215087
+  - title: 問答｜土地是否可以蓋農業資材室？
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079490
+  - title: 問答｜申請農業資材室應備文件
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079494
+  - title: 問答｜農業資材室申請基準及條件
+    url: https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2079468
+TNN:
+  - title: 申請農業用地作農作產銷設施容許使用
+    url: https://agron.tainan.gov.tw/cp.aspx?n=33916&s=13078&ccms_cs=1&state=F5D336F102ACBC68

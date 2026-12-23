@@ -1,75 +1,136 @@
-"""Find public agricultural land guidance on county department websites."""
+"""Review public county guidance and its attachments. No content is auto-published."""
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 import json
+from pathlib import Path
 import re
-from urllib.parse import urljoin, urlsplit
+import subprocess
+import unicodedata
+from urllib.parse import unquote, urljoin, urlsplit
+from zipfile import BadZipFile, ZipFile
 
+from lxml import etree
+
+from .afa_review import CN_SERIAL, SERIAL, numbers, pdf_pages
 from .html import soup
-from .afa_review import numbers
 from .http import Client, SourceError
-from .paths import CONFIG
+from .paths import CONFIG, INTERP
 from .scope import has_fee
-from .util import clean, load_yaml
+from .util import load_yaml
 
-TOPIC = re.compile("函釋|解釋函|農業設施|農業用地|農地|農舍|農作產銷|容許使用|農用證明|農業使用|農業資材|農業發展條例")
-MENU = re.compile("申辦|下載|表單|表格|便民服務|法規|教育訓練|講義|手冊|業務專區|農糧|網站導覽|常見問|農務|農政|農地管理|農業輔導|農業經營|農業行政|農業資源|農業工程|農業發展|農產|農作|農村|農業科|農牧|農田|農業類|農事|農業專區|農業建設|農業局|農業處|農業政策")
+DOWNLOADS = {"agriculture.tycg.gov.tw": "ws.tycg.gov.tw",
+             "agron.tainan.gov.tw": "w3fs.tainan.gov.tw",
+             "www.doed.gov.taipei": "www-ws.gov.taipei"}
+FORMAT = re.compile(r"\b(pdf|odt|docx?|pptx)\b", re.I)
+TOKEN = re.compile(rf"[{SERIAL}]{{7,}}[A-Za-z]?")
 
 
-def links(html, base):
-    doc = soup(html)
-    results = {}
+def attachments(doc, base):
+    host = urlsplit(base).netloc
     for a in doc.select("a[href]"):
         url = urljoin(base, a["href"]).split("#")[0]
         dest = urlsplit(url)
-        if dest.scheme not in ("http","https") or not ((dest.hostname or "").endswith(".gov.tw") or (dest.hostname or "").endswith(".gov.taipei")):
+        if dest.scheme != "https" or dest.netloc not in (host, DOWNLOADS.get(host)):
             continue
-        label = clean(a.get_text(" ", strip=True) or a.get("title", ""))
-        if label and not has_fee(label) and (TOPIC.search(label) or MENU.search(label)):
-            results[url] = label[:80]
-    return clean(doc.title.get_text()) if doc.title else "", results
+        label = a.get_text(strip=True) + " " + a.get("title", "")
+        match = FORMAT.search(unquote(url) + " " + label)
+        if match and not has_fee(label + unquote(url) + a.parent.get_text(strip=True)):
+            yield url, match[1].lower()
 
 
-def probe(item):
-    code, urls = item
-    client = Client(timeout=25, retries=0, robots_attempts=2, robots_timeout=19)
-    routes = {}
-    row = dict(code=code, routes=routes, notes=[])
-    for url in urls:
+def file_pages(raw, kind):
+    if len(raw) > 20_000_000:
+        raise ValueError("附件超過 20 MB")
+    if raw.startswith(b"%PDF-"):
+        yield from pdf_pages(raw)
+    elif kind == "doc":
+        result = subprocess.run(["antiword", "-"], input=raw, capture_output=True, check=True, timeout=30)
+        yield None, kind, result.stdout.decode()
+    else:
+        with ZipFile(BytesIO(raw)) as archive:
+            files = [f for f in archive.infolist() if re.fullmatch(
+                r"content.xml|word/document.xml|ppt/slides/slide\d+\.xml", f.filename)]
+            if not files or sum(f.file_size for f in files) > 20_000_000 or len(files) > 100:
+                raise ValueError("文件格式不符或超過解壓限制")
+            for f in files:
+                parser = etree.XMLParser(resolve_entities=False, no_network=True)
+                tree = etree.fromstring(archive.read(f), parser)
+                text = "".join(tree.itertext())
+                slide = re.search(r"slide(\d+)", f.filename)
+                yield int(slide[1]) if slide else None, kind, text
+
+
+def inventory():
+    known, cited, courses = set(), set(), set()
+    for path in INTERP.glob("*.json"):
+        doc = json.loads(path.read_text())
+        target = courses if "course_summary" in doc.get("flags", []) else known
+        target.update(numbers(doc.get("docno") or ""))
+        cited.update(numbers((doc.get("subject") or "") + "。" + (doc.get("content") or "")))
+    return known, courses, cited
+
+
+def candidates(text, index):
+    known, courses, cited = index
+    if has_fee(text):
+        return {"excluded_fee": True}
+    found = numbers(text)
+    tokens = {t.upper().translate(CN_SERIAL) for t in TOKEN.findall(
+        re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))) if not re.search("[〇○]{3,}", t)}
+    return {"references": {no: "已收錄" if no in known else "講義" if no in courses else
+                           "引文" if no in cited else "新線索" for no in found},
+            "serial_only": sorted(no for no in (cited | courses) - known - set(found)
+                                  if no.split("第")[-1][:-1] in tokens)}
+
+
+def scan(client, sites, index):
+    rows, seen = [], set()
+    for item in sites:
+        root = item["url"]
         try:
-            response = client.get(url, expect_html=True)
+            response = client.get(root, expect_html=True)
             doc = soup(response.text)
-            title, items = links(response.text, response.url)
-            routes.update(items)
-            files = {}
-            for a in doc.select("a[href]"):
-                dest = urljoin(response.url,a["href"])
-                if re.search("pdf|ppt|doc|odt|download|ashx|附件|.zip",a["href"],re.I) and dest.startswith("https://"):
-                    label = clean(a.get_text(strip=True) or a.get("title","") or a.parent.get_text(strip=True))
-                    if not has_fee(label):
-                        files[dest] = label[:38]
-            row["notes"].append((url.split("/")[-1],title[:31],numbers(doc.get_text()),[(urlsplit(k).hostname,t) for k,t in list(files.items())[:12]]))
-            if code in ("LAW","TPE","TNN","RMIS"):
-                for a in doc.select("a[href]"):
-                    if re.search("函|農地|設施|農業用地|農舍|產銷|農業資材|農業使用|審查|講義|問答集|手冊",a.get_text()) and not has_fee(a.get_text()):
-                        routes[urljoin(url,a["href"])]=a.get_text(strip=True)[:42]
+            rows.append(dict(source=root, method="html", **candidates(doc.get_text(), index)))
+            links = dict(attachments(doc, root))
         except SourceError as exc:
-            row["notes"].append(str(exc))
-    return row
+            rows.append(dict(source=root, error=str(exc)))
+            continue
+        for url, kind in list(links.items())[:30]:
+            if url in seen:
+                continue
+            seen.add(url)
+            try:
+                raw = client.get(url).content
+                for page, method, text in file_pages(raw, kind):
+                    rows.append(dict(source=url, parent=root, page=page, method=method,
+                                     **candidates(text, index)))
+            except (SourceError, OSError, ValueError, BadZipFile, RuntimeError,
+                    etree.XMLSyntaxError, subprocess.SubprocessError) as exc:
+                rows.append(dict(source=url, parent=root, error=str(exc)))
+    return rows
 
 
 def main():
     sites = load_yaml(CONFIG / "local/agriculture.yaml")
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        rows = list(pool.map(probe, sites.items()))
-    with open("departments.json", "w") as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
-    for i in range(0, len(rows), 1):
-        lines = []
-        for row in rows[i:i + 1]:
-            routes = sorted(row.get("routes", {}).items(), key=lambda kv: not TOPIC.search(kv[1]))
-            lines.append(row["code"] + " " + str(row["notes"])[:2800] + " " +
-                         " ".join(t[:28] + "=" + u[:102] for u, t in routes[:35] if TOPIC.search(t) or re.search("函|手冊|講義|農業發展條例|審查",t)))
-        print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
+    index = inventory()
+
+    def check(code):
+        return scan(Client(timeout=25, retries=0, robots_attempts=2), sites[code], index)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        reports = dict(zip(sites, pool.map(check, sites)))
+    Path("departments.json").write_text(json.dumps(reports, ensure_ascii=False, indent=2))
+    for code, rows in reports.items():
+        counts = Counter(r["method"] for r in rows if "method" in r)
+        files = {r["source"] for r in rows if "parent" in r and "method" in r}
+        errors = Counter(r["error"].split("http")[0][:38] for r in rows if "error" in r)
+        hits = {no: status for r in rows for no, status in r.get("references", {}).items()}
+        serials = sorted({no for r in rows for no in r.get("serial_only", [])})
+        msg = f"{code} {len(files)} 份附件 {dict(counts)} 未讀取 {dict(errors)} 文號 {hits} 僅數字相符 {serials}"
+        print("::notice::" + msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+    if not any("method" in r for rows in reports.values() for r in rows):
+        raise SystemExit("未能讀取任何農業局處頁面")
 
 
 if __name__ == "__main__":

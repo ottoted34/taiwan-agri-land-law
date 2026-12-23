@@ -4,7 +4,7 @@ on:
     inputs:
       departments:
         type: boolean
-        description: 只盤點農業局處入口
+        description: 只查農業局處申辦頁及附件
         default: false
       links_only:
         type: boolean
@@ -66,6 +66,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   inventory:
+    if: ${{ !inputs.departments }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -76,9 +77,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - working-directory: scripts
-        if: inputs.departments
-        run: python -m agrilaw.agriculture
       - working-directory: scripts
         if: inputs.links_only && !inputs.departments
         run: python -m agrilaw.source_links
@@ -95,5 +93,26 @@ jobs:
           path: |
             scripts/inventory.json
             scripts/central.json
-            scripts/departments.json
+  departments:
+    if: ${{ !inputs.links_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-chi-tra antiword
+          python -m pip install -r requirements.txt
+      - working-directory: scripts
+        run: python -m agrilaw.agriculture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: departments
+          path: scripts/departments.json
           retention-days: 30
