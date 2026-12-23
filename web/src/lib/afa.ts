@@ -1,3 +1,4 @@
+import { traceLead } from "./afaTrace";
 import { cnToInt, rocToIso } from "./text";
 import type { InterpIdx, LawIdx } from "./types";
 
@@ -15,13 +16,30 @@ type Entry = {
   record?: InterpIdx;
   context?: string;
   law?: LawIdx;
-  citations: { source: InterpIdx; excerpt: string; date?: string }[];
+  citations: { source: InterpIdx; alternates: InterpIdx[]; lead: string; excerpt: string; date?: string }[];
 };
 
 const compact = (s: string) => s.normalize("NFKC").replace(/\s/g, "");
 // Keep the prefix and leading zeros. A number alone cannot identify the issuer.
-const pattern = /農(?:授糧|糧[一-龥]{0,3}?)字第?(\d{7,12}[A-Za-z]?)(?![\dA-Za-z])號?/g;
-const canonical = (s: string) => s.toUpperCase().replace(/字第?/, "字第").replace(/號?$/, "號");
+const pattern = /農(?:授糧|糧[一-龥]{0,3}?)字第?([0-9〇○零一二三四五六七八九]{7,12}[A-Za-z]?)(?![0-9〇○零一二三四五六七八九A-Za-z])號?/g;
+const serial = (s: string) => s.toUpperCase().replace(/[〇○零一二三四五六七八九]/g, c => String(Math.max(0, "零一二三四五六七八九".indexOf(c))));
+
+// Only convert individual numeral characters inside a serial. Leave the quoted text intact.
+function* references(text: string) {
+  for (const m of text.matchAll(pattern)) {
+    if (/[○〇]{3,}/.test(m[1])) continue;
+    const no = m[0].split("字")[0] + "字第" + serial(m[1]) + "號";
+    yield {no, at: m.index!, length:m[0].length};
+  }
+}
+
+export function afaQuery(raw: string) {
+  const q = compact(raw).toUpperCase();
+  const digits = q.match(/^(?:第)?([0-9〇○零一二三四五六七八九]{7,12}[A-Z]?)號?$/);
+  if (digits && !/[○〇]{3,}/.test(q)) return serial(digits[1]);
+  const ref = references(q).next().value;
+  return ref && ref.length === q.length ? ref.no : q;
+}
 
 // 僅採用緊鄰文號的明確年月日。不同來源有歧異時保留各自的日期。
 export function citationDate(prefix: string) {
@@ -33,6 +51,24 @@ export function citationDate(prefix: string) {
   const [y, mo, day] = m.slice(1).map(asNumber);
   if (!y || !mo || !day || mo > 12 || day > 31) return undefined;
   return rocToIso(y + "/" + mo + "/" + day) || undefined;
+}
+
+// Only merge identical documents. Keep each page link and prefer the dated page.
+function addCitation(entry: Entry, source: InterpIdx, excerpt: string, date?: string) {
+  const same = source.no && entry.citations.find(({source: r}) =>
+    compact(r.no) === compact(source.no) && compact(r.s) === compact(source.s) &&
+    (!r.d || !source.d || r.d === source.d) && compact(r.c || "") === compact(source.c || ""));
+  if (!same) entry.citations.push({source, date, excerpt, lead: traceLead(source, entry.no), alternates: []});
+  else if (source.d && !same.source.d) {
+    same.alternates.push(same.source);
+    same.source = source;
+  } else same.alternates.push(source);
+}
+
+export function dateWarning(source: InterpIdx, date?: string) {
+  return date && source.d && date > source.d
+    ? "引文日期晚於來源頁標示的發文日（" + source.d + "），可能合併刊載，請分別核對原函。"
+    : "";
 }
 
 export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
@@ -47,7 +83,7 @@ export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
     if (group) {
       const entry: Entry = { group, no: record.no, record, citations: [] };
       records.push(entry);
-      for (const key of new Set([...no.matchAll(pattern)].map(m => canonical(m[0])))) {
+      for (const key of new Set([...references(no)].map(m => m.no))) {
         known.set(key, [...(known.get(key) || []), entry]);
       }
     } else {
@@ -63,20 +99,18 @@ export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
   for (const source of rows) {
     const body = compact([source.s, source.c].join("。"));
     const seen = new Set<string>();
-    for (const match of body.matchAll(pattern)) {
-      const no = canonical(match[0]);
+    for (const { no, at: i, length } of references(body)) {
       const targets = known.get(no);
       if (seen.has(no) || targets?.some(t => t.record?.id === source.id)) continue;
       seen.add(no);
-      const i = match.index!;
       const date = citationDate(body.slice(Math.max(0, i - 24), i));
-      const end = i + match[0].length + 65;
+      const end = i + length + 65;
       const excerpt = (i > 35 ? "…" : "") + body.slice(Math.max(0, i - 35), end) + (end < body.length ? "…" : "");
       if (targets) {
-        for (const target of targets) target.citations.push({ source, excerpt, date });
+        for (const target of targets) addCitation(target, source, excerpt, date);
       } else {
         const entry: Entry = missing.get(no) ?? { group: "cited", no, citations: [] };
-        entry.citations.push({ source, excerpt, date });
+        addCitation(entry, source, excerpt, date);
         missing.set(no, entry);
       }
     }
@@ -86,7 +120,7 @@ export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
     for (const [, context] of law.h || []) {
       const body = compact(context);
       if (/回[饋餽馈]金/.test(body)) continue;
-      const numbers = new Set([...body.matchAll(pattern)].map(m => canonical(m[0])));
+      const numbers = new Set([...references(body)].map(m => m.no));
       for (const no of numbers) records.push({group: "history", no, law, context, citations: []});
     }
   }
@@ -94,11 +128,12 @@ export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
 }
 
 export function matches(entry: Entry, query: string) {
-  const q = compact(query).toUpperCase();
+  const q = afaQuery(query);
   if (!q || compact(entry.no).toUpperCase().includes(q)) return true;
   if (entry.law) return compact(entry.law.n + entry.context).toUpperCase().includes(q);
   const r = entry.record;
-  return Boolean(r && compact([r.s, r.c, r.ag].join(" ")).toUpperCase().includes(q)) || entry.citations.some(({ source, excerpt }) => compact([source.no, source.s, excerpt].join(" ")).toUpperCase().includes(q));
+  return Boolean(r && compact([r.s, r.c, r.ag].join(" ")).toUpperCase().includes(q)) || entry.citations.some(({ source, excerpt, lead }) =>
+    compact([source.no, source.s, excerpt, lead].join(" ")).toUpperCase().replaceAll("台","臺").includes(q.replaceAll("台","臺")));
 }
 
 export function needsOriginal(e: Entry) {
@@ -108,8 +143,11 @@ export function needsOriginal(e: Entry) {
 export function requestList(entries: Entry[], base: string) {
   const link = (r: InterpIdx) => base + "#/interp/" + encodeURIComponent(r.id);
   return entries.filter(needsOriginal).map(e => {
-    const sources = e.citations.map(({source, date}) =>
-      (date ? "引文所載日期　" + date + "　" : "") + "引用公文　" + source.no + "　" + link(source) +
+    const sources = e.citations.map(({source, date, alternates, lead}) =>
+      (date ? "引文所載日期　" + date + "　" : "") + "來源頁　" + source.no + "　" + link(source) +
+      alternates.map(r => "\r\n同文另頁　" + link(r)).join("") +
+      (lead ? "\r\n追查方向　" + lead : "") +
+      (dateWarning(source, date) ? "\r\n" + dateWarning(source, date) : "") +
       (source.citation_pdf ? "\r\n引用公文 PDF（非原函）　" + source.citation_pdf : ""));
     if (e.record) {
       const course = e.record.courses?.join("、") || "講義名稱待查";

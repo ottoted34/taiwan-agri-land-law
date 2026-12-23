@@ -1,4 +1,4 @@
-import { afaEntries, matches, requestList, citationDate } from "./afa";
+import { afaEntries, afaQuery, matches, requestList, citationDate } from "./afa";
 import { describe, expect, it } from "vitest";
 import { highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
@@ -134,4 +134,34 @@ it("引文日期只採緊鄰文號的明確年月日", () => {
   expect(citationDate("109年8月1日來函轉述")).toBeUndefined();
   const items = afaEntries([{...it1,c:"本會農糧署104年2月13日農糧企字第1041001706號函"}]);
   expect(requestList(items,"https://example.org/")).toContain("2015-02-13");
+});
+
+it("中文文號可用數字查詢，合併同文另頁仍保留日期疑點與連結", () => {
+  const raw = "農糧企字第○九三一○○六八四○號";
+  const no = "農糧企字第0931006840號";
+  const first = {...it1, d:null, c:"（九十三年四月十四日" + raw + "函）"};
+  const dated = {...first, id:"b", d:"2002-04-09"};
+  const entries = afaEntries([first, dated]);
+  expect(afaQuery(raw)).toBe(no);
+  expect(afaQuery("第０９３１００６８４０號")).toBe("0931006840");
+  expect(afaQuery("〇九三一零零六八四〇")).toBe("0931006840");
+  expect(entries.map(e => e.no)).toEqual([no]);
+  expect(entries[0].citations).toHaveLength(1);
+  expect(entries[0].citations[0].excerpt).toContain(raw);
+  expect(matches(entries[0], "０９３１００６８４０")).toBe(true);
+  const list = requestList(entries, "/");
+  for (const text of ["2004-04-14", "2002-04-09", "可能合併刊載", "#/interp/a", "#/interp/b"]) {
+    expect(list).toContain(text);
+  }
+  expect(afaEntries([dated, {...dated, id:"c", d:"2005-04-09"}])[0].citations).toHaveLength(2);
+  expect(afaEntries([{...it1, c:"農糧企字第○九三一○○○○○○號"}])).toHaveLength(0);
+});
+
+it("縣市追查方向以來源、文號和原文共同核對", () => {
+  const doc = {...it1, no:"農授糧字第1050216567號", c:"中市農地字第1050008049號、中市農地字第1050015184號，農糧企字第1041037705號函釋（如附件）"};
+  const items = afaEntries([doc]).filter(e=>e.group==="cited");
+  expect(matches(items[0], "台中市")).toBe(true);
+  expect(requestList(items,"/")).toContain("米食加工函釋");
+  const changed = afaEntries([{...doc,c:doc.c.replace("如附件","略")}]);
+  expect(changed.some(e => matches(e,"臺中市"))).toBe(false);
 });

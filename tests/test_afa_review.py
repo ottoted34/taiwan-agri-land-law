@@ -52,3 +52,9 @@ def test_forest_pdf_links():
     <a href="/other">農業設施</a>
     <a href="https://example.org/ExplainFile/832">格式：pdf</a>"""
     assert list(review.links(html, root)) == [("https://www.forest.gov.tw/ExplainFile/830", True)]
+
+
+def test_chinese_docno():
+    assert review.numbers("農糧企字第○九三一○○六八四○號函") == ["農糧企字第0931006840號"]
+    assert review.numbers("農糧企字第〇九三一零七二○四五號函") == ["農糧企字第0931072045號"]
+    assert not review.numbers("農糧企字第○九三一○○○○○○號")

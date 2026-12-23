@@ -1,3 +1,4 @@
+import { afaEntries, afaQuery, dateWarning } from "../lib/afa";
 import { questionWords,facilities } from "../lib/research";
 import { LocalTag } from "../components/county";
 import { useMemo, useState } from "react";
@@ -37,7 +38,11 @@ export default function SearchPage() {
   const res = useMemo(() => {
     if (!d.data) return null;
     const { man, laws, interps, tech } = d.data;
-    const pq = parseQuery(q, man.synonyms, man.law_names);
+    const key = afaQuery(q);
+    const isAfaNo = /^(?:農(?:授糧|糧[一-龥]{0,3})字第)?[0-9]{7,12}[A-Z]?號?$/.test(key);
+    const pq = parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names);
+    const cited = isAfaNo ? afaEntries(interps.map(p=>p.r)).filter(e => e.group === "cited" &&
+      (e.no === key || e.no.endsWith("第"+key+"號"))) : [];
     const from = rocToIso(sp.get("from") || "") || (sp.get("from") ? undefined : undefined);
     const to = rocToIso(sp.get("to") || "") || undefined;
     const iHits = searchInterps(interps, pq, { agency: sp.get("agency") || undefined, from: from || undefined, to, topic: sp.get("topic") || undefined,
@@ -48,7 +53,7 @@ export default function SearchPage() {
     const byDate = <T,>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => (get(b) || "").localeCompare(get(a) || ""));
     const bySc = <T extends { score: number },>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => b.score - a.score || (get(b) || "").localeCompare(get(a) || ""));
     return {
-      pq, man,
+      pq, man, cited,
       interps: sort === "date" || !q ? byDate(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)) : bySc(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)),
       arts: bySc(aHits, (x) => x.a.law.md),
       tech: sort === "date" || !q ? byDate(tHits, (x) => x.r.d) : bySc(tHits, (x) => x.r.d),
@@ -71,7 +76,17 @@ export default function SearchPage() {
     </form>
     {questionWords(q).length>0 && <p className="callout small">已將提問轉為主題檢索。請依個案核對原文，查無結果可改查 <Link to={"/facilities/"+facilities.find(f=>f.match.test(q))?.id}>相關設施專區</Link>。</p>}
     <QueryInfo pq={pq} man={man} />
-    {showInterp && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
+    {showInterp && res.cited.map(e => <section className="callout" key={e.no}>
+      <strong>{e.no}　僅見引用</strong>
+      <p>本站尚未收錄原函。以下來源頁列有此文號，供追查使用，未套用其他篩選。</p>
+      <ul>{e.citations.map(({source, date, alternates}) => <li key={source.id}>
+        <Link to={"/interp/" + source.id}>{source.no}　{source.s}</Link>
+        {alternates.map((r,i) => <Link key={r.id} to={"/interp/" + r.id}>　同文另頁 {i+1}</Link>)}
+        {dateWarning(source, date) && <p>{dateWarning(source, date)}</p>}
+      </li>)}</ul>
+      <Link to={"/afa?group=cited&q=" + encodeURIComponent(e.no)}>查看引文日期、摘錄及洽詢範本 →</Link>
+    </section>)}
+    {showInterp && !res.cited.length && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
     <div className="layout-search">
       <aside className="card filters" aria-label="篩選條件">
         <details open={wide}><summary><strong>篩選條件</strong>{activeFilters > 0 && <span className="tag neutral" style={{ marginLeft: 6 }}>已套用 {activeFilters}</span>}</summary>
@@ -116,7 +131,7 @@ export default function SearchPage() {
           {([["all", "全部"], ["law", `法規條文 ${counts.law}`], ["interp", `函釋 ${counts.interp}`], ["tech", `技術資料 ${counts.tech}`]] as [Tab, string][]).map(([k, l]) =>
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => set("type", k === "all" ? null : k)}>{l}</button>)}
         </div>
-        {counts.law + counts.interp + counts.tech === 0 && <NoResults q={q} />}
+        {counts.law + counts.interp + counts.tech === 0 && !(showInterp && res.cited.length) && <NoResults q={q} />}
         {showLaw && res.arts.length === 0 && pq.terms.length > 0 && FACILITY_WORDS.some((w) => q.includes(w)) && <div className="callout info small" style={{ marginBottom: 10 }}>
           農業設施之種類、名稱、面積與條件多規定於「申請農業用地作農業設施容許使用審查辦法」<strong>附表一至附表五</strong>（官方 PDF），條文本文不一定出現設施名稱。
           請至 <Link to="/law/M0020022">審查辦法</Link> 頁面下方「附表／附件」開啟官方附表查閱。</div>}

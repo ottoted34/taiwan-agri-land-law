@@ -36,6 +36,11 @@ export default function Regions() {
       </p>
       {local.length>0 ? <ul>{local.map(l=><li key={l.id}><Link to={"/law/"+l.id}>{l.n}</Link></li>)}</ul> :
         <p className="small">尚未收錄全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
+      {!!county.services?.length && <>
+        <h3>農業局處申辦與問答</h3>
+        <p className="small">可由申辦頁查閱流程、表單或附檔。請核對適用時間及地區，地方問答不能代替農糧署原函。</p>
+        <ul>{county.services.map(x => <li key={x.url}><a target="_blank" rel="noreferrer" href={x.url}>{x.title} ↗</a></li>)}</ul>
+      </>}
       {!!county.announcements?.length && <>
         <h3>地方修正公告</h3>
         <p className="small">依<a href="https://law.moj.gov.tw/News/NewsList.aspx?type=q" target="_blank" rel="noreferrer">全國法規資料庫地方法規公告</a>整理。下列為公告日期，現行條文與適用日期請至官方頁面核對。</p>

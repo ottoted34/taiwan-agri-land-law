@@ -22,7 +22,7 @@ export interface Manifest {
   counties?: County[];
 }
 /** 縣市地方規定查核狀態。checked=false 時網站一律顯示「尚未查核」。 */
-export interface County { announcements?: {url:string;date:string;title:string;change:string}[]; portal_read?: boolean; inventory_at?: string; directory?: {url:string;name:string;date:string;docno:string}[]; portal?: string; name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
+export interface County { services?: {url:string;title:string}[]; announcements?: {url:string;date:string;title:string;change:string}[]; portal_read?: boolean; inventory_at?: string; directory?: {url:string;name:string;date:string;docno:string}[]; portal?: string; name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
 export interface Relation { law_id: string; article: string | null; kind: "official" | "extracted" | "manual"; evidence?: string; snippet?: string; note?: string }
 export interface InterpDetail {
   id: string; docno: string; date: string | null; date_text: string; agency_text: string; agency_id: string | null; agency_name: string | null;
