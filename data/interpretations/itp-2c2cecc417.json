@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "2",
+    "amended_on": "2022-11-01",
+    "history": "中華民國一百十一年十一月一日內政部台內營字第 1110817659 號令、行政院農業委員會農企字第 1110724686 號令會銜修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "5eed7a8eb57884e5915f4fceb58cef641db1435b8c602a4128a18e2a7a8f5e37",
  "topics": [
@@ -51,16 +61,16 @@
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2006"
   },
   {
-   "law_id": "M0110013",
-   "article": null,
+   "law_id": "M0020001",
+   "article": "18",
    "kind": "extracted",
-   "snippet": "有關貴府依農業用地興建農舍辦法執行農民資格審查之審認標準疑義案,復如說明,請查照。\n一、復貴府107年12月1"
+   "snippet": "年12月10日府農務字第1070257875號函。\n二、依據農業發展條例(以下簡稱本條例)第18條規定,興建農舍應不影響農業生產環境及農村發展,其農業用地應確供農業使用。查農業用"
   },
   {
-   "law_id": "M0020001",
-   "article": null,
+   "law_id": "M0110013",
+   "article": "2",
    "kind": "extracted",
-   "snippet": "年12月10日府農務字第1070257875號函。\n二、依據農業發展條例(以下簡稱本條例)第18條規定,興建農舍應不影響農業生產環境及農村發展,其農業用"
+   "snippet": "應不影響農業生產環境及農村發展,其農業用地應確供農業使用。查農業用地興建農舍辦法(以下簡稱本辦法)第2條第2項規定:「前項第5款規定確供農業使用與不影響農業生產環境及農村發展之認定,由"
   }
  ],
  "year_hint": null,

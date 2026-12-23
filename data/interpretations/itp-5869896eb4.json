@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "2",
+    "amended_on": "2022-11-01",
+    "history": "中華民國一百十一年十一月一日內政部台內營字第 1110817659 號令、行政院農業委員會農企字第 1110724686 號令會銜修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "4bf6d9d25dfb12e535e7ae8960cec82eef5557bd094037ada0e82df7e8b7c724",
  "topics": [
@@ -53,9 +63,9 @@
   },
   {
    "law_id": "M0110013",
-   "article": null,
+   "article": "2",
    "kind": "extracted",
-   "snippet": "16 日屏府農企字第10874418000 號函。\n\n二、依農業用地興建農舍辦法(以下簡稱本辦法)第2條第1項第3款規定:「申請興建農舍之該筆農業用地面積不得小"
+   "snippet": "16 日屏府農企字第10874418000 號函。\n\n二、依農業用地興建農舍辦法(以下簡稱本辦法)第2條第1項第3款規定:「申請興建農舍之該筆農業用地面積不得小於0.25公頃...」,"
   },
   {
    "law_id": "M0020001",

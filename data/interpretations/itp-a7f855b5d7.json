@@ -27,9 +27,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "5b3cc695448cf46252fe09d9737288d996714f18e3c028e3805fd21b9783c6ea",
  "topics": [
@@ -43,9 +53,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "33",
    "kind": "extracted",
-   "snippet": "關養殖漁業經營結合綠能設施之地方查核養殖經營事實辦理\n一、依申請農業用地作農業設施容許使用審查辦法(下稱容許辦法)第33條規定辦理。\n二、請貴府落實(併同通知所轄公所)依容許辦法"
+   "snippet": "關養殖漁業經營結合綠能設施之地方查核養殖經營事實辦理\n一、依申請農業用地作農業設施容許使用審查辦法(下稱容許辦法)第33條規定辦理。\n二、請貴府落實(併同通知所轄公所)依容許辦法辦理第33條規定,應加強"
   }
  ]
 }

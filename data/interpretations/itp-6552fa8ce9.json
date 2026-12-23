@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "7",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "949737b6df290a36265f7dc6e0eb987bcee774333dc2be5de9313a55d14f98fd",
  "topics": [],
@@ -50,9 +60,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "7",
    "kind": "extracted",
-   "snippet": "04年9月9日農企字第1040727101號函釋略以,除符合申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第7條第1項但書規定情形外,農業設施興建總面積不得逾坐落農業"
+   "snippet": "04年9月9日農企字第1040727101號函釋略以,除符合申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第7條第1項但書規定情形外,農業設施興建總面積不得逾坐落農業用地面積之40%。另容許辦"
   }
  ],
  "year_hint": null,

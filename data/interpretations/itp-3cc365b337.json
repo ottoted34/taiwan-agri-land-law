@@ -38,9 +38,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "28",
+    "amended_on": "2019-05-08",
+    "history": "中華民國一百零八年五月八日行政院農業委員會農企字第 1080012504A號令修正發布第 28、29 條條文及第 21 條條文附表四",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "be64f77322fa545e20f17c4e5ec01d4daec339efee3de62226a069fe622d6df6",
  "topics": [
@@ -60,9 +70,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "28",
    "kind": "extracted",
-   "snippet": "8年1月14日南市農畜字第1071365445號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第28條第2項規定:「前項申請應檢附農業經營實績之證明文件,"
+   "snippet": "8年1月14日南市農畜字第1071365445號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第28條第2項規定:「前項申請應檢附農業經營實績之證明文件,並經直轄市、縣(市)主管機關"
   }
  ],
  "year_hint": null,

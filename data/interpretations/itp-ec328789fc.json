@@ -27,9 +27,37 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "28",
+    "amended_on": "2019-05-08",
+    "history": "中華民國一百零八年五月八日行政院農業委員會農企字第 1080012504A號令修正發布第 28、29 條條文及第 21 條條文附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2019-05-08",
+    "history": "中華民國一百零八年五月八日行政院農業委員會農企字第 1080012504A號令修正發布第 28、29 條條文及第 21 條條文附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2020-11-12",
+    "history": "中華民國一百零九年十一月十二日行政院農業委員會農企字第 1090013497A 號令修正發布第 25、29 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "9a3b6edb59e751df41b39cf631a1959ca00423823338bbe2dd50f1704ed45186",
  "topics": [
@@ -43,9 +71,15 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "28",
    "kind": "extracted",
-   "snippet": "滌太陽能板,擔憂影響養殖生產環境或造成食安之疑慮;爰請貴府依「申請農業用地作農業設施容許使用審查辦法」(下稱本辦法)第28條及第29條之規定,於受理申請水產養殖設施附屬或非附屬綠能("
+   "snippet": "滌太陽能板,擔憂影響養殖生產環境或造成食安之疑慮;爰請貴府依「申請農業用地作農業設施容許使用審查辦法」(下稱本辦法)第28條及第29條之規定,於受理申請水產養殖設施附屬或非附屬綠能(光電)設施時,應要求申請人於經營"
+  },
+  {
+   "law_id": "M0020022",
+   "article": "29",
+   "kind": "extracted",
+   "snippet": "滌太陽能板,擔憂影響養殖生產環境或造成食安之疑慮;爰請貴府依「申請農業用地作農業設施容許使用審查辦法」(下稱本辦法)第28條及第29條之規定,於受理申請水產養殖設施附屬或非附屬綠能(光電)設施時,應要求申請人於經營"
   }
  ]
 }

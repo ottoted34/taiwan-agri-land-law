@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "2",
+    "amended_on": "2022-11-01",
+    "history": "中華民國一百十一年十一月一日內政部台內營字第 1110817659 號令、行政院農業委員會農企字第 1110724686 號令會銜修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "d7b7563636e404196778f212e631643a75894e9bae5b8fcb2b63bcce7b00207b",
  "topics": [
@@ -58,9 +68,9 @@
   },
   {
    "law_id": "M0110013",
-   "article": null,
+   "article": "2",
    "kind": "extracted",
-   "snippet": "第18條規定,不影響農業生產環境及農村發展之立法意旨,又依據農業用地興建農舍辦法(以下簡稱本辦法)第2條第2項規定,本會依該條規定訂定經營計畫書格式,供直轄市、"
+   "snippet": "第18條規定,不影響農業生產環境及農村發展之立法意旨,又依據農業用地興建農舍辦法(以下簡稱本辦法)第2條第2項規定,本會依該條規定訂定經營計畫書格式,供直轄市、縣(市)政府據以審認在案"
   }
  ],
  "year_hint": null,

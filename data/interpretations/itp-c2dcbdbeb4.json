@@ -38,9 +38,46 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2021-07-15",
+    "history": "中華民國一百十年七月十五日內政部台內地字第 1100263579 號令修正發布第 9、30、52-1 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2022-07-20",
+    "history": "中華民國一百十一年七月二十日內政部台內地字第 1110264095 號令修正發布第 40 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2024-03-29",
+    "history": "中華民國一百十三年三月二十九日內政部台內國字第 1130802987 號令修正發布第 6 條條文之附表一；並增訂第 30-7、30-8 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "61429c81ab5d620093be4ef97cc803e63e84f458d829cf334800429c0917ea4e",
  "topics": [
@@ -58,15 +95,15 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "09年8月25日府農村字第1090188206號函。\n二、按非都市土地使用管制規則(以下簡稱管制規則)第6條附表1規定,農牧用地得經目的事業主管機關、使用地主管機"
+   "snippet": "09年8月25日府農村字第1090188206號函。\n二、按非都市土地使用管制規則(以下簡稱管制規則)第6條附表1規定,農牧用地得經目的事業主管機關、使用地主管機關及有關機關許可後作公用事"
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "30",
    "kind": "extracted",
-   "snippet": "屬非農業使用性質,且整筆農業用地不得認定為作農業使用,惟考量申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第30條所定之綠能設施係免與農業經營使用相結合者,故屬容許辦"
+   "snippet": "屬非農業使用性質,且整筆農業用地不得認定為作農業使用,惟考量申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第30條所定之綠能設施係免與農業經營使用相結合者,故屬容許辦法第30條所定區位之農業用地"
   }
  ],
  "year_hint": null,

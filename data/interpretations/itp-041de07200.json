@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "720f2147afab7c410d322fee785bdb0c0e2a182052a41b84511cea3f336c1b7e",
  "topics": [
@@ -58,9 +68,9 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "施,得否於特定農業區農業用地及養殖漁業生產區範圍內設置,依據非都市土地使用管制規則(下稱管制規則)第6條附表1「各種使用地容許使用項目及許可使用細目表」之規定,於"
+   "snippet": "施,得否於特定農業區農業用地及養殖漁業生產區範圍內設置,依據非都市土地使用管制規則(下稱管制規則)第6條附表1「各種使用地容許使用項目及許可使用細目表」之規定,於農牧用地或養殖用地設置"
   },
   {
    "law_id": "M0020001",

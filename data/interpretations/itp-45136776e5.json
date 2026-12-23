@@ -32,9 +32,46 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2021-07-15",
+    "history": "中華民國一百十年七月十五日內政部台內地字第 1100263579 號令修正發布第 9、30、52-1 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2022-07-20",
+    "history": "中華民國一百十一年七月二十日內政部台內地字第 1110264095 號令修正發布第 40 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2024-03-29",
+    "history": "中華民國一百十三年三月二十九日內政部台內國字第 1130802987 號令修正發布第 6 條條文之附表一；並增訂第 30-7、30-8 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "a4bf4c9eccd633c62e8524c16503ccec8c709ad7ab66934dff556ed494d5fa8a",
  "topics": [
@@ -56,22 +93,22 @@
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2012"
   },
   {
-   "law_id": "M0020015",
-   "article": null,
-   "kind": "extracted",
-   "snippet": "座落之農地種植檳榔,並零售自家生產之檳榔及日用品,其是否符合「農業用地作農業使用認定及核發證明辦法」規定疑義案,復如說明,請查照。\n\n說明:\n一、復貴府108年4月17日府農保字第"
-  },
-  {
    "law_id": "M0020001",
    "article": "3",
    "kind": "extracted",
    "snippet": "用地作農業使用證明書(以下簡稱農用證明)。所稱「農業使用」於農業發展條例第3條第12款即有明文定義「指農業用地依法實際供農作、森林、養殖、畜牧、保育及設置相關"
   },
   {
-   "law_id": "D0060013",
-   "article": null,
+   "law_id": "M0020015",
+   "article": "5",
    "kind": "extracted",
-   "snippet": "或農舍之興建面積,超過核准使用面積或未依核定用途使用。」復依非都市土地使用管制規則(以下簡稱管制規則)第6條附表一規定,農舍為農牧用地之容許使用項目之一,其許可使"
+   "snippet": "森林、養殖、畜牧、保育及設置相關之農業設施或農舍使用者。」依農業用地作農業使用認定及核發證明辦法(以下簡稱農用證明辦法)第5條第1項規定:「農業用地有下列各款情形之一者,不得認定為作農業使用:一、農業設施或"
+  },
+  {
+   "law_id": "D0060013",
+   "article": "6",
+   "kind": "extracted",
+   "snippet": "或農舍之興建面積,超過核准使用面積或未依核定用途使用。」復依非都市土地使用管制規則(以下簡稱管制規則)第6條附表一規定,農舍為農牧用地之容許使用項目之一,其許可使用細目包括農產品之零售、農"
   }
  ],
  "year_hint": null,

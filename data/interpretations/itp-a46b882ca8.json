@@ -38,9 +38,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2020-11-12",
+    "history": "中華民國一百零九年十一月十二日行政院農業委員會農企字第 1090013497A 號令修正發布第 25、29 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "f5d71bfb3adb08701f7a016d03e43780bd64dc271b89e1e7fb59c778cac5cf74",
  "topics": [
@@ -59,9 +69,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "29",
    "kind": "extracted",
-   "snippet": "7 月19 日至善農電字第108071901 號函。\n二、按「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第29條之立法意旨,係為引導群聚發展,確保農業經營與綠能相容"
+   "snippet": "7 月19 日至善農電字第108071901 號函。\n二、按「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第29條之立法意旨,係為引導群聚發展,確保農業經營與綠能相容使用,故應與農業經營使用相結"
   }
  ],
  "year_hint": null,

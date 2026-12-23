@@ -27,9 +27,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "28",
+    "amended_on": "2019-05-08",
+    "history": "中華民國一百零八年五月八日行政院農業委員會農企字第 1080012504A號令修正發布第 28、29 條條文及第 21 條條文附表四",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "39aa9ab601b1e5de66c2f97b6355556edde8f216f9f1c3e058c6dc7a3fb5daed",
  "topics": [
@@ -43,9 +53,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "28",
    "kind": "extracted",
-   "snippet": "設施之行政審查原則\n一、 依據本會106年6月28日修正公布「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第28條第1項規定,容許辦法附表所定之各類農業設施,除申請基"
+   "snippet": "設施之行政審查原則\n一、 依據本會106年6月28日修正公布「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第28條第1項規定,容許辦法附表所定之各類農業設施,除申請基準或條件規定不得附屬設置綠能"
   }
  ]
 }

@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "2",
+    "amended_on": "2022-11-01",
+    "history": "中華民國一百十一年十一月一日內政部台內營字第 1110817659 號令、行政院農業委員會農企字第 1110724686 號令會銜修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "d71fa921fc30f7bb15b6d7f395752e7ab9331ed2ddc6dc6e7504e9d07eda51f4",
  "topics": [
@@ -52,9 +62,9 @@
   },
   {
    "law_id": "M0110013",
-   "article": null,
+   "article": "2",
    "kind": "extracted",
-   "snippet": "日新北農牧字第1041573144號函(如附)辦理。\n二、查農業用地興建農舍辦法(以下簡稱本辦法)第2條第1項第2款規定略以:「申請人之戶籍所在地及其農業用地,"
+   "snippet": "日新北農牧字第1041573144號函(如附)辦理。\n二、查農業用地興建農舍辦法(以下簡稱本辦法)第2條第1項第2款規定略以:「申請人之戶籍所在地及其農業用地,須在同一直轄市、縣(市)"
   },
   {
    "law_id": "M0020001",

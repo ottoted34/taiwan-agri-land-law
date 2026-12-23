@@ -38,9 +38,28 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2019-05-08",
+    "history": "中華民國一百零八年五月八日行政院農業委員會農企字第 1080012504A號令修正發布第 28、29 條條文及第 21 條條文附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2020-11-12",
+    "history": "中華民國一百零九年十一月十二日行政院農業委員會農企字第 1090013497A 號令修正發布第 25、29 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "bf745ca2932000f3faf5ec789eeb43036d8465daa48d2a448c1d4c5ee1efa27c",
  "topics": [
@@ -59,9 +78,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "29",
    "kind": "extracted",
-   "snippet": "9條規定申請地面型綠能設施遮蔽率計算方式\n主旨:有關貴府所詢「申請農業用地作農業設施容許使用審查辦法」(下稱本辦法)第29條申請設置「漁電共生」地面型綠能設施遮蔽率計算方式之疑義,復"
+   "snippet": "9條規定申請地面型綠能設施遮蔽率計算方式\n主旨:有關貴府所詢「申請農業用地作農業設施容許使用審查辦法」(下稱本辦法)第29條申請設置「漁電共生」地面型綠能設施遮蔽率計算方式之疑義,復如說明,請查照。\n說明"
   }
  ],
  "year_hint": null,

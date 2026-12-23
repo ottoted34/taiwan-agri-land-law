@@ -31,9 +31,28 @@
  "last_synced": "2026-10-30T16:38:56+08:00",
  "version": 2,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "13",
+    "amended_on": "2022-10-26",
+    "history": "中華民國一百十一年十月二十六日行政院農業委員會農企字第 1110013671 號令修正發布第 13 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "13",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "topics": [
   "material_room"
@@ -45,9 +64,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "13",
    "kind": "extracted",
-   "snippet": "(課程摘錄)農業資材室容許使用附屬設置衛生設備之審認查申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第13條第3項規定略\n108年2月21日農糧企字第10810"
+   "snippet": "(課程摘錄)農業資材室容許使用附屬設置衛生設備之審認查申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第13條第3項規定略\n108年2月21日農糧企字第1081060231號(第13條第3項"
   }
  ]
 }

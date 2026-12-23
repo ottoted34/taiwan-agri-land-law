@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "12e406d6959f9ad6eeaaaa1cfea6fd7411801189a1cc4941a4c624126777a417",
  "topics": [
@@ -50,9 +60,9 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "舍,擬申請農業設施容許使用疑義案,復如說明,請查照。\n一、查非都市土地使用管制規則(下稱管制規則)第6條附表1各種使用地容許使用項目及許可使用細目表「使用地類別五"
+   "snippet": "舍,擬申請農業設施容許使用疑義案,復如說明,請查照。\n一、查非都市土地使用管制規則(下稱管制規則)第6條附表1各種使用地容許使用項目及許可使用細目表「使用地類別五、農牧用地(二)農舍」"
   },
   {
    "law_id": "M0020022",

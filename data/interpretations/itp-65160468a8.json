@@ -32,9 +32,100 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2014-12-31",
+    "history": "中華民國一百零三年十二月三十一日內政部內授中辦地字第 1031303711 號令修正發布第 2、3、9、17、30-1～30-3、43、49-1、52-1、56 條條文及第 6 條條文之附表一、第 27 條條文之附表三；增訂第 30-4、31-1、31-2 條條文；並刪除第 44-2 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2015-12-31",
+    "history": "中華民國一百零四年十二月三十一日內政部內授中辦地字第 1041311398 號令修正發布第 6、35 條條文及第 27 條附表三；並增訂第 6-2、6-3 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2016-11-28",
+    "history": "中華民國一百零五年十一月二十八日內政部內授中辦地字第 1051308935 號令修正發布第 6-3、9、11、13、16、21、22～23-1、26、31-1、31-2、35、37、49-1、56 條條文及第 6 條附表一、第 6-1 條附表五、第 17 條附表二、二之一、第 28 條附表四；並增訂第 16-1、21-",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2018-03-19",
+    "history": "中華民國一百零七年三月十九日內政部內授中辦地字第 1071301740號令修正發布第 6、26、29、30、30-1 條條文；增訂第 30-5 條條文；並刪除第 56 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2018-08-14",
+    "history": "中華民國一百零七年八月十四日內政部內授中辦地字第 1071304838 號令修正發布第 6 條附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2019-02-14",
+    "history": "中華民國一百零八年二月十四日內政部內授中辦地字第 1080260590 號令修正發布第 35、52-1 條條文及第 6 條附表一；並增訂第 46-1 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2021-07-15",
+    "history": "中華民國一百十年七月十五日內政部台內地字第 1100263579 號令修正發布第 9、30、52-1 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2022-07-20",
+    "history": "中華民國一百十一年七月二十日內政部台內地字第 1110264095 號令修正發布第 40 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2024-03-29",
+    "history": "中華民國一百十三年三月二十九日內政部台內國字第 1130802987 號令修正發布第 6 條條文之附表一；並增訂第 30-7、30-8 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "c9eacadb37cd523a9fc0f692966a72aaf7a637450a51d10f4c8383fd35a70785",
  "topics": [
@@ -54,16 +145,16 @@
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2012"
   },
   {
-   "law_id": "D0060013",
-   "article": null,
-   "kind": "extracted",
-   "snippet": "之興建面積,超過核准使用面積或未依核定用途使用。...」復依非都市土地使用管制規則(以下簡稱管制規則)第6條附表一規定,農舍為農牧用地之容許使用項目之一,其許可使"
-  },
-  {
    "law_id": "M0020015",
    "article": "5",
    "kind": "extracted",
-   "snippet": "當時農舍現況無營業之情形,該農舍仍難謂依核定用途使用,依上開農用證明辦法第5條規定不得認定為作農業使用。\n四、綜上,本案仍請貴府依上開說明及本會93年1月8日"
+   "snippet": "03年6月26日府農務字第1030114489號函。\n二、依農業用地作農業使用認定及核發證明辦法(以下簡稱農用證明辦法)第5條規定略以:「農業用地有下列各款情形之一者,不得認定為作農業使用: 一、農業設施或"
+  },
+  {
+   "law_id": "D0060013",
+   "article": "6",
+   "kind": "extracted",
+   "snippet": "之興建面積,超過核准使用面積或未依核定用途使用。...」復依非都市土地使用管制規則(以下簡稱管制規則)第6條附表一規定,農舍為農牧用地之容許使用項目之一,其許可使用細目包括農產品之零售、農"
   }
  ],
  "year_hint": null,

@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "2",
+    "amended_on": "2022-11-01",
+    "history": "中華民國一百十一年十一月一日內政部台內營字第 1110817659 號令、行政院農業委員會農企字第 1110724686 號令會銜修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "f6d28f9e0ce847c335d62ea9627be358f11ee9226dc9665dacc3e776ba8ac281",
  "topics": [
@@ -60,9 +70,9 @@
   },
   {
    "law_id": "M0110013",
-   "article": null,
+   "article": "2",
    "kind": "extracted",
-   "snippet": "許可之行為,並非擁有農業用地即可興建農舍,先予敘明。\n三、依農業用地興建農舍辦法(以下簡稱本辦法)第 2條第 2項規定,申請人需檢附經營計畫書載明該筆農業用地農"
+   "snippet": "許可之行為,並非擁有農業用地即可興建農舍,先予敘明。\n三、依農業用地興建農舍辦法(以下簡稱本辦法)第 2條第 2項規定,申請人需檢附經營計畫書載明該筆農業用地農業經營現狀(包括提供過去 "
   }
  ],
  "year_hint": null,

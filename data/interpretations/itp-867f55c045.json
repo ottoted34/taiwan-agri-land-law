@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "32",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "313067afb9efc56fa6302152647660456f98061904849c6ddf01f320e5699261",
  "topics": [
@@ -50,9 +60,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "32",
    "kind": "extracted",
-   "snippet": "詢農業設施完工檢查之行政作業疑義案如說明,復請查照。\n一、按申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第32條第1項規定,取得容許使用之農業設施,依法得免申請建築"
+   "snippet": "詢農業設施完工檢查之行政作業疑義案如說明,復請查照。\n一、按申請農業用地作農業設施容許使用審查辦法(以下簡稱容許辦法)第32條第1項規定,取得容許使用之農業設施,依法得免申請建築執照者,除第3項另有規定外,"
   },
   {
    "law_id": "A0030055",

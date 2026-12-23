@@ -27,9 +27,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "29",
+    "amended_on": "2020-11-12",
+    "history": "中華民國一百零九年十一月十二日行政院農業委員會農企字第 1090013497A 號令修正發布第 25、29 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "bcfeb655dd6681f8c6ee2bf3fbc56514a16a838a3bd2f50d8a95d5f2e72ff38c",
  "topics": [
@@ -42,9 +52,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "29",
    "kind": "extracted",
-   "snippet": "查要點」規定,非養殖漁業生產區優先推動漁電共生面積\n一、 按「申請農業用地作農業設施容許使用審查辦法」(簡稱容許辦法)第29條之立法意旨,係為引導群聚發展,確保農業經營與綠能相容使用"
+   "snippet": "查要點」規定,非養殖漁業生產區優先推動漁電共生面積\n一、 按「申請農業用地作農業設施容許使用審查辦法」(簡稱容許辦法)第29條之立法意旨,係為引導群聚發展,確保農業經營與綠能相容使用,故與農業經營使用相結合"
   }
  ]
 }

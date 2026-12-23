@@ -32,9 +32,28 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "21",
+    "amended_on": "2023-02-20",
+    "history": "中華民國一百十二年二月二十日行政院農業委員會農企字第 1120012217 號令修正發布第 21 條條文之附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "21",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "17c6035e952b2e9e3b7f2787a0498bb7fad5fca97a51c983df8d90d8eb07c6de",
  "topics": [
@@ -53,9 +72,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "21",
    "kind": "extracted",
-   "snippet": "設施,申請設置再生能源發電設備認定\n主旨:有關所詢○○公司依「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第21條附表4「水產養殖設施分類別規定」,申請設置再生能源發"
+   "snippet": "設施,申請設置再生能源發電設備認定\n主旨:有關所詢○○公司依「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第21條附表4「水產養殖設施分類別規定」,申請設置再生能源發電設備認定疑義一案,復如說明"
   }
  ],
  "year_hint": null,

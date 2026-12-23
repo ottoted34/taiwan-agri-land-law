@@ -27,9 +27,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "3e95bb55104453693bab6516656cc6a50aabe64576ea60d25ce294ce36a06386",
  "topics": [
@@ -42,9 +52,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "33",
    "kind": "extracted",
-   "snippet": "農業設施屋頂附屬設置綠能設施之適用法規疑義\n依據「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條規定,依該辦法取得農業設施容許使用者,應依原核定計畫"
+   "snippet": "農業設施屋頂附屬設置綠能設施之適用法規疑義\n依據「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條規定,依該辦法取得農業設施容許使用者,應依原核定計畫內容使用,經抽查未依計畫內容"
   }
  ]
 }

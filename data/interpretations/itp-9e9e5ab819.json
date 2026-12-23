@@ -32,9 +32,55 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2021-07-15",
+    "history": "中華民國一百十年七月十五日內政部台內地字第 1100263579 號令修正發布第 9、30、52-1 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2022-07-20",
+    "history": "中華民國一百十一年七月二十日內政部台內地字第 1110264095 號令修正發布第 40 條條文及第 6 條條文之附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2024-03-29",
+    "history": "中華民國一百十三年三月二十九日內政部台內國字第 1130802987 號令修正發布第 6 條條文之附表一；並增訂第 30-7、30-8 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "9f2c742921eaa23db1c98891fb478cbc78e05a6efd23c389fe28e91619094f9b",
  "topics": [
@@ -53,15 +99,15 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "用地申設再生能源發電設施疑義案,復如說明,請查照。\n一、依據非都市土地使用管制規則(以下簡稱管制規則)第6條附表1各種使用地容許使用項目及許可使用細目表「使用地類"
+   "snippet": "用地申設再生能源發電設施疑義案,復如說明,請查照。\n一、依據非都市土地使用管制規則(以下簡稱管制規則)第6條附表1各種使用地容許使用項目及許可使用細目表「使用地類別五、農牧用地(十三)再生"
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "33",
    "kind": "extracted",
-   "snippet": "地仍應累計計算,且合併加總不得超過660平方公尺。\n二、又依「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條規定,依本辦法取得農業用地作農業設施容許使用者,應依"
+   "snippet": "地仍應累計計算,且合併加總不得超過660平方公尺。\n二、又依「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條規定,依本辦法取得農業用地作農業設施容許使用者,應依原核定之計畫內容使用,..."
   }
  ],
  "year_hint": null,

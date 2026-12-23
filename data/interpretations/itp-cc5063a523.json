@@ -27,9 +27,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "f22d62c8e4e4ad985b5a1dbdbbc1fd3a36cdf0ee2123643b9817bee34dd292b2",
  "topics": [
@@ -40,9 +50,9 @@
  "relations": [
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "3年11月11日農授漁字第1131470211號函說明,依據非都市土地使用管制規則(以下簡稱管制規則)第6條附表1,養殖用地容許使用項目未包括「公用事業設施」,爰"
+   "snippet": "3年11月11日農授漁字第1131470211號函說明,依據非都市土地使用管制規則(以下簡稱管制規則)第6條附表1,養殖用地容許使用項目未包括「公用事業設施」,爰養殖用地存在之既有電桿(臺"
   }
  ]
 }

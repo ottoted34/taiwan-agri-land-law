@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:11+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020016",
+    "law_name": "農業用地違規使用檢舉獎勵辦法",
+    "article": "2",
+    "amended_on": "2025-12-10",
+    "history": "中華民國一百十四年十二月十日農業部農農保字第 1142656593 號令修正發布第 2 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "cfd7daaaa7d65ec564cccd2fd2140482d5bff4d67a0d5402075c0a523477dccf",
  "topics": [
@@ -52,9 +62,9 @@
   },
   {
    "law_id": "M0020016",
-   "article": null,
+   "article": "2",
    "kind": "extracted",
-   "snippet": "農業用地違規使用檢舉獎勵辦法執行疑義案。\n主旨:有關所詢農業用地違規使用檢舉獎勵辦法執行疑義案,復請查照。\n"
+   "snippet": "02年3月4日府農農字第1020041462號函。\n二、依據農業用地違規使用檢舉獎勵辦法(以下稱本辦法)第2條規定,檢舉人於稽查單位未 發現前,檢舉農業用地違規使用事實,經主管機關查證屬實並"
   }
  ],
  "year_hint": null,

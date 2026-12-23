@@ -38,9 +38,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "5f28875b11fd3e7a92a5d5270f8459c75a6aed46fb8bcc6af46e83f4c332c59d",
  "topics": [
@@ -60,9 +70,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "33",
    "kind": "extracted",
-   "snippet": "8年9月12日府農村字第1080193879號函。\n二、依據「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條第1項及第2項規定,依該辦法取得農業用地作農業設施容"
+   "snippet": "8年9月12日府農村字第1080193879號函。\n二、依據「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條第1項及第2項規定,依該辦法取得農業用地作農業設施容許使用者,應依原核定之計畫內"
   }
  ],
  "year_hint": null,

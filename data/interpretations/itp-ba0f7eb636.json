@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "4dbcfc6e4ffc75a0b805696dd807f68741dd63205f19e577604400503dabeb64",
  "topics": [
@@ -58,9 +68,9 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "變更使用面積未達2公頃,不同意變更使用。合先敘明。\n二、另查「非都市土地使用管制規則」(下稱管制規則)第6條附表1規定,農牧用地作「公用事業設施」之容許使用項目,限於"
+   "snippet": "變更使用面積未達2公頃,不同意變更使用。合先敘明。\n二、另查「非都市土地使用管制規則」(下稱管制規則)第6條附表1規定,農牧用地作「公用事業設施」之容許使用項目,限於點狀或線狀使用,點狀面"
   }
  ],
  "year_hint": null,

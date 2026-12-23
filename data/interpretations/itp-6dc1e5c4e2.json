@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0060013",
+    "law_name": "非都市土地使用管制規則",
+    "article": "6",
+    "amended_on": "2026-05-27",
+    "history": "中華民國一百十五年五月二十七日內政部台內國字第 1150806507 號令修正發布第 6 條條文及附表一",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "959f3afc1f299bbba546038341018137b337c85c03e3cb5afbaef4a5a1ce0637",
  "topics": [
@@ -51,9 +61,9 @@
   },
   {
    "law_id": "D0060013",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "業用地變更使用審查執行疑義案,復請查照。\n一、查內政部主管之「非都市土地使用管制規則」(下稱管制規則)第6條附表1規定,農牧用地作私設通路之容許使用,其附帶條件為「限"
+   "snippet": "業用地變更使用審查執行疑義案,復請查照。\n一、查內政部主管之「非都市土地使用管制規則」(下稱管制規則)第6條附表1規定,農牧用地作私設通路之容許使用,其附帶條件為「限於以集村方式興建農舍者"
   }
  ],
  "year_hint": null,

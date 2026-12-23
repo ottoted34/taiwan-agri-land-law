@@ -27,9 +27,28 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "21",
+    "amended_on": "2023-02-20",
+    "history": "中華民國一百十二年二月二十日行政院農業委員會農企字第 1120012217 號令修正發布第 21 條條文之附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "21",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "69e58fc80e2d0a7ee63d55988812e0fbbdd362099849d49b997ec2fa15d1e95b",
  "topics": [
@@ -42,9 +61,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "21",
    "kind": "extracted",
-   "snippet": "易養殖設施」審辦疑義案\n一、 本會109年9月9日修正發布之申請農業用地作農業設施容許使用審查辦法(下稱本辦法)第21條附表4,增訂之「防疫型簡易養殖設施」係考量實務需求,以減緩"
+   "snippet": "易養殖設施」審辦疑義案\n一、 本會109年9月9日修正發布之申請農業用地作農業設施容許使用審查辦法(下稱本辦法)第21條附表4,增訂之「防疫型簡易養殖設施」係考量實務需求,以減緩養殖漁業受極端氣候衝擊"
   }
  ]
 }

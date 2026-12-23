@@ -32,9 +32,19 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "6",
+    "amended_on": "2017-06-28",
+    "history": "中華民國一百零六年六月二十八日行政院農業委員會農企字第 1060012754A 號令修正發布第 6、23、27～30、32、33 條條文及第 13 條條文之附表一、第 16 條條文之附表二、第 21 條條文之附表四",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "9ca157796999c77b0ff86ca59e5c47a4bfff2fb4601156f55d7d5fc1b6a7dc2b",
  "topics": [
@@ -52,9 +62,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "6",
    "kind": "extracted",
-   "snippet": "年3月10日屏府農企字第10507860000號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第6條規定:「申請農業用地作農業設施容許使用,有下列情形之一"
+   "snippet": "年3月10日屏府農企字第10507860000號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第6條規定:「申請農業用地作農業設施容許使用,有下列情形之一者,不予同意:...九、違"
   },
   {
    "law_id": "D0060013",

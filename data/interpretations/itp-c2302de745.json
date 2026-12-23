@@ -32,9 +32,28 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2017-06-28",
+    "history": "中華民國一百零六年六月二十八日行政院農業委員會農企字第 1060012754A 號令修正發布第 6、23、27～30、32、33 條條文及第 13 條條文之附表一、第 16 條條文之附表二、第 21 條條文之附表四",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "33",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "c186015884424680704cff7dc7cc99254089dc80e49c86b2f2c941b213473f9a",
  "topics": [
@@ -53,9 +72,9 @@
   },
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "33",
    "kind": "extracted",
-   "snippet": "10月18日屏府農企字第10574370100號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條,明定農業設施應依原核定之計畫內容使用,並不得作為住"
+   "snippet": "10月18日屏府農企字第10574370100號函。\n二、查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第33條,明定農業設施應依原核定之計畫內容使用,並不得作為住宅、工廠或其他非農業使用,爰"
   }
  ],
  "year_hint": null,

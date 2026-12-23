@@ -31,9 +31,19 @@
  "last_synced": "2026-10-30T16:38:56+08:00",
  "version": 2,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0020022",
+    "law_name": "申請農業用地作農業設施容許使用審查辦法",
+    "article": "13",
+    "amended_on": "2025-12-31",
+    "history": "中華民國一百十四年十二月三十一日農業部農農保字第 1142656636號令修正發布第 7、13、14、21、32、33 條條文、第 16 條條文之附表二；增訂第 29-1 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "topics": [
   "orchard"
@@ -44,9 +54,9 @@
  "relations": [
   {
    "law_id": "M0020022",
-   "article": null,
+   "article": "13",
    "kind": "extracted",
-   "snippet": "(課程摘錄)查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第13條附表1 所定「農糧剩餘副產物集貨加工室(場)」申\n1"
+   "snippet": "(課程摘錄)查「申請農業用地作農業設施容許使用審查辦法」(以下簡稱容許辦法)第13條附表1 所定「農糧剩餘副產物集貨加工室(場)」申\n114年12月2日農糧資字第1"
   }
  ]
 }
