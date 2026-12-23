@@ -1,0 +1,41 @@
+{
+ "run_id": "51242024732",
+ "mode": "daily",
+ "started_at": "2026-12-23T11:55:12+08:00",
+ "sources": [
+  {
+   "source_id": "moj-law-api",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 27,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 4,
+   "notes": [
+    "本次資料集未比對到以下名稱，請核對官方資料：農業動力用電範圍及標準、農業技術密集或資本密集類目標準、都市計畫法臺灣省施行細則",
+    "資料集更新日期：{'law': '2026/12/11 上午 12:00:00', 'order': '2026/12/11 上午 12:00:00'}"
+   ],
+   "errors": []
+  }
+ ],
+ "events": [],
+ "deploy": "pending",
+ "postprocess": {
+  "interpretations_updated": 0,
+  "technical_updated": 0,
+  "validity_counts": {
+   "possibly_affected": 894,
+   "no_known_cessation": 3144,
+   "needs_review": 54,
+   "amended_by_later": 56
+  },
+  "relations_extracted": 6247,
+  "relations_official": 3923
+ },
+ "finished_at": "2026-12-23T11:55:57+08:00",
+ "result": "success_no_change"
+}
