@@ -35,7 +35,9 @@ def attachments(doc, base):
             continue
         label = a.get_text(strip=True) + " " + a.get("title", "")
         match = FORMAT.search(unquote(url) + " " + label)
-        if match and not has_fee(label + unquote(url) + a.parent.get_text(strip=True)):
+        container = a.find_parent(["p", "li", "tr"])
+        context = container.get_text(strip=True) if container else ""
+        if match and not has_fee(label + unquote(url) + context):
             yield url, match[1].lower()
 
 
@@ -50,7 +52,7 @@ def file_pages(raw, kind):
     else:
         with ZipFile(BytesIO(raw)) as archive:
             files = [f for f in archive.infolist() if re.fullmatch(
-                r"content.xml|word/document.xml|ppt/slides/slide\d+\.xml", f.filename)]
+                r"content\.xml|word/document\.xml|ppt/slides/slide\d+\.xml", f.filename)]
             if not files or sum(f.file_size for f in files) > 20_000_000 or len(files) > 100:
                 raise ValueError("文件格式不符或超過解壓限制")
             for f in files:
@@ -91,11 +93,18 @@ def scan(client, sites, index):
         try:
             response = client.get(root, expect_html=True)
             doc = soup(response.text)
-            rows.append(dict(source=root, method="html", **candidates(doc.get_text(), index)))
+            body = doc.get_text()
+            marker = item.get("marker")
+            if marker and marker not in re.sub(r"\s+", "", body):
+                rows.append(dict(source=root, error=f"請重新確認頁面是否仍含「{marker}」"))
+                continue
+            rows.append(dict(source=root, method="html", **candidates(body, index)))
             links = dict(attachments(doc, root))
         except SourceError as exc:
             rows.append(dict(source=root, error=str(exc)))
             continue
+        if len(links) > 30:
+            rows.append(dict(source=root, error=f"另有 {len(links) - 30} 份附件超過查核上限"))
         for url, kind in list(links.items())[:30]:
             if url in seen:
                 continue
@@ -125,9 +134,10 @@ def main():
         counts = Counter(r["method"] for r in rows if "method" in r)
         files = {r["source"] for r in rows if "parent" in r and "method" in r}
         errors = Counter(r["error"].split("http")[0][:38] for r in rows if "error" in r)
+        excluded = sum(bool(r.get("excluded_fee")) for r in rows)
         hits = {no: status for r in rows for no, status in r.get("references", {}).items()}
         serials = sorted({no for r in rows for no in r.get("serial_only", [])})
-        msg = f"{code} {len(files)} 份附件 {dict(counts)} 未讀取 {dict(errors)} 文號 {hits} 僅數字相符 {serials}"
+        msg = f"{code} {len(files)} 份附件 {dict(counts)} 範圍外 {excluded} 未讀取 {dict(errors)} 文號 {hits} 僅數字相符 {serials}"
         print("::notice::" + msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
     if not any("method" in r for rows in reports.values() for r in rows):
         raise SystemExit("未能讀取任何農業局處頁面")
