@@ -79,7 +79,7 @@ jobs:
         if: "!inputs.links_only"
         run: python -m agrilaw.discovery
       - uses: actions/upload-artifact@v4
-        if: "!inputs.links_only"
+        if: always()
         with:
           name: inventory
           path: scripts/inventory.json

@@ -1,23 +1,24 @@
-# 只盤點公開目錄，法規全文同步另依 counties.yaml
+# 法務部 https://law.moj.gov.tw/RelatedWebsite.aspx 2026-12-23，已讀取者沿用實測入口。
+# 僅盤點公開目錄，全文同步另依 counties.yaml。
 TXG: https://law.taichung.gov.tw/
-TPE: https://laws.gov.taipei/
+TPE: https://laws.gov.taipei/Law/
 NWT: https://web.law.ntpc.gov.tw/
 TAO: https://law.tycg.gov.tw/
 TNN: https://law01.tainan.gov.tw/glrsnewsout/
 KHH: https://outlaw.kcg.gov.tw/
-KEE: https://exlaw.klcg.gov.tw/
+KEE: https://exlaw.klcg.gov.tw/index.aspx
 HSZ: https://law.hccg.gov.tw/
 CYI: https://law.chiayi.gov.tw/
-HSQ: https://hclaw.hsinchu.gov.tw/
-MIA: https://law.miaoli.gov.tw/
+HSQ: https://hclaw.hsinchu.gov.tw/law/
+MIA: https://law.miaoli.gov.tw/glrsnewsout/
 CHA: https://lawsearch.chcg.gov.tw/GLRSNEWSOUT/
 NAN: https://glrs.nantou.gov.tw/
 YUN: https://law.yunlin.gov.tw/
 CYQ: https://law.cyhg.gov.tw/
 PIF: https://ptlaw.pthg.gov.tw/
 ILA: https://glrslaw.e-land.gov.tw/
-HUA: https://glrs.hl.gov.tw/
+HUA: https://glrs.hl.gov.tw/glrsout/index.aspx
 TTT: https://law.taitung.gov.tw/
-PEN: https://law.penghu.gov.tw/
+PEN: https://law.penghu.gov.tw/glrsnewsout/
 KIN: https://law.kinmen.gov.tw/
 LIE: https://law.matsu.gov.tw/
