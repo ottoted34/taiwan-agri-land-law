@@ -7,7 +7,9 @@ import zipfile
 
 from .html import soup
 from .http import Client, SourceError
-from .paths import CONFIG
+from .paths import CONFIG, INTERP
+from .afa_review import numbers
+import json
 from .util import load_yaml, clean
 
 TOPICS = re.compile("法規|農業|農政|法制|農糧|法令|法務|農地|自治條例|相關網站|法源|相關連結")
@@ -26,15 +28,20 @@ def related(html, base):
     return found
 
 
-def inspect(pair):
+def inspect(pair, client):
     code, root = pair
-    client = Client(timeout=15, retries=0, robots_attempts=1, robots_timeout=12)
     try:
         page = client.get(root, expect_html=True)
         links = related(page.text, page.url)
+        if code.startswith("ref"):
+            links = {urljoin(root, a['href']): clean(a.get_text())[:30] for a in soup(page.text).select("a[href]")
+                     if re.search("pdf|download|file|附件|下載", a["href"]+a.get_text(), re.I)}
+        if code.startswith("MOJ"):
+            links = {urljoin(root, a['href']): clean(a.get_text())[:30] for a in soup(page.text).select("a[href]")
+                     if re.search("地方|縣|市政府|自治|各級|直轄|函釋", a.get_text())}
         listing = sorted(links.items(), key=lambda kv: (urlsplit(kv[0]).hostname == urlsplit(root).hostname,
                                                          not TOPICS.search(kv[1])))
-        return f"{code} {page.url} " + " ".join(f"{t}={u}" for u, t in listing[:20])
+        return f"{code} {page.url} " + " ".join(f"{t}={u}" for u, t in listing[:32])
     except SourceError as err:
         return f"{code} {err}"
 
@@ -44,20 +51,28 @@ def notice(text):
 
 
 def main():
-    roots = load_yaml(CONFIG / "local/governments.yaml")
-    roots.update({"MOJ": "https://law.moj.gov.tw/", "MOA": "https://law.moa.gov.tw/index.aspx",
-                  "RMIS": "https://rmis.ardswc.gov.tw/Web/Directory.aspx"})
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(inspect, roots.items()))
-    for i in range(0, len(results), 3):
-        notice(" | ".join(results[i:i + 3]))
-    try:
-        xml = Client(retries=0, robots_attempts=1).get("https://law.moj.gov.tw/api/ch/order/xml", timeout=150)
-        with zipfile.ZipFile(io.BytesIO(xml.content)) as z:
-            with z.open(z.namelist()[0]) as f:
-                notice(str(z.namelist()[:2]) + f.read(2600).decode("utf-8", "replace"))
-    except (SourceError, zipfile.BadZipFile) as err:
-        notice(str(err))
+    roots = {"MOJ1":"https://law.moj.gov.tw/RelatedWebsite.aspx","MOJ2":"https://law.moj.gov.tw/RelatedLink.aspx",
+             "MOJ3":"https://law.moj.gov.tw/News/NewsList.aspx?type=q"}
+    docs = [json.loads(p.read_text()) for p in INTERP.glob("*.json")]
+    known = {no for doc in docs for no in numbers(doc["docno"] or "")}
+    for doc in docs:
+        if set(numbers(doc["content"] or "")) - known:
+            for src in doc["sources"]:
+                if src.get("url") and "LawExp" not in src["url"]:
+                    roots["ref" + doc["docno"]] = src["url"]
+    client = Client(timeout=18, retries=0, robots_attempts=1, robots_timeout=15)
+    for code, url in roots.items():
+        notice(inspect((code, url), client))
+    for level in ["order","law"]:
+        try:
+            xml = client.get("https://law.moj.gov.tw/api/ch/" + level + "/xml", timeout=150)
+            with zipfile.ZipFile(io.BytesIO(xml.content)) as z:
+                with z.open(z.namelist()[0]) as f:
+                    sample = f.read().decode("utf-8-sig")
+                    m = re.search("<LawAttachements>.*?</LawAttachements>", sample, re.S)
+                    notice(level + " " + str(len(sample)) + " " + (m[0][:800] if m else "none") + str(set(re.findall(r"<([A-Za-z]+)", sample))))
+        except (SourceError, zipfile.BadZipFile) as err:
+            notice(str(err))
 
 
 if __name__ == "__main__":
