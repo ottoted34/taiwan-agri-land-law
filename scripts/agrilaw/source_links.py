@@ -51,29 +51,16 @@ def notice(text):
 
 
 def main():
-    roots = {"MOJ1":"https://law.moj.gov.tw/RelatedWebsite.aspx","MOJ2":"https://law.moj.gov.tw/RelatedLink.aspx",
-             "MOJ3":"https://law.moj.gov.tw/News/NewsList.aspx?type=q"}
-    docs = [json.loads(p.read_text()) for p in INTERP.glob("*.json")]
-    known = {no for doc in docs for no in numbers(doc["docno"] or "")}
-    for doc in docs:
-        if set(numbers(doc["content"] or "")) - known:
-            for src in doc["sources"]:
-                if src.get("url") and "LawExp" not in src["url"]:
-                    roots["ref" + doc["docno"]] = src["url"]
-    client = Client(timeout=18, retries=0, robots_attempts=3, robots_timeout=30)
-    for code, url in roots.items():
-        if code.startswith("MOJ"):
-            notice(inspect((code, url), client))
-    for level in ["order","law"]:
-        try:
-            xml = client.get("https://law.moj.gov.tw/api/ch/" + level + "/xml", timeout=150)
-            with zipfile.ZipFile(io.BytesIO(xml.content)) as z:
-                with z.open(z.namelist()[0]) as f:
-                    sample = f.read().decode("utf-8-sig")
-                    m = re.search("<LawAttachements>.*?</LawAttachements>", sample, re.S)
-                    notice(level + " " + str(len(sample)) + " " + (m[0][:800] if m else "none") + str(set(re.findall(r"<([A-Za-z]+)", sample))))
-        except (SourceError, zipfile.BadZipFile) as err:
-            notice(str(err))
+    client = Client(timeout=28, retries=1, robots_timeout=25)
+    root = "https://law.moj.gov.tw/News/NewsList.aspx?type=q"
+    page = client.get(root, expect_html=True)
+    doc = soup(page.text)
+    notice(str([(a.get_text(strip=True),a["href"]) for a in doc.select("a[href]") if re.search("page=|下一頁|次頁|最後一頁", a["href"]+a.get_text(), re.I)])[:1100])
+    notice(str(doc.select_one('a[href*="LawContent.aspx"]').find_parent('tr'))[:1300])
+    links = [urljoin(root, a["href"]) for a in doc.select("a[href]") if re.search("page=", a["href"], re.I) and "type=q" in a["href"]]
+    for url in list(dict.fromkeys(links))[:6]:
+        if urlsplit(url).netloc == "law.moj.gov.tw":
+            notice(str([(a.get_text(strip=True),a["href"]) for a in soup(client.get(url,expect_html=True).text).select("a[href]") if re.search("農地|農業用地|農業設施|農舍|容許使用|農作產銷", a.get_text())]))
 
 
 if __name__ == "__main__":
