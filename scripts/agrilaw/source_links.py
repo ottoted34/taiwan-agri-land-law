@@ -60,9 +60,10 @@ def main():
             for src in doc["sources"]:
                 if src.get("url") and "LawExp" not in src["url"]:
                     roots["ref" + doc["docno"]] = src["url"]
-    client = Client(timeout=18, retries=0, robots_attempts=1, robots_timeout=15)
+    client = Client(timeout=18, retries=0, robots_attempts=3, robots_timeout=30)
     for code, url in roots.items():
-        notice(inspect((code, url), client))
+        if code.startswith("MOJ"):
+            notice(inspect((code, url), client))
     for level in ["order","law"]:
         try:
             xml = client.get("https://law.moj.gov.tw/api/ch/" + level + "/xml", timeout=150)
