@@ -5,6 +5,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from .html import soup
+from .afa_review import numbers
 from .http import Client, SourceError
 from .paths import CONFIG
 from .scope import has_fee
@@ -39,14 +40,18 @@ def probe(item):
             doc = soup(response.text)
             title, items = links(response.text, response.url)
             routes.update(items)
-            forms = [(a.get("name"),a.find_parent("form").get("action") if a.find_parent("form") else None) for a in doc.select("select") if re.search("土地|農林",a.get_text())]
-            pages = [a.get("href") for a in doc.select("a[href]") if re.search("下一頁|下頁|Next",str(a),re.I)][:1]
-            downloads = [a.get_text(strip=True)[:34] or a.get("title","")[:32] for a in doc.select("a[href]") if re.search("doc|pdf|odt|download|ashx|附件", a["href"]+a.get_text(),re.I)]
-            row["notes"].append((url.split("/")[-1],title[:20],forms,pages,downloads[:14]))
-            if code in ("KEE","TPE","TNN","RMIS"):
+            files = {}
+            for a in doc.select("a[href]"):
+                dest = urljoin(response.url,a["href"])
+                if re.search("pdf|ppt|doc|odt|download|ashx|附件|.zip",a["href"],re.I) and dest.startswith("https://"):
+                    label = clean(a.get_text(strip=True) or a.get("title","") or a.parent.get_text(strip=True))
+                    if not has_fee(label):
+                        files[dest] = label[:38]
+            row["notes"].append((url.split("/")[-1],title[:31],numbers(doc.get_text()),[(urlsplit(k).hostname,t) for k,t in list(files.items())[:12]]))
+            if code in ("LAW","TPE","TNN","RMIS"):
                 for a in doc.select("a[href]"):
-                    if re.search("農|下載|地政|土地|流程|手冊|申辦|申請|表單|專區|業務|容許|網頁導覽",a.get_text()) and not has_fee(a.get_text()):
-                        routes[urljoin(url,a["href"])]=a.get_text(strip=True)[:33]
+                    if re.search("函|農地|設施|農業用地|農舍|產銷|農業資材|農業使用|審查|講義|問答集|手冊",a.get_text()) and not has_fee(a.get_text()):
+                        routes[urljoin(url,a["href"])]=a.get_text(strip=True)[:42]
         except SourceError as exc:
             row["notes"].append(str(exc))
     return row
@@ -62,8 +67,8 @@ def main():
         lines = []
         for row in rows[i:i + 1]:
             routes = sorted(row.get("routes", {}).items(), key=lambda kv: not TOPIC.search(kv[1]))
-            lines.append(row["code"] + " " + str(row["notes"])[:1320] + " " +
-                         " ".join(t[:28] + "=" + u[:102] for u, t in routes[:35] if TOPIC.search(t) or row["code"] in ("KEE","TPE","TNN","RMIS")))
+            lines.append(row["code"] + " " + str(row["notes"])[:2800] + " " +
+                         " ".join(t[:28] + "=" + u[:102] for u, t in routes[:35] if TOPIC.search(t) or re.search("函|手冊|講義|農業發展條例|審查",t)))
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
 
 
