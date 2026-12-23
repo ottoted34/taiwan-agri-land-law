@@ -2,6 +2,10 @@ name: afa-review
 on:
   workflow_dispatch:
     inputs:
+      departments:
+        type: boolean
+        description: 只盤點農業局處入口
+        default: false
       links_only:
         type: boolean
         description: 只查政府入口及備用資料來源
@@ -13,7 +17,7 @@ permissions:
 jobs:
   candidates:
     needs: inventory
-    if: ${{ !cancelled() && !inputs.links_only }}
+    if: ${{ !cancelled() && !inputs.links_only && !inputs.departments }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -73,13 +77,16 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - working-directory: scripts
-        if: inputs.links_only
+        if: inputs.departments
+        run: python -m agrilaw.agriculture
+      - working-directory: scripts
+        if: inputs.links_only && !inputs.departments
         run: python -m agrilaw.source_links
       - working-directory: scripts
-        if: "!inputs.links_only"
+        if: "!inputs.links_only && !inputs.departments"
         run: python -m agrilaw.discovery
       - working-directory: scripts
-        if: "!inputs.links_only"
+        if: "!inputs.links_only && !inputs.departments"
         run: python -m agrilaw.source_links --latest
       - uses: actions/upload-artifact@v4
         if: always()
@@ -88,4 +95,5 @@ jobs:
           path: |
             scripts/inventory.json
             scripts/central.json
+            scripts/departments.json
           retention-days: 30
