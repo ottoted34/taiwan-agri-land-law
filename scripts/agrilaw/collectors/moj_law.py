@@ -8,8 +8,10 @@ import json
 import re
 import zipfile
 
+from lxml import etree
+
 from ..articles import article_key, article_label
-from ..http import SourceError
+from ..http import RobotsDisallowed, SourceError
 from ..util import clean, load_yaml, nfkc, now_iso, roc_to_iso
 from ..paths import CONFIG
 from .base import CollectResult, Collector
@@ -101,6 +103,55 @@ def normalize_law(raw: dict, level_hint: str) -> dict:
     }
 
 
+def _element_fields(element):
+    return {field.tag: field.text or "" for field in element if not len(field)}
+
+
+def xml_dataset(stream, wanted):
+    """國家法規 XML 檔大，逐部處理，只留追蹤項目。"""
+    items = []
+    count = 0
+    parser = etree.iterparse(stream, events=("end",), tag="Law", resolve_entities=False, no_network=True)
+    for _, law in parser:
+        count += 1
+        if nfkc(law.findtext("LawName")) in wanted:
+            raw = _element_fields(law)
+            raw["LawAttachements"] = [_element_fields(f) for f in law.findall("LawAttachements/File")]
+            raw["LawArticles"] = []
+            for node in law.findall("LawArticles/Article"):
+                article = _element_fields(node)
+                # 法務部 XML 原始欄名為 ArticleConctent，JSON 為 ArticleContent。
+                if "ArticleConctent" in article:
+                    article["ArticleContent"] = article.pop("ArticleConctent")
+                if "ArticleContent" not in article:
+                    raise ValueError("XML 條文欄位缺漏")
+                raw["LawArticles"].append(article)
+            if not raw["LawArticles"] or not raw.get("LawURL"):
+                raise ValueError("XML 條文或來源缺漏")
+            items.append(raw)
+        law.clear()
+        while law.getprevious() is not None:
+            del law.getparent()[0]
+    if parser.root.tag != "Laws" or not parser.root.get("UpdateDate") or count < 100 or not items:
+        raise ValueError("XML 格式異常或未取得追蹤法規")
+    return {"Laws": items, "UpdateDate": parser.root.get("UpdateDate")}
+
+
+def read_dataset(content, fmt, wanted):
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        member = next((f for f in archive.infolist() if f.filename.lower().endswith("." + fmt)), None)
+        if not member or member.file_size > 300_000_000:
+            raise ValueError("缺少資料檔或解壓後超過 300 MB")
+        with archive.open(member) as stream:
+            if fmt == "xml":
+                return xml_dataset(stream, wanted)
+            data = json.load(stream)
+    laws = data.get("Laws") if isinstance(data, dict) else None
+    if not isinstance(laws, list) or len(laws) < 100 or not all(isinstance(l, dict) for l in laws):
+        raise ValueError("JSON 法規筆數或格式異常")
+    return data
+
+
 class MojLawCollector(Collector):
     source_id = "moj-law-api"
     kind = "law"
@@ -113,19 +164,26 @@ class MojLawCollector(Collector):
         want = {t["name"]: t for t in self.targets()}
         found: set[str] = set()
         update_dates = {}
-        for level, url in ENDPOINTS.items():
-            try:
-                r = self.client.get(url, timeout=300)
-                z = zipfile.ZipFile(io.BytesIO(r.content))
-                name = next(n for n in z.namelist() if n.lower().endswith(".json"))
-                data = json.loads(z.read(name).decode("utf-8-sig"))
-            except (SourceError, zipfile.BadZipFile, StopIteration, ValueError) as e:
-                res.errors.append(f"{url}: {e}")
+        for level, primary in ENDPOINTS.items():
+            failures = []
+            for fmt in ("json", "xml"):
+                url = primary.rsplit("/", 1)[0] + "/" + fmt
+                try:
+                    data = read_dataset(self.client.get(url, timeout=300).content, fmt, want)
+                    break
+                except RobotsDisallowed as exc:
+                    failures.append(str(exc))
+                    data = None
+                    break
+                except (SourceError, zipfile.BadZipFile, ValueError, etree.XMLSyntaxError) as exc:
+                    failures.append(f"{url}: {exc}")
+                    data = None
+            if data is None:
+                res.errors.append("、".join(failures))
                 continue
-            laws = data.get("Laws") or []
-            if len(laws) < 100:  # whole national database cannot legitimately be this small
-                res.errors.append(f"{url}: only {len(laws)} records, treated as malformed")
-                continue
+            if failures:
+                res.notes.append(f"{level} 改用官方 XML 備援（{failures[0]}）")
+            laws = data["Laws"]
             update_dates[level] = data.get("UpdateDate")
             for raw in laws:
                 nm = nfkc(raw.get("LawName"))
@@ -139,12 +197,14 @@ class MojLawCollector(Collector):
                     found.add(nm)
         missing = sorted(set(want) - found)
         if missing:
-            res.notes.append("全國法規資料庫查無（名稱不符或已廢止）：" + "、".join(missing))
+            reason = "資料集未完整取得，以下法規待核對" if res.errors else "本次資料集未比對到以下名稱，請核對官方資料"
+            res.notes.append(reason + "：" + "、".join(missing))
         res.notes.append(f"資料集更新日期：{update_dates}")
         res.requests = self.client.requests_made
+        if res.errors:
+            res.complete = False
         if res.errors and not res.records:
             res.status = "failed"
         elif res.errors:
             res.status = "partial"
-            res.complete = False
         return res

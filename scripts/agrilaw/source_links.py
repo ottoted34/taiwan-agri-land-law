@@ -53,7 +53,30 @@ def notice(text):
 def main():
     client = Client(timeout=28, retries=1, robots_timeout=25)
     root = "https://law.moj.gov.tw/News/NewsList.aspx?type=q"
-    page = client.get(root, expect_html=True)
+    from .collectors.moj_law import MojLawCollector, read_dataset, normalize_law
+    from .paths import LAWS
+    from .articles import sort_key
+    targets = {t["name"] for t in MojLawCollector({},client).targets()}
+    for kind in ["law", "order"]:
+        try:
+            raw = client.get("https://law.moj.gov.tw/api/ch/" + kind + "/xml", timeout=170)
+            data = read_dataset(raw.content, "xml", targets)
+            issues = []
+            for law in data["Laws"]:
+                item = normalize_law(law, law["LawLevel"])
+                stored = json.loads((LAWS / (item["id"] + ".json")).read_text())
+                item["articles"].sort(key=lambda a: sort_key(a["key"].lstrip("P")))
+                for key in item:
+                    if stored.get(key) != item[key]:
+                        issues.append((item["id"],key,str(stored.get(key))[:40],str(item[key])[:40]))
+            notice(kind + " targets=" + str(len(data["Laws"])) + " differences=" + str(len(issues)) + " " + str(issues[:6]))
+        except Exception as exc:
+            notice(kind + str(exc)[:200])
+    try:
+        page = client.get(root, expect_html=True)
+    except SourceError as exc:
+        notice(str(exc))
+        return
     doc = soup(page.text)
     notice(str([(a.get_text(strip=True),a["href"]) for a in doc.select("a[href]") if re.search("page=|下一頁|次頁|最後一頁", a["href"]+a.get_text(), re.I)])[:1100])
     notice(str(doc.select_one('a[href*="LawContent.aspx"]').find_parent('tr'))[:1300])
