@@ -27,8 +27,7 @@ class SourceAudit(Collector):
                 allowed = self.client.robots_allowed(url)
                 entry["robots_allowed"] = allowed
                 if allowed:
-                    r = self.client.s.get(url, timeout=30)
-                    self.client.requests_made += 1
+                    r = self.client.request_once(url, timeout=30)
                     entry["http_status"] = r.status_code
                     entry["reachable"] = r.status_code < 400
                 else:

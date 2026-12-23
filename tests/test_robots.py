@@ -42,3 +42,20 @@ def test_transient_error_then_missing_policy(monkeypatch):
     assert client.robots_allowed(BASE + "Directory.aspx")
     assert client.robots_allowed(BASE + "NewsList.aspx")
     assert session.get.call_count == 2
+
+
+@pytest.mark.parametrize("code", [429, 503])
+def test_retry_after_is_per_host(monkeypatch, code):
+    session = Mock()
+    ok = Mock(status_code=200, encoding="utf-8", content=b"ok", url="https://a.test/", headers={})
+    session.get.side_effect = [Mock(status_code=code, headers={"Retry-After": "12"}), ok, ok]
+    client = Client(session=session, respect_robots=False, min_interval=0)
+    monkeypatch.setattr("agrilaw.http.time.monotonic", lambda: 100)
+    waits = []
+    monkeypatch.setattr("agrilaw.http.time.sleep", waits.append)
+    client.request_once("https://a.test/", timeout=10)
+    client.get("https://b.test/")
+    assert not waits
+    client.get("https://a.test/other")
+    assert waits == [12]
+    assert client.requests_made == 3

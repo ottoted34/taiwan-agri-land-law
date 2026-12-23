@@ -4,6 +4,7 @@ export function norm(s: string): string {
   return (s || "")
     .normalize("NFKC")
     .replace(/[０-９]/g, (c) => String(FW.indexOf(c)))
+    .replace(/台/g, "臺")
     .replace(/\s+/g, "")
     .toLowerCase();
 }

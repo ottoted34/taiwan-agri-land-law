@@ -15,7 +15,9 @@ export interface Manifest {
   validity_counts: Record<string, number>; validity_labels: Record<string, string>;
   source_checks?: Record<string, {last_checked: string; last_status: string; last_full_compare?: string | null}>;
   last_success_any: string | null;
-  law_names: Record<string, string>; agency_names: Record<string, string>;
+  law_names: Record<string, string>;
+  law_aliases?: Record<string, string>;
+  agency_names: Record<string, string>;
   topics: { legal_topics: Record<string, { label: string; keywords: string[] }>; technical_topics: Record<string, { group: string; label: string; keywords: string[] }> };
   synonyms: string[][];
   latest: { interps: string[]; tech: string[]; laws: string[] };

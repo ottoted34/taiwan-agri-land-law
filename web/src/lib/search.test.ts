@@ -165,3 +165,49 @@ it("縣市追查方向以來源、文號和原文共同核對", () => {
   const changed = afaEntries([{...doc,c:doc.c.replace("如附件","略")}]);
   expect(changed.some(e => matches(e,"臺中市"))).toBe(false);
 });
+
+describe("準確度優化：台/臺正規化、多群組同義詞、法規簡稱與效力排序", () => {
+  it("台/臺正規化與反白顯示", () => {
+    const tInterp: InterpIdx = { ...it1, id: "tc", s: "臺中市農地填土疑義", c: "臺灣農地" };
+    const hits = searchInterps(prepInterps([tInterp]), parseQuery("台中市", syn, names));
+    expect(hits.map((h) => h.r.id)).toEqual(["tc"]);
+    const hl = highlight("臺中市農地填土疑義", parseQuery("台中市", syn, names).terms);
+    expect(hl.some(([t, m]) => m && t === "臺中市")).toBe(true);
+  });
+
+  it("跨群組同義詞完整合併展開", () => {
+    const multiSyn = [["溫室", "溫網室", "設施栽培"], ["網室", "溫網室", "防蟲網室"]];
+    const q = parseQuery("溫網室", multiSyn, names);
+    expect(q.terms[0]).toEqual(expect.arrayContaining(["溫室", "網室", "防蟲網室", "設施栽培"]));
+  });
+
+  it("辨識法規簡稱搭配條號", () => {
+    const q = parseQuery("農發條例第8條之1", syn, names, { 農發條例: "M0020001" });
+    expect(q.lawHint).toBe("M0020001");
+    expect(q.article).toBe("8-1");
+  });
+
+  it("現行官方函釋排序高於已停止適用與課程摘錄", () => {
+    const active: InterpIdx = { ...it1, id: "active", v: "no_known_cessation", fl: [] };
+    const ceased: InterpIdx = { ...it1, id: "ceased", v: "ceased", fl: [] };
+    const course: InterpIdx = { ...it1, id: "course", v: "no_known_cessation", fl: ["course_summary"] };
+    const hits = searchInterps(prepInterps([ceased, course, active]), parseQuery("資材室", syn, names))
+      .sort((a, b) => b.score - a.score);
+    expect(hits.map((h) => h.r.id)).toEqual(["active", "course", "ceased"]);
+  });
+});
+
+it("只列法規名稱的函釋也按完整條號比對", () => {
+  const docs = ["第29條", "第二十九條之一", "第29條之10"].map((c,i) =>
+    ({...it2, id:String(i), c, rel:[["M0020022",null,"official"]]} as InterpIdx));
+  for (const [key,index] of [["29","0"],["29-1","1"],["29-10","2"]]) {
+    const q = parseQuery("舊審查辦法第"+key+"條", syn, names, {舊審查辦法:"M0020022"});
+    expect(searchInterps(prepInterps(docs), q).map(h=>h.r.id)).toEqual([index]);
+  }
+});
+
+it("指定字號查詢保留原始比對得分", () => {
+  const docs = [it1, {...it1,v:"ceased",fl:["course_summary"]}];
+  const hits = searchInterps(prepInterps(docs),parseQuery(it1.no,syn,names));
+  expect(hits.map(x=>x.score)).toEqual([1001,1001]);
+});

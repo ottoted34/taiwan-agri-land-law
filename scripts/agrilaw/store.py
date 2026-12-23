@@ -2,6 +2,7 @@
 run can never corrupt unrelated records. Writes are atomic (util.write_json)."""
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 from typing import Iterator
 
@@ -9,19 +10,43 @@ from .util import read_json, sha256, write_json
 
 
 class Store:
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, cache: bool = True):
         self.folder = folder
+        self._use_cache = cache
+        self._cache: dict[str, dict] = {}
+        self._loaded_all = False
 
     def path(self, rid: str) -> Path:
         return self.folder / f"{rid}.json"
 
+    def clear_cache(self) -> None:
+        self._cache.clear()
+        self._loaded_all = False
+
     def get(self, rid: str) -> dict | None:
-        return read_json(self.path(rid))
+        if self._use_cache:
+            if rid in self._cache:
+                return deepcopy(self._cache[rid])
+            if self._loaded_all:
+                return None
+        rec = read_json(self.path(rid))
+        if self._use_cache and rec is not None:
+            self._cache[rid] = deepcopy(rec)
+        return rec
 
     def put(self, rec: dict) -> None:
         write_json(self.path(rec["id"]), rec)
+        if self._use_cache:
+            self._cache[rec["id"]] = deepcopy(rec)
+
+    def delete(self, rid: str) -> None:
+        self.path(rid).unlink(missing_ok=True)
+        if self._use_cache:
+            self._cache.pop(rid, None)
 
     def ids(self) -> list[str]:
+        if self._use_cache and self._loaded_all:
+            return sorted(self._cache)
         if not self.folder.exists():
             return []
         return sorted(p.stem for p in self.folder.glob("*.json") if not p.name.startswith("."))
@@ -31,6 +56,8 @@ class Store:
             r = self.get(rid)
             if r:
                 yield r
+        if self._use_cache:
+            self._loaded_all = True
 
 
 CONTENT_FIELDS = {

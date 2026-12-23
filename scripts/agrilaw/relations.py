@@ -7,11 +7,17 @@ None of these alone decides legal applicability."""
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from .paths import CONFIG
 from .util import cn_to_int, load_yaml, nfkc
 
-ART = r"第\s*([0-9０-９一二三四五六七八九十百零〇]+)\s*條(?:\s*之\s*([0-9一二三四五六七八九十]+))?"
+ART = r"第\s*([0-9０-９一二三四五六七八九十百零〇]+)(?:\s*[-之]\s*([0-9０-９一二三四五六七八九十]+))?\s*條(?:\s*之\s*([0-9０-９一二三四五六七八九十]+))?"
+_ART_RE = re.compile(ART)
+
+
+def _norm_tai(s: str) -> str:
+    return nfkc(s).replace("台", "臺")
 
 
 def law_name_map(laws: list[dict]) -> dict[str, str]:
@@ -25,25 +31,52 @@ def law_name_map(laws: list[dict]) -> dict[str, str]:
     return names
 
 
+@lru_cache(maxsize=16)
+def _compile_law_pattern(names: tuple[tuple[str, str], ...]) -> tuple[dict[str, str], re.Pattern[str]]:
+    normalized: dict[str, str] = {}
+    for name, lid in names:
+        normalized.setdefault(_norm_tai(name), lid)
+    alts = "|".join(re.escape(n) for n in sorted(normalized, key=len, reverse=True))
+    chain = rf"{ART}(?:\s*[、,及與暨或]\s*{ART})*"
+    # NFKC 會把全形括號轉成半形。只跨過簡稱註記，避免把另一部法規的條號接到前一部。
+    alias = r"\((?:(?:以\s*)?下(?:簡|概)?稱|簡稱)[^()]{1,20}\)"
+    return normalized, re.compile(rf"[「『]?({alts})[」』]?(?:\s*(?:{alias}\s*)?({chain}))?")
+
+
+def _parse_article_match(m: re.Match[str]) -> str | None:
+    main = cn_to_int(m.group(1))
+    sub_raw = m.group(2) or m.group(3)
+    sub = cn_to_int(sub_raw) if sub_raw else None
+    if main is None:
+        return None
+    return f"{main}-{sub}" if sub else str(main)
+
+
 def extract_refs(text: str, names: dict[str, str]) -> list[dict]:
-    """Find '<law name>第X條(之Y)' (optionally in 「」) and bare law-name mentions."""
-    t = nfkc(text)
-    out: dict[tuple, dict] = {}
-    alts = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-    if not alts:
+    """Find '<law name>第X條(之Y)' (including chained articles like 第8條之1、第18條及第37條) and bare law-name mentions."""
+    if not names or not text:
         return []
-    for m in re.finditer(rf"[「『]?({alts})[」』]?(?:\s*(?:（[^）]{{0,20}}）)?\s*{ART})?", t):
-        law_id = names[m.group(1)]
-        art = None
-        if m.group(2):
-            main = cn_to_int(m.group(2))
-            sub = cn_to_int(m.group(3)) if m.group(3) else None
-            if main is not None:
-                art = f"{main}-{sub}" if sub else str(main)
-        key = (law_id, art)
-        if key not in out:
-            s = max(0, m.start() - 30)
-            out[key] = {"law_id": law_id, "article": art, "snippet": t[s:m.end() + 40]}
+    t_orig = nfkc(text)
+    t_match = t_orig.replace("台", "臺")
+    norm_names, pattern = _compile_law_pattern(tuple(names.items()))
+    out: dict[tuple, dict] = {}
+    for m in pattern.finditer(t_match):
+        law_id = norm_names[m.group(1)]
+        art_block = m.group(2)
+        arts: list[str | None] = []
+        if art_block:
+            for am in _ART_RE.finditer(art_block):
+                parsed = _parse_article_match(am)
+                if parsed:
+                    arts.append(parsed)
+        if not arts:
+            arts = [None]
+        s = max(0, m.start() - 30)
+        snippet = t_orig[s:m.end() + 40]
+        for art in arts:
+            key = (law_id, art)
+            if key not in out:
+                out[key] = {"law_id": law_id, "article": art, "snippet": snippet}
     # drop law-level duplicates when article-level refs exist for same law
     with_art = {k[0] for k in out if k[1]}
     return [v for k, v in out.items() if k[1] or k[0] not in with_art]

@@ -40,7 +40,7 @@ export default function SearchPage() {
     const { man, laws, interps, tech } = d.data;
     const key = afaQuery(q);
     const isAfaNo = /^(?:農(?:授糧|糧[一-龥]{0,3})字第)?[0-9]{7,12}[A-Z]?號?$/.test(key);
-    const pq = parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names);
+    const pq = parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names, man.law_aliases);
     const cited = isAfaNo ? afaEntries(interps.map(p=>p.r)).filter(e => e.group === "cited" &&
       (e.no === key || e.no.endsWith("第"+key+"號"))) : [];
     const from = rocToIso(sp.get("from") || "") || (sp.get("from") ? undefined : undefined);

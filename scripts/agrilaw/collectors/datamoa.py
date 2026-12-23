@@ -66,9 +66,8 @@ def discover(client, agencies: dict) -> tuple[list[dict], list[str]]:
         kw = a.get("short") or a["name"]
         for page in range(1, 4):
             try:
-                r = client.s.post(LIST_API, data={"Page": page, "Limit": 50, "Keyword": kw, "Ord": 1,
+                r = client.request_once(LIST_API, data={"Page": page, "Limit": 50, "Keyword": kw, "Ord": 1,
                                                   "Sel_Catalog": "", "Sel_Organ": "", "Sel_Format": ""}, timeout=60)
-                client.requests_made += 1
                 payload = r.json()
             except Exception as e:  # noqa: BLE001
                 notes.append(f"目錄查詢失敗 {kw}: {type(e).__name__}")
@@ -95,7 +94,7 @@ class DataMoaPublications(Collector):
     def collect(self, mode: str) -> CollectResult:
         from ..agencies import registry
         from ..paths import META
-        from ..util import read_json, write_json
+        from ..util import read_json
         res = CollectResult(self.source_id, self.kind)
         res.extra = {}  # type: ignore[attr-defined]
         static = load_yaml(CONFIG / "sources" / "technical_datasets.yaml")["datasets"]
@@ -106,7 +105,7 @@ class DataMoaPublications(Collector):
             res.notes.extend(notes)
             if disc:
                 catalog = {"discovered_at": now_iso(), "datasets": disc}
-                write_json(cat_path, catalog)
+                res.extra["catalog"] = catalog
             elif catalog is None:
                 catalog = {"datasets": []}
         by_id = {d["unit_id"]: d for d in (catalog or {}).get("datasets", [])}

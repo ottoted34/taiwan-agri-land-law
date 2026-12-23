@@ -10,6 +10,7 @@ import os
 import re
 import traceback
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 from . import paths
 from .scope import excluded
@@ -17,7 +18,7 @@ from .agencies import resolve
 from .articles import sort_key
 from .collectors.agency_letters import ForestLetters, TalisLetters
 from .collectors.audit import SourceAudit
-from .collectors.base import CollectResult
+from .collectors.base import CollectResult, Collector
 from .collectors.datamoa import DataMoaPublications
 from .collectors.local_glrs import GlrsLocalLaws
 from .collectors.moj_law import MojLawCollector
@@ -42,6 +43,8 @@ def counties() -> list[dict]:
 
 AGENCY_LETTERS = ["forest-interpretations", "talis-green-energy"]
 COURSE = "course-summaries"  # config/relations/course_summaries.yaml（課程摘錄，非原文；不需連網）
+# 跨主機獨立採集清單：collect() 階段不依賴其他來源寫入結果，可安全並發採集再依計畫順序寫入
+PREFETCHABLE = {"moj-law-api", "rmis-interpretations", "forest-interpretations", "talis-green-energy", "datamoa-publications", "source-audit"}
 
 PLANS = {
     "daily": ["moj-law-api", "rmis-laws", "rmis-interpretations", *AGENCY_LETTERS, *local_sources(), COURSE],
@@ -53,31 +56,104 @@ PLANS = {
 
 
 class Run:
-    def __init__(self, mode: str, client: Client | None = None, only: list[str] | None = None):
+    def __init__(self, mode: str, client: Client | None = None, only: list[str] | None = None, max_workers: int = 4):
         self.mode = mode
         self.client = client or Client()
         self.only = only
+        self.max_workers = max(1, max_workers)
+        self._parallel = False
         self.started = now_iso()
         self.run_id = os.environ.get("GITHUB_RUN_ID") or self.started.replace(":", "").replace("+", "p")
         self.log: dict = {"run_id": self.run_id, "mode": mode, "started_at": self.started, "sources": [],
                           "events": [], "deploy": os.environ.get("DEPLOY_RESULT", "pending")}
-        self.laws = Store(paths.LAWS)
-        self.interps = Store(paths.INTERP)
-        self.tech = Store(paths.TECH)
+        self.laws = Store(paths.LAWS, cache=True)
+        self.interps = Store(paths.INTERP, cache=True)
+        self.tech = Store(paths.TECH, cache=True)
         self.index = read_json(paths.META / "source-index.json", {}) or {}
         self.status = read_json(paths.META / "source-status.json", {}) or {}
+
+    def _can_prefetch(self, sid: str) -> bool:
+        return sid in PREFETCHABLE or sid.startswith("local-")
+
+    def _make_collector(self, sid: str) -> Collector:
+        cfg: dict = {}
+        if sid == "rmis-interpretations":
+            cfg["_known"] = {k: {"list_hash": v.get("list_hash")} for k, v in self.index.items() if k.startswith("rmis:")}
+            cfg["daily_pages"] = 3
+            return RmisInterpretations(cfg, self.client)
+        if sid == "moj-law-api":
+            return MojLawCollector(cfg, self.client)
+        if sid == "rmis-laws":
+            known = set()
+            vdir = paths.LAWS / "versions"
+            if vdir.exists():
+                for p in vdir.glob("*/*.json"):
+                    m = re.match(r"rmis-h(\d+)", p.stem)
+                    if m:
+                        known.add(int(m.group(1)))
+            cfg["_known_history_ids"] = sorted(known)
+            return RmisLaws(cfg, self.client)
+        if sid == "rmis-lawexp":
+            cfg["_laws"] = [{"law_id": l["id"], "lawexp_url": l["rmis"]["lawexp_url"]}
+                            for l in self.laws.all() if (l.get("rmis") or {}).get("lawexp_url")]
+            return RmisLawExp(cfg, self.client)
+        if sid == "datamoa-publications":
+            return DataMoaPublications(cfg, self.client)
+        if sid == "source-audit":
+            return SourceAudit(cfg, self.client)
+        if sid in AGENCY_LETTERS:
+            prefix = "forest:" if sid == "forest-interpretations" else "talis:"
+            cfg["_known"] = [k for k in self.index if k.startswith(prefix)]
+            return (ForestLetters if sid == "forest-interpretations" else TalisLetters)(cfg, self.client)
+        if sid.startswith("local-"):
+            county = next((c for c in counties() if c.get("source_id") == sid), None)
+            if county is None:
+                raise ValueError(f"{sid} 未在 config/local/counties.yaml 設定")
+            return GlrsLocalLaws({"county": county}, self.client)
+        raise ValueError(sid)
+
+    def _collect_one(self, sid: str) -> tuple[Collector, CollectResult]:
+        col = self._make_collector(sid)
+        before = self.client.thread_requests() if self._parallel else self.client.requests_made
+        res = col.collect(self.mode)
+        original_count = len(res.records)
+        res.records = [r for r in res.records if not excluded(res.kind, r)]
+        if original_count != len(res.records):
+            res.notes.append(f"排除回饋金資料 {original_count - len(res.records)} 筆")
+        after = self.client.thread_requests() if self._parallel else self.client.requests_made
+        res.requests = after - before
+        return col, res
 
     # ------------------------------------------------------------------ entry
     def execute(self) -> dict:
         plan = self.only or PLANS[self.mode]
+        prefetched: dict[str, tuple[Collector, CollectResult] | Exception] = {}
+        prefetch_sids = [sid for sid in plan if self._can_prefetch(sid)]
+        # 僅於真實執行緒安全 Client 且有多個獨立來源時啟用跨主機並發採集；寫入階段一律維持主執行緒確定性順序
+        self._parallel = (self.max_workers > 1 and isinstance(self.client, Client)
+                          and self.client.parallel_safe and len(prefetch_sids) > 1)
+        if self._parallel:
+            def _worker(s: str):
+                try:
+                    return self._collect_one(s)
+                except Exception as exc:  # noqa: BLE001
+                    return exc
+            with ThreadPoolExecutor(max_workers=min(self.max_workers, len(prefetch_sids))) as pool:
+                futs = {sid: pool.submit(_worker, sid) for sid in prefetch_sids}
+                for sid, fut in futs.items():
+                    prefetched[sid] = fut.result()
+
         for sid in plan:
             try:
-                self.run_source(sid)
+                self.run_source(sid, prefetched.get(sid))
             except Exception as e:  # noqa: BLE001 - isolate any source failure
                 self.record_source(sid, CollectResult(sid, "?", status="failed", complete=False,
                                                       errors=[f"{type(e).__name__}: {e}", traceback.format_exc()[-1500:]]),
                                    Counter())
         try:
+            # postprocess reads and updates disk records through its own stores.
+            for store in (self.laws, self.interps, self.tech):
+                store.clear_cache()
             post = postprocess()
             self.log["postprocess"] = post
         except Exception as e:  # noqa: BLE001
@@ -112,56 +188,20 @@ class Run:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
 
     # ------------------------------------------------------------------ per source
-    def run_source(self, sid: str) -> None:
+    def run_source(self, sid: str, pre: tuple[Collector, CollectResult] | Exception | None = None) -> None:
         if sid == COURSE:
             res, stats = CollectResult(sid, "interpretation"), Counter()
             self.apply_course_summaries(res, stats)
             self.record_source(sid, res, stats)
             return
-        cfg: dict = {}
-        if sid == "rmis-interpretations":
-            cfg["_known"] = {k: {"list_hash": v.get("list_hash")} for k, v in self.index.items() if k.startswith("rmis:")}
-            cfg["daily_pages"] = 3
-            col = RmisInterpretations(cfg, self.client)
-        elif sid == "moj-law-api":
-            col = MojLawCollector(cfg, self.client)
-        elif sid == "rmis-laws":
-            known = set()
-            vdir = paths.LAWS / "versions"
-            if vdir.exists():
-                for p in vdir.glob("*/*.json"):
-                    m = re.match(r"rmis-h(\d+)", p.stem)
-                    if m:
-                        known.add(int(m.group(1)))
-            cfg["_known_history_ids"] = sorted(known)
-            col = RmisLaws(cfg, self.client)
-        elif sid == "rmis-lawexp":
-            cfg["_laws"] = [{"law_id": l["id"], "lawexp_url": l["rmis"]["lawexp_url"]}
-                            for l in self.laws.all() if (l.get("rmis") or {}).get("lawexp_url")]
-            col = RmisLawExp(cfg, self.client)
-        elif sid == "datamoa-publications":
-            col = DataMoaPublications(cfg, self.client)
-        elif sid == "source-audit":
-            col = SourceAudit(cfg, self.client)
-        elif sid in AGENCY_LETTERS:
-            prefix = "forest:" if sid == "forest-interpretations" else "talis:"
-            cfg["_known"] = [k for k in self.index if k.startswith(prefix)]
-            col = (ForestLetters if sid == "forest-interpretations" else TalisLetters)(cfg, self.client)
-        elif sid.startswith("local-"):
-            county = next((c for c in counties() if c.get("source_id") == sid), None)
-            if county is None:
-                raise ValueError(f"{sid} 未在 config/local/counties.yaml 設定")
-            col = GlrsLocalLaws({"county": county}, self.client)
+        if isinstance(pre, Exception):
+            raise pre
+        if pre is not None:
+            col, res = pre
         else:
-            raise ValueError(sid)
-        before = self.client.requests_made
-        res = col.collect(self.mode)
-        # 保留原始列表鍵供缺漏檢查，篩選後才建立紀錄及法條關聯。
-        original_count = len(res.records)
-        res.records = [r for r in res.records if not excluded(res.kind, r)]
-        if original_count != len(res.records):
-            res.notes.append(f"排除回饋金資料 {original_count - len(res.records)} 筆")
-        res.requests = self.client.requests_made - before
+            col, res = self._collect_one(sid)
+        if sid == "datamoa-publications" and "catalog" in res.extra:
+            write_json(paths.META / "datamoa-catalog.json", res.extra["catalog"])
         stats = Counter()
         if res.status in ("failed", "robots_disallowed", "unavailable") or (not res.records and res.errors):
             self.record_source(sid, res, stats)
@@ -370,7 +410,7 @@ class Run:
                 if not (dst_dir / f.name).exists():
                     write_json(dst_dir / f.name, d)
             shutil.rmtree(src_dir)
-        self.laws.path(old_id).unlink(missing_ok=True)
+        self.laws.delete(old_id)
         off = read_json(paths.RELATIONS / "official.json", None)
         if off:
             for r in off.get("relations", []):
@@ -604,7 +644,7 @@ class Run:
             else:
                 stats["unchanged"] += 1
         for rid in set(mine) - keep:  # 已從設定移除或官方原文已收錄
-            self.interps.path(rid).unlink(missing_ok=True)
+            self.interps.delete(rid)
             stats["status_changed"] += 1
             self.event("course_summary_removed", id=rid, docno=mine[rid]["docno"])
 

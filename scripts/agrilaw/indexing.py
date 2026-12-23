@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 
 from . import paths
 from .agencies import registry
+from .relations import law_name_map
 from .store import Store
 from .util import TW, load_yaml, now_iso, read_json, write_json
 from .validity import STATUS_LABELS
@@ -22,12 +23,14 @@ def build() -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    laws = sorted(Store(paths.LAWS).all(), key=lambda l: (not l.get("core"), l["name"]))
-    interps = sorted(Store(paths.INTERP).all(), key=lambda r: r.get("date") or (f"{r['year_hint']}-00" if r.get("year_hint") else ""), reverse=True)
-    techs = sorted(Store(paths.TECH).all(), key=lambda r: r.get("date") or "", reverse=True)
+    laws = sorted(Store(paths.LAWS, cache=False).all(), key=lambda l: (not l.get("core"), l["name"]))
+    interps = sorted(Store(paths.INTERP, cache=False).all(), key=lambda r: r.get("date") or (f"{r['year_hint']}-00" if r.get("year_hint") else ""), reverse=True)
+    techs = sorted(Store(paths.TECH, cache=False).all(), key=lambda r: r.get("date") or "", reverse=True)
     reg = registry()
     agencies = reg["agencies"]
     law_names = {l["id"]: l["name"] for l in laws}
+    formal_names = set(law_names.values())
+    law_aliases = {alias: lid for alias, lid in law_name_map(laws).items() if alias not in formal_names}
 
     # ---- laws
     law_index = []
@@ -123,6 +126,7 @@ def build() -> dict:
                           for sid, values in status.items() if sid != "source-audit"},
         "last_success_any": max([v for v in last_success.values() if v] or [None], key=lambda x: x or ""),
         "law_names": law_names,
+        "law_aliases": law_aliases,
         "agency_names": {k: v.get("short") or v["name"] for k, v in agencies.items()},
         "topics": load_yaml(paths.CONFIG / "topics" / "topics.yaml"),
         "synonyms": load_yaml(paths.CONFIG / "synonyms" / "search_synonyms.yaml")["groups"],

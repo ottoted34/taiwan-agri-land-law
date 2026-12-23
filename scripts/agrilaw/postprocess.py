@@ -17,7 +17,7 @@ def _topics(text: str, table: dict) -> list[str]:
 
 
 def postprocess() -> dict:
-    laws_store, it_store, tech_store = Store(paths.LAWS), Store(paths.INTERP), Store(paths.TECH)
+    laws_store, it_store, tech_store = Store(paths.LAWS, cache=False), Store(paths.INTERP, cache=False), Store(paths.TECH, cache=False)
     laws = list(laws_store.all())
     interps = list(it_store.all())
     topics_cfg = load_yaml(paths.CONFIG / "topics" / "topics.yaml")
@@ -77,6 +77,7 @@ def postprocess() -> dict:
 
     amend_cache = {lid: law_amendments(lid) for lid in law_by_id}
     changed = 0
+    status_counts: dict[str, int] = {}
     for r in interps:
         rels = rel_by_interp.get(r["id"], [])
         # dedupe relations
@@ -133,6 +134,8 @@ def postprocess() -> dict:
         if len(by_docno.get(r["docno"], [])) > 1 and "docno_shared" not in flags:
             flags.append("docno_shared")
         derived = {"validity": validity, "topics": topics, "flags": flags, "relations": uniq}
+        st_key = validity["status"]
+        status_counts[st_key] = status_counts.get(st_key, 0) + 1
         ag = {}
         if not (r.get("agency_text") or "").strip():  # 原文未載機關：依最新字頭對照表重新推定
             new_ag = resolve("", r.get("date"), r.get("docno", ""))
@@ -153,9 +156,5 @@ def postprocess() -> dict:
             t["topics"] = tp
             tech_store.put(t)
             tchanged += 1
-    status_counts: dict[str, int] = {}
-    for r in it_store.all():
-        s = (r.get("validity") or {}).get("status")
-        status_counts[s] = status_counts.get(s, 0) + 1
     return {"interpretations_updated": changed, "technical_updated": tchanged, "validity_counts": status_counts,
             "relations_extracted": len(extracted_all), "relations_official": len(official)}

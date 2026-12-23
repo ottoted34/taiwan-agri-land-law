@@ -240,3 +240,39 @@ def test_intermittent_empty_page_not_complete(seeded):
     s = src(log, "rmis-interpretations")
     assert s["complete"] is False and s["missing_flagged"] == 0
     assert any("重試後仍無資料" in n for n in s["notes"])
+
+
+def test_collect_in_parallel_apply_in_order(data_dir, monkeypatch):
+    import threading
+    from agrilaw.collectors.base import CollectResult
+    from agrilaw.http import Client
+
+    main = threading.get_ident()
+    plan = ["moj-law-api", "forest-interpretations", "talis-green-energy"]
+    job = Run("daily", client=Client(), only=plan, max_workers=3)
+    barrier = threading.Barrier(3, timeout=5)
+    sessions = {}
+    applied = []
+
+    class Source:
+        def __init__(self, sid):
+            self.sid = sid
+
+        def collect(self, mode):
+            sessions[self.sid] = job.client.s
+            barrier.wait()
+            if self.sid == plan[1]:
+                raise ValueError("single source failed")
+            return CollectResult(self.sid, "law" if self.sid == plan[0] else "interpretation")
+
+    def apply(result, stats):
+        applied.append((result.source_id, threading.get_ident()))
+
+    monkeypatch.setattr(job, "_make_collector", Source)
+    monkeypatch.setattr(job, "apply_laws_moj", apply)
+    monkeypatch.setattr(job, "apply_agency_letters", apply)
+    log = job.execute()
+    assert len(set(sessions.values())) == 3
+    assert [s["source_id"] for s in log["sources"]] == plan
+    assert [s["status"] for s in log["sources"]] == ["ok", "failed", "ok"]
+    assert applied == [(plan[0], main), (plan[2], main)]

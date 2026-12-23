@@ -52,3 +52,48 @@ def test_fee_scope():
     assert excluded("relation", {"title": "農地變更回饋金"})
     assert excluded("interpretation", {"excerpt": "回餽金疑義"})
     assert not excluded("interpretation", {"subject": "農地變更使用"})
+
+
+def test_extract_refs_chained_and_tai():
+    names = {"申請農業用地作農業設施容許使用審查辦法": "M0020022", "農業發展條例": "M0020001", "臺中市申請農業用地整地審查作業要點": "TC-01"}
+    refs = extract_refs("依農業發展條例第8條之1、第18條及第37條，並參照台中市申請農業用地整地審查作業要點第3條、第5-1條", names)
+    got = {(r["law_id"], r["article"]) for r in refs}
+    assert got == {("M0020001", "8-1"), ("M0020001", "18"), ("M0020001", "37"), ("TC-01", "3"), ("TC-01", "5-1")}
+
+
+def test_http_retry_after_and_store_cache(tmp_path):
+    from agrilaw.http import _parse_retry_after
+    from agrilaw.store import Store
+
+    assert _parse_retry_after("12") == 12.0
+    assert _parse_retry_after("999") == 60.0
+    assert _parse_retry_after(None) is None
+
+    st = Store(tmp_path, cache=True)
+    st.put({"id": "a", "v": 1})
+    assert st.get("a")["v"] == 1
+    assert [r["id"] for r in st.all()] == ["a"]
+    st.delete("a")
+    assert st.get("a") is None
+    assert list(st.all()) == []
+
+
+def test_article_chain_after_short_name():
+    names = {"農業發展條例": "ag", "土地稅法": "tax"}
+    for note in ("（以下簡稱本條例）", "(下稱農發條例)"):
+        refs = extract_refs(f"農業發展條例{note}第八條之一、第十八條及土地稅法第29-1條", names)
+        assert [(r["law_id"], r["article"]) for r in refs] == [("ag", "8-1"), ("ag", "18"), ("tax", "29-1")]
+    assert extract_refs("農業發展條例（另查土地稅法）第5條", names)[0]["article"] is None
+
+
+def test_cached_records_isolate_unsaved_edits(tmp_path):
+    from agrilaw.store import Store
+    st = Store(tmp_path, cache=True)
+    item = {"id": "a", "sources": [{"url": "saved"}]}
+    st.put(item)
+    item["sources"][0]["url"] = "draft"
+    list(st.all())[0]["sources"].clear()
+    assert st.get("a") == Store(tmp_path, cache=False).get("a")
+    st.put({"id": "b"})
+    st.delete("a")
+    assert st.ids() == ["b"]
