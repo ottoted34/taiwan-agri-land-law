@@ -1,4 +1,5 @@
 from zipfile import ZipFile
+from urllib.parse import urlsplit
 
 from agrilaw import paths
 from agrilaw.discovery import menu
@@ -51,6 +52,9 @@ def test_county_directory():
         assert row["laws"] == 0
         assert row["law_system"].startswith("https://")
         assert row["portal_read"] == (c["code"] in inventory["reachable"])
+        for item in row["announcements"]:
+            assert urlsplit(item["url"]).hostname == urlsplit(row["law_system"]).hostname
+            assert not has_fee(item["title"] + item["change"])
         expected = listings.get(c["code"], {})
         assert {x["url"].split("id=")[-1] for x in row["directory"]} == set(expected)
         assert not set(expected).intersection(inventory["abolished"].get(c["code"], []))

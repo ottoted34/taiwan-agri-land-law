@@ -145,8 +145,10 @@ def county_summary(laws: list[dict]) -> list[dict]:
     portals = load_yaml(p.parent / "governments.yaml")
     systems = load_yaml(p.parent / "portals.yaml")
     directories = load_yaml(p.parent / "review.yaml")
+    announcements = load_yaml(p.parent / "announcements.yaml")
     inventory = load_yaml(p.parent / "inventory.yaml")
     out = [{"portal": portals[c["code"]], "inventory_at": inventory["checked_at"],
+            "announcements": announcements.get(c["code"], []),
             "directory": [{"url": urljoin(systems[c["code"]], "LawContent.aspx?id=" + gid), **item}
                           for gid, item in directories.get(c["code"], {}).items()],
             "name": c["name"], "checked": bool(c.get("checked")), "laws": n.get(c["name"], 0),

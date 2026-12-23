@@ -161,3 +161,4 @@ python -m agrilaw.private_review /path/to/letter.pdf /path/to/letter.docx
 - `afa-review` 每週另取法務部「地方法規」最新 10 頁公告，按縣市法規網域與農地、農業設施相關詞篩選，排除回饋金。下載 inventory 附件中的 `central.json` 查閱 routes、pages、last_page、news 和 errors。公告僅供查找，應另核對實際生效日期、修正內容及是否廢止。
 - 手動執行時勾選 `links_only`，可回溯最多 80 頁公告、重查未確認的地方入口，並比較官方 XML 與站內版本，結果在 `central.json` 的 checks、xml。此模式不執行 PDF 試查及正式同步。
 - 每週 PDF 試查增加與農糧、農業設施或容許使用相關的林保署引用公文。報告中的 cited 表示站內已出現該字號。初查後，已核實附件連結可依引用來源鍵、文號及官方網址登記於 `config/relations/citation_pdfs.yaml`。待查清單只採用緊鄰文號、年月日完整的引文日期，請仍以原函核對。
+- 從公告報告挑選與本站相關的項目，將縣市代碼、公告日期、標題、異動摘要及官方網址填入 `config/local/announcements.yaml`。網站會在所屬縣市分列公告和查核過的全文，不會將公告自動帶入審查依據。

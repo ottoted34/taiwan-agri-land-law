@@ -22,8 +22,8 @@ export default function Regions() {
   return <>
     <h1>縣市法規與相關公文</h1>
     <p>按所在地查看本站已收錄的地方規定，或至政府網站查找最新公告。公文依機關名稱、主旨與內文比對，可能提到其他縣市，亦可能引用改制前資料。</p>
-    <p className="small muted">標有圓點的縣市另附待查核的官方目錄。</p>
-    <div className="county-list">{counties.map(c => <button key={c.name} className={c.name===active?"btn":"btn ghost"} aria-pressed={c.name===active} onClick={()=>set({area:c.name,q})}>{c.name}{!!c.directory?.length && <span aria-label="有官方目錄" title="有官方目錄"> •</span>}</button>)}</div>
+    <p className="small muted">標有圓點的縣市另附修正公告或待查核的目錄。</p>
+    <div className="county-list">{counties.map(c => <button key={c.name} className={c.name===active?"btn":"btn ghost"} aria-pressed={c.name===active} onClick={()=>set({area:c.name,q})}>{c.name}{!!(c.announcements?.length || c.directory?.length) && <span aria-label="有公告或目錄" title="有公告或目錄"> •</span>}</button>)}</div>
     <section className="card research-head">
       <h2>{active}　<span className="tag neutral">{county.checked ? "本站收錄 "+local.length+" 部" : "地方規定尚未查核"}</span></h2>
       <div className="chips">
@@ -36,6 +36,14 @@ export default function Regions() {
       </p>
       {local.length>0 ? <ul>{local.map(l=><li key={l.id}><Link to={"/law/"+l.id}>{l.n}</Link></li>)}</ul> :
         <p className="small">尚未收錄全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
+      {!!county.announcements?.length && <>
+        <h3>地方修正公告</h3>
+        <p className="small">依<a href="https://law.moj.gov.tw/News/NewsList.aspx?type=q" target="_blank" rel="noreferrer">全國法規資料庫地方法規公告</a>整理。下列為公告日期，現行條文與適用日期請至官方頁面核對。</p>
+        <ul>{county.announcements.map(x => <li key={x.url}>
+          <a href={x.url} target="_blank" rel="noreferrer">{x.title} ↗</a>
+          <div className="small">{roc(x.date)} · {x.change}</div>
+        </li>)}</ul>
+      </>}
       {!!county.directory?.length && <>
         <h3>官方目錄線索（{county.directory.length}）</h3>
         <p className="small">依 {county.inventory_at} 官方頁面列出修正或發布日期與文號。待查核全文及現行效力，不列入站內法規數或准駁依據。</p>
