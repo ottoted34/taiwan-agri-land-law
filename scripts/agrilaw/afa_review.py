@@ -14,13 +14,16 @@ from .paths import CONFIG, INTERP
 from .scope import has_fee
 from .util import load_yaml
 
-NUMBER = re.compile(r"(農(?:授糧|糧[一-龥]{0,3}?)字)第?([0-9]{7,12}[A-Za-z]?)(?![0-9A-Za-z])")
+CN_SERIAL = str.maketrans("〇○零一二三四五六七八九", "000123456789")
+SERIAL = "0-9〇○零一二三四五六七八九"
+NUMBER = re.compile(rf"(農(?:授糧|糧[一-龥]{{0,3}}?)字)第?([{SERIAL}]{{7,12}}[A-Za-z]?)(?![{SERIAL}A-Za-z])")
 TOPIC = re.compile(r"函釋|解釋函|農糧|農授糧|農業設施|農作產銷|容許使用|農舍|農業用地")
 
 
 def numbers(text):
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
-    return sorted({f"{prefix}第{digits.upper()}號" for prefix, digits in NUMBER.findall(text)})
+    return sorted({f"{prefix}第{digits.upper().translate(CN_SERIAL)}號" for prefix, digits in NUMBER.findall(text)
+                   if not re.search(r"[○〇]{3,}", digits)})
 
 
 def pdf_pages(raw):

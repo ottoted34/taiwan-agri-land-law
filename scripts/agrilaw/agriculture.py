@@ -20,7 +20,7 @@ def links(html, base):
     for a in doc.select("a[href]"):
         url = urljoin(base, a["href"]).split("#")[0]
         dest = urlsplit(url)
-        if dest.scheme != "https" or not ((dest.hostname or "").endswith(".gov.tw") or dest.hostname == "www.doed.gov.taipei"):
+        if dest.scheme not in ("http","https") or not ((dest.hostname or "").endswith(".gov.tw") or (dest.hostname or "").endswith(".gov.taipei")):
             continue
         label = clean(a.get_text(" ", strip=True) or a.get("title", ""))
         if label and not has_fee(label) and (TOPIC.search(label) or MENU.search(label)):
@@ -29,34 +29,26 @@ def links(html, base):
 
 
 def probe(item):
-    code, url = item
-    client = Client(timeout=20, retries=0, robots_attempts=1, robots_timeout=23)
-    row = dict(code=code, root=url)
-    try:
-        response = client.get(url, expect_html=True)
-        title, routes = links(response.text, response.url)
-        row.update(title=title, routes=routes, count=1)
-        initial = dict(routes)
-        children = {u:t for u,t in routes.items() if re.search("下載|申辦|網站導覽|常見問答|文件|法規資訊|農業用地|農地|農舍", t)}
-        if code == "TPE":
-            row["tags"] = [(a.get_text(strip=True),a["href"]) for a in soup(response.text).select("a[href]")][:7]
-        for u, t in list(children.items())[:10]:
-            if urlsplit(u).netloc != urlsplit(response.url).netloc or "redirect" in u:
-                continue
-            try:
-                pg = client.get(u, expect_html=True)
-                row["count"] += 1
-                routes.update(links(pg.text, pg.url)[1])
-                if re.search("下載|申辦|文件",t):
-                    for a in soup(pg.text).select("select option"):
-                        if re.search("農|牧|土地|設施",a.get_text()):
-                            row.setdefault("filters",{})[clean(a.get_text())] = a.get("value")
-            except SourceError as exc:
-                row.setdefault("missed",[]).append(str(exc))
-        row["routes"] = {u:t for u,t in routes.items() if u not in initial or TOPIC.search(t)}
-
-    except SourceError as exc:
-        row["error"] = str(exc)
+    code, urls = item
+    client = Client(timeout=25, retries=0, robots_attempts=2, robots_timeout=19)
+    routes = {}
+    row = dict(code=code, routes=routes, notes=[])
+    for url in urls:
+        try:
+            response = client.get(url, expect_html=True)
+            doc = soup(response.text)
+            title, items = links(response.text, response.url)
+            routes.update(items)
+            forms = [(a.get("name"),a.find_parent("form").get("action") if a.find_parent("form") else None) for a in doc.select("select") if re.search("土地|農林",a.get_text())]
+            pages = [a.get("href") for a in doc.select("a[href]") if re.search("下一頁|下頁|Next",str(a),re.I)][:1]
+            downloads = [a.get_text(strip=True)[:34] or a.get("title","")[:32] for a in doc.select("a[href]") if re.search("doc|pdf|odt|download|ashx|附件", a["href"]+a.get_text(),re.I)]
+            row["notes"].append((url.split("/")[-1],title[:20],forms,pages,downloads[:14]))
+            if code in ("KEE","TPE","TNN","RMIS"):
+                for a in doc.select("a[href]"):
+                    if re.search("農|下載|地政|土地|流程|手冊|申辦|申請|表單|專區|業務|容許|網頁導覽",a.get_text()) and not has_fee(a.get_text()):
+                        routes[urljoin(url,a["href"])]=a.get_text(strip=True)[:33]
+        except SourceError as exc:
+            row["notes"].append(str(exc))
     return row
 
 
@@ -70,8 +62,8 @@ def main():
         lines = []
         for row in rows[i:i + 1]:
             routes = sorted(row.get("routes", {}).items(), key=lambda kv: not TOPIC.search(kv[1]))
-            lines.append(row["code"] + " " + row.get("title", row.get("error", "")) + " " + str(row.get("filters",row.get("tags",row.get("count")))) + " " +
-                         " ".join(t[:28] + "=" + u for u, t in routes[:30]))
+            lines.append(row["code"] + " " + str(row["notes"])[:1320] + " " +
+                         " ".join(t[:28] + "=" + u[:102] for u, t in routes[:35] if TOPIC.search(t) or row["code"] in ("KEE","TPE","TNN","RMIS")))
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
 
 

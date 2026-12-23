@@ -1,10 +1,23 @@
-NWT: https://www.agriculture.ntpc.gov.tw/
-TAO: https://agriculture.tycg.gov.tw/
-TNN: https://agron.tainan.gov.tw/
-TXG: https://www.agriculture.taichung.gov.tw/
-TPE: https://www.doed.gov.taipei/
-MOA: https://www.moa.gov.tw/
-RMIS: https://rmis.ardswc.gov.tw/Web/TemplateDownload.aspx
-KHH: https://agri.kcg.gov.tw/
-KEE: https://www.klcg.gov.tw/tw/economy/
-PEN: https://www.penghu.gov.tw/farm/
+TNN:
+  - https://agron.tainan.gov.tw/cp.aspx?n=33924&s=12848
+  - https://agron.tainan.gov.tw/cp.aspx?n=33924
+  - https://agron.tainan.gov.tw/News_Content.aspx?n=34014&s=11260
+TAO:
+  - https://agriculture.tycg.gov.tw/News.aspx?n=10649&sms=14334
+  - https://agriculture.tycg.gov.tw/News.aspx?n=10651&sms=14336
+  - https://agriculture.tycg.gov.tw/News.aspx?n=10642&sms=14328
+  - https://agriculture.tycg.gov.tw/News.aspx?n=10643&sms=14329
+  - https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324
+NWT:
+  - https://www.agriculture.ntpc.gov.tw/plugin/handle_business/handle_business2.php
+  - https://www.agriculture.ntpc.gov.tw/information.php?p_id=106
+  - https://www.agriculture.ntpc.gov.tw/information.php?p_id=130
+KEE:
+  - https://www.klcg.gov.tw/tw/economy/
+TPE:
+  - https://www.doed.gov.taipei/
+MOA:
+  - https://www.moa.gov.tw/ws.php?id=646
+  - https://www.moa.gov.tw/theme_list.php?theme=online_service&type=G
+RMIS:
+  - https://rmis.ardswc.gov.tw/Web/TemplateDownload.aspx
