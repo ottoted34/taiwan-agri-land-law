@@ -53,6 +53,10 @@ def links(html, url):
         label = a.get_text(strip=True) + a.get("title", "")
         if has_fee(label):
             continue
+        if urlsplit(url).hostname == "www.forest.gov.tw":
+            if re.fullmatch(r"/ExplainFile/\d+", urlsplit(dest).path) and "pdf" in label.lower():
+                yield dest, True
+            continue
         pdf = ".pdf" in (label + urlsplit(dest).path).lower()
         # GLRS also lists DOC and ODT downloads alongside the relevant PDFs.
         if not pdf and (urlsplit(dest).path.lower().endswith("download.ashx")
@@ -74,15 +78,31 @@ def approved_pages():
                 yield urljoin(county["law_system"], "LawContent.aspx?id=" + law["law_system_id"])
 
 
+def forest_pages():
+    # 從已收錄的相關公文回查 PDF，排除一般選單與回饋金。
+    for path in sorted(INTERP.glob("*.json")):
+        doc = json.loads(path.read_text())
+        body = (doc.get("subject") or "") + (doc.get("content") or "")
+        if has_fee(body) or not re.search("農糧|農授糧|農業設施|容許使用", body):
+            continue
+        for src in doc.get("sources", []):
+            url = src.get("url") or ""
+            if src["source_id"] == "forest-interpretations" and re.fullmatch(
+                    r"https://www\.forest\.gov\.tw/0000062/\d+(?:\?p=\d+)?", url):
+                yield url
+
+
 def scan(client, roots, local_files, report):
-    known = set()
+    known, cited = set(), set()
     for path in INTERP.glob("*.json"):
-        known.update(numbers(json.loads(path.read_text())["docno"] or ""))
+        doc = json.loads(path.read_text())
+        known.update(numbers(doc["docno"] or ""))
+        cited.update(numbers((doc.get("subject") or "") + "。" + (doc.get("content") or "")))
 
     def record(source, page, method, text):
         excluded = has_fee(text)
         report.append(dict(source=source, page=page, method=method, excluded_fee=excluded, candidates=[] if excluded else [
-            dict(docno=no, indexed=no in known) for no in numbers(text)]))
+            dict(docno=no, indexed=no in known, cited=no in cited) for no in numbers(text)]))
 
     seen = set()
     queue = [(url, False, 0) for url in roots]
@@ -115,7 +135,7 @@ def main():
     parser.add_argument("--local", nargs="+", type=Path, help="只檢查本機 PDF")
     args = parser.parse_args()
     report = []
-    scan(Client(), [] if args.local else approved_pages(), args.local or [], report)
+    scan(Client(), [] if args.local else [*approved_pages(), *forest_pages()], args.local or [], report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return int(any("error" in row for row in report))
 

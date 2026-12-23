@@ -42,7 +42,11 @@ jobs:
           candidates = {item["docno"] for row in rows for item in row.get("candidates", [])}
           print(f"::notice::HTML {counts['html']}, PDF pages {counts['text']}, OCR {counts['ocr']}, "
                 f"errors {counts['error']}, distinct references {len(candidates)}")
-          missing = sorted({item["docno"] for row in rows for item in row.get("candidates", []) if not item["indexed"]})
+          unindexed = [item for row in rows for item in row.get("candidates", []) if not item["indexed"]]
+          missing = sorted({item["docno"] for item in unindexed if not item["cited"]})
+          cited = sorted({item["docno"] for item in unindexed if item["cited"]})
+          if cited:
+              print("::notice::既有引文待核對附件 " + "、".join(cited[:30]))
           if missing:
               print("::notice::待查文號 " + "、".join(missing[:30]))
           for row in rows:
