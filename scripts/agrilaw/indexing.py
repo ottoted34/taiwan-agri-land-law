@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+from urllib.parse import urljoin
 from datetime import datetime, timedelta
 
 from . import paths
@@ -57,6 +58,7 @@ def build() -> dict:
 
     # ---- interpretations
     it_index = []
+    pdfs = load_yaml(paths.CONFIG / "relations/citation_pdfs.yaml")
     course_path = paths.CONFIG / "relations" / "course_summaries.yaml"
     lectures = {(r["docno"], r.get("date")): r["course"]
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
@@ -66,6 +68,11 @@ def build() -> dict:
                          "agid": r.get("agency_id"), "h": bool(r.get("is_historical")), "cat": r.get("category"),
                          "s": r.get("subject"), "c": r.get("content"), "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
+        for source in r.get("sources", []):
+            pdf = pdfs.get(source.get("source_key"))
+            if pdf and pdf["docno"] == r["docno"]:
+                it_index[-1]["citation_pdf"] = pdf["url"]
+                break
         if "course_summary" in r.get("flags", []):
             it_index[-1]["courses"] = lectures.get((r["docno"], r.get("date")), [])
         write_json(out / "interps" / f"{r['id']}.json", {k: r.get(k) for k in (
@@ -112,6 +119,8 @@ def build() -> dict:
     manifest = {
         "built_at": now_iso(), "git_sha": os.environ.get("GITHUB_SHA", "")[:12], "counts": counts, "validity_counts": vcount,
         "validity_labels": STATUS_LABELS,
+        "source_checks": {sid: {key: values.get(key) for key in ("last_checked", "last_status", "last_full_compare")}
+                          for sid, values in status.items() if sid != "source-audit"},
         "last_success_any": max([v for v in last_success.values() if v] or [None], key=lambda x: x or ""),
         "law_names": law_names,
         "agency_names": {k: v.get("short") or v["name"] for k, v in agencies.items()},
@@ -138,9 +147,11 @@ def county_summary(laws: list[dict]) -> list[dict]:
     directories = load_yaml(p.parent / "review.yaml")
     inventory = load_yaml(p.parent / "inventory.yaml")
     out = [{"portal": portals[c["code"]], "inventory_at": inventory["checked_at"],
-            "directory": [{"url": systems[c["code"]] + "LawContent.aspx?id=" + gid, **item}
+            "directory": [{"url": urljoin(systems[c["code"]], "LawContent.aspx?id=" + gid), **item}
                           for gid, item in directories.get(c["code"], {}).items()],
-            "name": c["name"], "checked": bool(c.get("checked")), "laws": n.get(c["name"], 0), "law_system": c.get("law_system") or (systems[c["code"]] if c["code"] in inventory["reachable"] else None),
+            "name": c["name"], "checked": bool(c.get("checked")), "laws": n.get(c["name"], 0),
+            "law_system": c.get("law_system") or systems[c["code"]],
+            "portal_read": c["code"] in inventory["reachable"],
             "auto_sync": bool(c.get("auto_sync")), "note": " ".join(str(c.get("audit") or "").split())} for c in cfg]
     return sorted(out, key=lambda c: (not c["checked"], -c["laws"]))
 

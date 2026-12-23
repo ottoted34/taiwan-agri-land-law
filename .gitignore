@@ -19,3 +19,4 @@ docs/worklog/transcripts/
 # 本機查核報告
 /scripts/inventory.json
 /afa-review.json
+/scripts/central.json

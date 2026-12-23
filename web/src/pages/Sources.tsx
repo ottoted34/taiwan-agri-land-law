@@ -17,10 +17,30 @@ export default function Sources() {
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading />;
   const [s, man] = d.data;
+  const checks = Object.entries(man.source_checks || {});
+  const labels: Record<string, string> = {
+    "moj-law-api": "全國法規資料庫法律與命令", "rmis-laws": "農地及農舍法規",
+    "rmis-interpretations": "農地及農舍函釋", "rmis-lawexp": "法規與函釋對照",
+    "local-taichung": "臺中市地方規定", "forest-interpretations": "林保署函釋",
+    "talis-green-energy": "農業綠能函釋", "course-summaries": "教育訓練摘錄",
+    "datamoa-publications": "農業技術書目",
+  };
   return <>
     <h1>資料來源與更新狀態</h1>
     <div className="callout" style={{ marginBottom: 16 }}>「已同步」不代表該機關所有歷史文件均已收錄；「查無資料」不代表官方沒有相關資料。本站未虛構任何涵蓋率百分比。
       來源盤點於 {s.registry.last_reviewed} 人工確認，之後每月自動重新檢查連線與 robots 規則（最近一次：{dt(s.audit_checked_at)}）。</div>
+    {checks.length > 0 && <Section title="各來源最近一次同步">
+      <p className="small">時間均為臺灣時間。每日可能只檢查最新資料和部分歷史頁面。同步成功也可能沒有新增文件。部分完成或未完成時，請另向原機關核對。</p>
+      <div className="scroll-x"><table className="t">
+        <thead><tr><th>資料</th><th>結果</th><th>最近檢查</th><th>最近完整比對</th></tr></thead>
+        <tbody>{checks.map(([id, check]) => <tr key={id}>
+          <td>{labels[id] || id}</td>
+          <td><span className={"status-dot " + (check.last_status === "ok" ? "ok" : "part")}/>
+            {check.last_status === "ok" ? "成功" : check.last_status === "partial" ? "部分完成" : "未完成"}</td>
+          <td>{dt(check.last_checked)}</td><td>{dt(check.last_full_compare)}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </Section>}
     <Section title="地方規定（縣市）" right={<span id="local">{GOOGLE_FORM_URL ? <a className="btn small" href={GOOGLE_FORM_URL} target="_blank" rel="noopener noreferrer">提供地方規定 ↗</a>
       : <span className="small muted">提供管道建置中</span>}</span>}>
       <p className="small">地方自治法規、審查要點等地方規定<strong>依縣市分開收錄</strong>，只適用於該縣市。官方法規系統經確認 robots.txt 未限制擷取且資料可合法利用者才自動同步；

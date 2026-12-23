@@ -382,6 +382,13 @@ class Run:
     def apply_laws_moj(self, res: CollectResult, stats: Counter) -> None:
         provisional = {l["name"]: l for l in self.laws.all() if l.get("primary_source") == "rmis-laws" and l["id"].startswith("RMIS-")}
         for raw in res.records:
+            if raw["source"]["url"].endswith("/xml"):
+                current = self.laws.get(raw["id"]) if raw.get("id") else None
+                if current and (current.get("modified_date") or "") > (raw.get("modified_date") or ""):
+                    res.errors.append(f"{raw['name']} XML 備援修正日期較舊或缺漏，保留站內版本")
+                    res.status, res.complete = "partial", False
+                    stats["rejected"] += 1
+                    continue
             errs = VALIDATORS["law"](raw)
             if errs:
                 stats["rejected"] += 1

@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CopyButton, CourseTag, ErrorBox, Loading, useAsync, ValidityTag } from "../components/ui";
 import { getInterps, getLaws } from "../lib/data";
 import { afaEntries, groups, matches, needsOriginal, requestList } from "../lib/afa";
-import { letterDate } from "../lib/text";
+import { letterDate, roc } from "../lib/text";
 
 export default function Afa() {
   const [params, setParams] = useSearchParams();
@@ -50,7 +50,7 @@ export default function Afa() {
             {record?.fl.includes("course_summary") && group !== "mention" &&
               <CopyButton label="複製洽詢範本" text={`您好，從${record.courses?.join("、") || "教育訓練講義"}查得「${no}」摘錄。敬請協助確認發文日期、主旨及是否有後續變更，並提供可公開之原函及附件或查閱網址。如涉及個資，請提供遮蔽後版本。謝謝。`}/>}
             {group === "cited" && <CopyButton label="複製洽詢範本"
-              text={`您好，查「${citations[0].source.no}」內文提及「${no}」。請問貴機關是否保存該函及附件？如可公開，敬請提供電子檔或公開查閱網址。如涉及個人資料，敬請提供遮蔽後可公開之部分。謝謝。`} />}
+              text={`您好，查「${citations[0].source.no}」提及${citations[0].date ? roc(citations[0].date, true) + " " : ""}「${no}」。請問貴機關是否保存該函及附件？如可公開，敬請提供電子檔或公開查閱網址。如涉及個人資料，敬請提供遮蔽後可公開之部分。謝謝。`} />}
           </div>
           {record && <>
             <h3><Link to={`/interp/${record.id}`}>{record.s || no}</Link></h3>
@@ -59,9 +59,12 @@ export default function Afa() {
           {law && <h3><Link to={"/law/" + law.id}>{law.n}　查看法規沿革</Link></h3>}
           {context && <p className="callout">{context}</p>}
           {citations.length > 0 && <h4>引用此文號的文件（{citations.length}）</h4>}
-          {citations.map(({ source, excerpt }) => <div key={source.id}>
+          {citations.map(({ source, excerpt, date }) => <div key={source.id}>
+            {date && <div className="small"><strong>引文所載日期　{roc(date,true)}</strong>{!record && "（原函待核對）"}</div>}
             <p>{excerpt}</p>
-            <div className="small">引用來源 · <Link to={`/interp/${source.id}`}>{source.no}　{source.s}</Link> <CourseTag fl={source.fl} /></div>
+            <div className="small">引用來源 · <Link to={`/interp/${source.id}`}>{source.no}　{source.s}</Link> <CourseTag fl={source.fl} />
+              {source.citation_pdf && <p><a href={source.citation_pdf} target="_blank" rel="noreferrer">林保署引用公文 PDF ↗</a>（供核對引文，非農糧署原函）</p>}
+            </div>
           </div>)}
         </article>)}
     </div>

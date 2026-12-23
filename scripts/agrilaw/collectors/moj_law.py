@@ -1,5 +1,5 @@
 """全國法規資料庫 Open API（法務部）— official open data, full text of 法律 and 命令.
-Endpoints return a zip with ChLaw.json / ChOrder.json. We keep only configured laws."""
+Read zipped JSON first, then zipped XML if unavailable. Keep only configured laws."""
 from __future__ import annotations
 
 import ast
@@ -166,6 +166,7 @@ class MojLawCollector(Collector):
         update_dates = {}
         for level, primary in ENDPOINTS.items():
             failures = []
+            data = None
             for fmt in ("json", "xml"):
                 url = primary.rsplit("/", 1)[0] + "/" + fmt
                 try:
@@ -173,11 +174,9 @@ class MojLawCollector(Collector):
                     break
                 except RobotsDisallowed as exc:
                     failures.append(str(exc))
-                    data = None
                     break
                 except (SourceError, zipfile.BadZipFile, ValueError, etree.XMLSyntaxError) as exc:
                     failures.append(f"{url}: {exc}")
-                    data = None
             if data is None:
                 res.errors.append("、".join(failures))
                 continue
@@ -203,8 +202,5 @@ class MojLawCollector(Collector):
         res.requests = self.client.requests_made
         if res.errors:
             res.complete = False
-        if res.errors and not res.records:
-            res.status = "failed"
-        elif res.errors:
-            res.status = "partial"
+            res.status = "partial" if res.records else "failed"
         return res

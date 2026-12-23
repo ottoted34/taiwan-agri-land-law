@@ -1,6 +1,6 @@
-# 公開目錄能否讀取與地方規定審核分開記錄。來源 Actions 51063845295、51064186028。
+# 公開目錄能否讀取與地方規定審核分開記錄。來源 Actions 51063845295、51064186028、51241223207。
 checked_at: '2026-12-22'
-reachable: [TXG, NWT, TNN, KHH, HSZ, CYI, NAN, KIN, LIE]
+reachable: [TXG, TPE, NWT, TNN, KHH, HSZ, CYI, NAN, KIN, LIE]
 # 官方頁面標為廢止或停用，保留在盤點報告，但不重複提示為新增。
 abolished:
   TNN: [FL060664, GL001527]

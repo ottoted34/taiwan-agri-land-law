@@ -42,3 +42,13 @@ def test_candidate_scope(tmp_path, monkeypatch):
     report = []
     review.scan(FakeClient({re.escape(root): html}), [root], [], report)
     assert len(report) == 1 and report[0]["excluded_fee"] and not report[0]["candidates"]
+
+
+def test_forest_pdf_links():
+    root = "https://www.forest.gov.tw/0000062/0000484?p=39"
+    html = """
+    <a href="/ExplainFile/830">格式：pdf</a>
+    <a href="/ExplainFile/831">回饋金.pdf</a>
+    <a href="/other">農業設施</a>
+    <a href="https://example.org/ExplainFile/832">格式：pdf</a>"""
+    assert list(review.links(html, root)) == [("https://www.forest.gov.tw/ExplainFile/830", True)]

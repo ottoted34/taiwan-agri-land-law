@@ -1,4 +1,4 @@
-import { afaEntries, matches, requestList } from "./afa";
+import { afaEntries, matches, requestList, citationDate } from "./afa";
 import { describe, expect, it } from "vitest";
 import { highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
@@ -124,4 +124,14 @@ it("待查清單提供來源，排除已有正式資料的文號", () => {
   expect(list).toContain("□ 農糧字第1020348A號");
   expect(list).toContain("講義甲　https://example.org/#/interp/b");
   expect(list).not.toContain("□ " + original.no);
+});
+
+it("引文日期只採緊鄰文號的明確年月日", () => {
+  expect(citationDate("行政院農業委員會農糧署九十三年九月廿二日")).toBe("2004-09-22");
+  expect(citationDate("前於１０７年６月２６日以")).toBe("2018-06-26");
+  expect(citationDate("同年貴會3月11日")).toBeUndefined();
+  expect(citationDate("115年2月29日")).toBeUndefined();
+  expect(citationDate("109年8月1日來函轉述")).toBeUndefined();
+  const items = afaEntries([{...it1,c:"本會農糧署104年2月13日農糧企字第1041001706號函"}]);
+  expect(requestList(items,"https://example.org/")).toContain("2015-02-13");
 });

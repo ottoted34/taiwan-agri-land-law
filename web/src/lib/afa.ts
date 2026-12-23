@@ -1,3 +1,4 @@
+import { cnToInt, rocToIso } from "./text";
 import type { InterpIdx, LawIdx } from "./types";
 
 export const groups = {
@@ -14,13 +15,25 @@ type Entry = {
   record?: InterpIdx;
   context?: string;
   law?: LawIdx;
-  citations: { source: InterpIdx; excerpt: string }[];
+  citations: { source: InterpIdx; excerpt: string; date?: string }[];
 };
 
 const compact = (s: string) => s.normalize("NFKC").replace(/\s/g, "");
 // Keep the prefix and leading zeros. A number alone cannot identify the issuer.
 const pattern = /農(?:授糧|糧[一-龥]{0,3}?)字第?(\d{7,12}[A-Za-z]?)(?![\dA-Za-z])號?/g;
 const canonical = (s: string) => s.toUpperCase().replace(/字第?/, "字第").replace(/號?$/, "號");
+
+// 僅採用緊鄰文號的明確年月日。不同來源有歧異時保留各自的日期。
+export function citationDate(prefix: string) {
+  const m = compact(prefix).match(/(?:^|[^\d零〇一二三四五六七八九十百])(\d{2,4}|[零〇一二三四五六七八九十百]{2,5})年([\d一二三四五六七八九十]{1,2})月([\d一二三四五六七八九十廿]{1,3})日(?:以)?$/);
+  if (!m) return undefined;
+  const asNumber = (part: string) => /^[零〇一二三四五六七八九]+$/.test(part)
+    ? Number([...part].map(ch => cnToInt(ch)).join(""))
+    : cnToInt(part.replace("廿","二十"));
+  const [y, mo, day] = m.slice(1).map(asNumber);
+  if (!y || !mo || !day || mo > 12 || day > 31) return undefined;
+  return rocToIso(y + "/" + mo + "/" + day) || undefined;
+}
 
 export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
   const known = new Map<string, Entry[]>();
@@ -56,13 +69,14 @@ export function afaEntries(rows: InterpIdx[], laws: LawIdx[] = []): Entry[] {
       if (seen.has(no) || targets?.some(t => t.record?.id === source.id)) continue;
       seen.add(no);
       const i = match.index!;
+      const date = citationDate(body.slice(Math.max(0, i - 24), i));
       const end = i + match[0].length + 65;
       const excerpt = (i > 35 ? "…" : "") + body.slice(Math.max(0, i - 35), end) + (end < body.length ? "…" : "");
       if (targets) {
-        for (const target of targets) target.citations.push({ source, excerpt });
+        for (const target of targets) target.citations.push({ source, excerpt, date });
       } else {
         const entry: Entry = missing.get(no) ?? { group: "cited", no, citations: [] };
-        entry.citations.push({ source, excerpt });
+        entry.citations.push({ source, excerpt, date });
         missing.set(no, entry);
       }
     }
@@ -94,7 +108,9 @@ export function needsOriginal(e: Entry) {
 export function requestList(entries: Entry[], base: string) {
   const link = (r: InterpIdx) => base + "#/interp/" + encodeURIComponent(r.id);
   return entries.filter(needsOriginal).map(e => {
-    const sources = e.citations.map(({source}) => "引用公文　" + source.no + "　" + link(source));
+    const sources = e.citations.map(({source, date}) =>
+      (date ? "引文所載日期　" + date + "　" : "") + "引用公文　" + source.no + "　" + link(source) +
+      (source.citation_pdf ? "\r\n引用公文 PDF（非原函）　" + source.citation_pdf : ""));
     if (e.record) {
       const course = e.record.courses?.join("、") || "講義名稱待查";
       sources.unshift("講義摘錄　" + course + "　" + link(e.record));

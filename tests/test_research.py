@@ -49,6 +49,8 @@ def test_county_directory():
         row = rows[c["name"]]
         assert row["checked"] == bool(c.get("checked"))
         assert row["laws"] == 0
+        assert row["law_system"].startswith("https://")
+        assert row["portal_read"] == (c["code"] in inventory["reachable"])
         expected = listings.get(c["code"], {})
         assert {x["url"].split("id=")[-1] for x in row["directory"]} == set(expected)
         assert not set(expected).intersection(inventory["abolished"].get(c["code"], []))
@@ -57,3 +59,23 @@ def test_county_directory():
 
 def test_docno_is_not_date():
     assert review("農糧字第1020304號", set())["date_hint"] is None
+
+
+def test_national_county_directory_and_news():
+    from agrilaw.source_links import county_links, central, DIRECTORY, NEWS
+    from fakeclient import FakeClient
+    import re
+    directory = '<a href="https://laws.gov.taipei/Law/">台北市政府</a><a href="https://other.example/">臺北市政府</a>'
+    assert county_links(directory, {"臺北市": "TPE"}) == {"TPE": "https://laws.gov.taipei/Law/"}
+    page = """<a href="/News/NewsList.aspx?type=q&amp;page=2&amp;psize=20">下一頁</a>
+    <a href="/News/NewsList.aspx?type=q&amp;page=73&amp;psize=20">最後一頁</a>
+    <a href="https://example.org/a">農業設施</a>
+    <a href="https://laws.gov.taipei/b">農業用地回饋金</a>"""
+    more = """<table><tr><td>1.</td><td>115-12-22</td><td>行政規則</td>
+    <td><a href="https://laws.gov.taipei/c">臺北市農業設施規定</a></td></tr></table>"""
+    client = FakeClient({re.escape(DIRECTORY): f"<html>{directory}</html>", re.escape(NEWS): f"<html>{page}</html>",
+                         re.escape(NEWS + "&page=2&psize=20"): f"<html>{more}</html>"})
+    report = central(client, {"TPE": "https://laws.gov.taipei/Law/"})
+    assert report["pages"] == 2 and not report["errors"]
+    assert list(report["news"]) == ["https://laws.gov.taipei/c"]
+    assert report["news"]["https://laws.gov.taipei/c"]["date"] == "115-12-22"

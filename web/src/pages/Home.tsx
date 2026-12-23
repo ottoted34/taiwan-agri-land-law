@@ -41,11 +41,13 @@ export default function Home() {
     {m.error && <ErrorBox msg={m.error} />}
     {!man && !m.error && <Loading />}
     {man && <>
+      {Object.values(man.source_checks || {}).some(check => check.last_status !== "ok") &&
+        <p className="callout small">部分來源未完成更新，已保留先前收錄的資料。<Link to="/sources">查看各來源的同步狀態</Link></p>}
       <div className="grid cols-4" style={{ marginBottom: 16 }}>
         <Link to="/laws" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.laws}</b><span>部法規（{man.counts.articles.toLocaleString()} 條／點）</span></Link>
         <Link to="/search?type=interp" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.interps.toLocaleString()}</b><span>筆函釋與課程摘錄</span></Link>
         <Link to="/search?type=tech" className="card stat" style={{ textDecoration: "none", color: "inherit" }}><b>{man.counts.tech.toLocaleString()}</b><span>筆農業技術書目</span></Link>
-        <div className="card stat"><b style={{ fontSize: "1rem", paddingTop: 6 }}>{dt(man.last_success_any)}</b><span>最後成功同步（臺灣時間）</span></div>
+        <div className="card stat"><b style={{ fontSize: "1rem", paddingTop: 6 }}>{dt(man.last_success_any)}</b><span>最近一次成功同步任一來源（臺灣時間）</span></div>
       </div>
 
       <div className="grid cols-2" style={{ marginBottom: 16 }}>

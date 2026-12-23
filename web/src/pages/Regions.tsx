@@ -11,7 +11,8 @@ export default function Regions() {
   if (!data) return <Loading/>;
   const [man,laws,rows] = data;
   const counties = man.counties || [];
-  const county = counties.find(c=>c.name===params.get("area")) || counties[0];
+  const area = params.get("area")?.replace("台", "臺");
+  const county = counties.find(c=>c.name===area) || counties[0];
   if (!county) return <p>尚未載入縣市清單。</p>;
   const q = params.get("q") || "";
   const active = county.name;
@@ -30,11 +31,14 @@ export default function Regions() {
         {county.portal && <a className="chip" target="_blank" rel="noreferrer" href={county.portal}>縣市政府網站 ↗</a>}
         <Link className="chip" to="/sources#local">查核與收錄說明</Link>
       </div>
+      <p className="small muted">依<a href="https://law.moj.gov.tw/RelatedWebsite.aspx" target="_blank" rel="noreferrer">法務部縣市法規連結</a>整理。
+        {county.portal_read ? "本站曾讀取此目錄，收錄範圍以本頁清單為準。" : "本站尚無法自動讀取此目錄，請點選官方法規查詢。如無法連線，可由縣市政府網站洽詢。"}
+      </p>
       {local.length>0 ? <ul>{local.map(l=><li key={l.id}><Link to={"/law/"+l.id}>{l.n}</Link></li>)}</ul> :
         <p className="small">尚未收錄全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
       {!!county.directory?.length && <>
         <h3>官方目錄線索（{county.directory.length}）</h3>
-        <p className="small">依 {county.inventory_at}官方頁面列出修正或發布日期與文號。待查核全文及現行效力，不列入站內法規數或准駁依據。</p>
+        <p className="small">依 {county.inventory_at} 官方頁面列出修正或發布日期與文號。待查核全文及現行效力，不列入站內法規數或准駁依據。</p>
         <ul>{county.directory.map(x=><li key={x.url}>
           <a href={x.url} target="_blank" rel="noreferrer">{x.name} ↗</a>
           <div className="small muted">{roc(x.date)} · {x.docno}</div>
