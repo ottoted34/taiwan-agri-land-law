@@ -40,7 +40,7 @@ GitHub → Actions → 左側選 **update-laws** → 右側 **Run workflow** →
    `- {unit_id: "代碼", title: 資料集名稱, agency_id: 機關代碼, series: 刊物名稱}`（機關代碼見 `config/agencies/agencies.yaml`）。
 3. 存檔（Commit changes）。下次 update-technical 執行即會收錄。
 
-系統每月也會自動搜尋平臺目錄，結果記在 `data/metadata/datamoa-catalog.json`；若誤收不相關資料集，把代碼加入同檔案的 `exclude:`。
+手動執行 full 同步時會重新搜尋平臺目錄，結果記在 `data/metadata/datamoa-catalog.json`；若誤收不相關資料集，把代碼加入同檔案的 `exclude:`。
 
 其他型式（網站 HTML、RSS）需新增一個 collector 程式（參考 `collectors/datamoa.py`）並在 `sync.py` 的 `PLANS` 與 `run_source` 登錄，同時更新 `config/sources/registry.yaml`。
 
@@ -172,6 +172,6 @@ python -m agrilaw.private_review /path/to/letter.pdf /path/to/letter.docx
 
 ### 技術書目來源暫時中斷
 
-每週先查農業資料開放平臺。所有資料集都連線失敗時，才按 technical_datasets.yaml 的 directory_ids 向 data.gov.tw 核對各資料集名稱、代碼及 JSON 下載連結，並校驗已保存的書目內容與各資料集是否有可用紀錄。目錄只能驗證資料集，不能確認各篇出版品的異動。
+技術書目只保留頁尾入口，停止每週及每月書目同步。手動執行 update-technical 時先查農業資料開放平臺。所有資料集都連線失敗時，才按 technical_datasets.yaml 的 directory_ids 向 data.gov.tw 核對各資料集名稱、代碼及 JSON 下載連結，並校驗已保存的書目內容與各資料集是否有可用紀錄。目錄只能驗證資料集，不能確認各篇出版品的異動。
 
 全部核對通過會在 Actions 發出警告，執行紀錄標示 partial_failure，來源標示 catalog_only。上次成功日期及完整比對日期不會前移。若目錄失聯、項目不符、全部回傳空清單或快取損壞，保留失敗紀錄並讓工作失敗。可手動重跑 update-technical，確認來源狀態恢復 ok 後再視為完整同步。

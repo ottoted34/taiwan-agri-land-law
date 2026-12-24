@@ -1,8 +1,6 @@
-# 農業技術資料（試驗研究機構出版品目錄）每週四 03:50 臺灣時間同步
+# 農業技術資料（試驗研究機構出版品目錄）僅手動同步
 name: update-technical
 on:
-  schedule:
-    - cron: "50 19 * * 3"
   workflow_dispatch:
 permissions:
   contents: write

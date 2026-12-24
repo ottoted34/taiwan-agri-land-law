@@ -20,7 +20,7 @@ jobs:
       - name: re-enable scheduled workflows if GitHub disabled them
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          for w in update-laws.yml update-technical.yml source-audit.yml; do
+          for w in update-laws.yml source-audit.yml; do
             state=$(gh workflow view "$w" --json state -q .state 2>/dev/null || echo unknown)
             echo "$w: $state"
             if [ "$state" != "active" ] && [ "$state" != "unknown" ]; then gh workflow enable "$w" && echo "re-enabled $w"; fi

@@ -50,7 +50,7 @@ PLANS = {
     "daily": ["moj-law-api", "rmis-laws", "rmis-interpretations", *AGENCY_LETTERS, *local_sources(), COURSE],
     "weekly": ["moj-law-api", "rmis-laws", "rmis-interpretations", "rmis-lawexp", *AGENCY_LETTERS, *local_sources(), COURSE],
     "technical": ["datamoa-publications"],
-    "monthly": ["source-audit", "datamoa-publications", "rmis-interpretations", "rmis-laws", "rmis-lawexp", *AGENCY_LETTERS, *local_sources(), COURSE],
+    "monthly": ["source-audit", "rmis-interpretations", "rmis-laws", "rmis-lawexp", *AGENCY_LETTERS, *local_sources(), COURSE],
     "full": ["moj-law-api", "rmis-laws", "rmis-interpretations", "rmis-lawexp", "datamoa-publications", "source-audit", *AGENCY_LETTERS, *local_sources(), COURSE],
 }
 

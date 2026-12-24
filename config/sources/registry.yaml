@@ -73,8 +73,8 @@ sources:
     api: true
     fulltext: false
     license: 政府資料開放授權條款（書目）；出版品全文著作權屬原機關，本站不鏡像 PDF
-    coverage: 僅限各機關上架於平臺之資料集；每月自動搜尋平臺目錄補充
-    auto_update: weekly；monthly 重新搜尋目錄
+    coverage: 僅限各機關上架於平臺之資料集，手動完整同步時重新查找目錄
+    auto_update: 手動更新
     audit_status: synced_partial
     collector: datamoa
   - id: moa-law-system

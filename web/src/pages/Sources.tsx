@@ -23,7 +23,7 @@ export default function Sources() {
     "rmis-interpretations": "農地及農舍函釋", "rmis-lawexp": "法規與函釋對照",
     "local-taichung": "臺中市地方規定", "forest-interpretations": "林保署函釋",
     "talis-green-energy": "農業綠能函釋", "course-summaries": "教育訓練摘錄",
-    "datamoa-publications": "農業技術書目",
+    "datamoa-publications": "農業技術書目（手動更新）",
   };
   return <>
     <h1>資料來源與更新狀態</h1>

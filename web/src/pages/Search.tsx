@@ -1,7 +1,7 @@
 import { afaEntries, afaQuery, dateWarning } from "../lib/afa";
 import { questionWords,facilities } from "../lib/research";
 import { LocalTag } from "../components/county";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getInterps, getLaws, getManifest, getTech } from "../lib/data";
 import { parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
@@ -16,22 +16,28 @@ const FACILITY_WORDS = ["資材", "農機具", "溫室", "網室", "集貨", "�
 const ALL_AGENCIES_INTERP = ["ardswc", "moa", "afa", "forest"];
 
 let prepared: { laws: ReturnType<typeof prepLaws>; interps: ReturnType<typeof prepInterps>; tech: ReturnType<typeof prepTech>; man: Manifest } | null = null;
-async function loadAll() {
+async function loadAll(archive: boolean) {
+  if (archive) {
+    const [man, tech] = await Promise.all([getManifest(), getTech()]);
+    return { man, laws: [], interps: [], tech: prepTech(tech) };
+  }
   if (prepared) return prepared;
-  const [man, laws, interps, tech] = await Promise.all([getManifest(), getLaws(), getInterps(), getTech()]);
-  prepared = { man, laws: prepLaws(laws), interps: prepInterps(interps), tech: prepTech(tech) };
+  const [man, laws, interps] = await Promise.all([getManifest(), getLaws(), getInterps()]);
+  prepared = { man, laws: prepLaws(laws), interps: prepInterps(interps), tech: [] };
   return prepared;
 }
 
 export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
-  const d = useAsync(loadAll, []);
+  const showTech = sp.get("type") === "tech";
+  const d = useAsync(() => loadAll(showTech), [showTech]);
   const q = sp.get("q") || "";
   const tab = (sp.get("type") as Tab) || "all";
   const page = Number(sp.get("page") || 1);
   const sort = sp.get("sort") || "relevance";
   const set = (k: string, v: string | null) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); if (k !== "page") n.delete("page"); setSp(n); };
   const [input, setInput] = useState(q);
+  useEffect(() => setInput(q), [q]);
   const wide = typeof window === "undefined" || window.matchMedia("(min-width: 861px)").matches;
   const activeFilters = ["law", "agency", "from", "to", "topic", "validity", "hist", "ttopic"].filter((k) => sp.get(k)).length;
 
@@ -49,7 +55,7 @@ export default function SearchPage() {
       validity: sp.get("validity") || undefined, law: sp.get("law") || undefined, historical: (sp.get("hist") as "only" | "exclude") || undefined });
     const aHits = (sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
       searchArticles(laws, pq, sp.get("law") || undefined);
-    const tHits = sp.get("validity") || sp.get("law") || sp.get("hist") ? [] : searchTech(tech, pq, { agency: sp.get("agency") || undefined, topic: sp.get("ttopic") || undefined });
+    const tHits = !showTech ? [] : searchTech(tech, pq, { agency: sp.get("agency") || undefined, topic: sp.get("ttopic") || undefined });
     const byDate = <T,>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => (get(b) || "").localeCompare(get(a) || ""));
     const bySc = <T extends { score: number },>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => b.score - a.score || (get(b) || "").localeCompare(get(a) || ""));
     return {
@@ -64,9 +70,11 @@ export default function SearchPage() {
   if (!d.data || !res) return <Loading what="搜尋索引" />;
   const { man, pq } = res;
   const counts = { law: res.arts.length, interp: res.interps.length, tech: res.tech.length };
-  const showLaw = tab === "all" || tab === "law", showInterp = tab === "all" || tab === "interp", showTech = tab === "all" || tab === "tech";
+  const showLaw = tab === "all" || tab === "law", showInterp = tab === "all" || tab === "interp";
 
   return <>
+    {showTech ? <><h1>技術書目備查</h1><p>此處僅查詢手動更新的出版品書目。<Link to="/search">返回法規與函釋搜尋</Link></p></> :
+      <p className="row"><Link to="/land">農地農用認定</Link> · <Link to="/permit">農業設施容許使用</Link> · <Link to="/facilities">按設施分類查詢</Link></p>}
     <form role="search" onSubmit={(e) => { e.preventDefault(); set("q", input.trim() || null); }} style={{ marginBottom: 12 }}>
       <div className="searchbox">
         <label htmlFor="sq" className="sr-only">搜尋</label>
@@ -74,7 +82,7 @@ export default function SearchPage() {
         <button className="btn">搜尋</button>
       </div>
     </form>
-    {questionWords(q).length>0 && <p className="callout small">已將提問轉為主題檢索。請依個案核對原文，查無結果可改查 <Link to={"/facilities/"+facilities.find(f=>f.match.test(q))?.id}>相關設施專區</Link>。</p>}
+    {!showTech && questionWords(q).length>0 && <p className="callout small">已將提問轉為主題檢索。請依個案核對原文，查無結果可改查 <Link to={"/facilities/"+facilities.find(f=>f.match.test(q))?.id}>相關設施專區</Link>。</p>}
     <QueryInfo pq={pq} man={man} />
     {showInterp && res.cited.map(e => <section className="callout" key={e.no}>
       <strong>{e.no}　僅見引用</strong>
@@ -90,14 +98,17 @@ export default function SearchPage() {
     <div className="layout-search">
       <aside className="card filters" aria-label="篩選條件">
         <details open={wide}><summary><strong>篩選條件</strong>{activeFilters > 0 && <span className="tag neutral" style={{ marginLeft: 6 }}>已套用 {activeFilters}</span>}</summary>
+        {!showTech && <>
         <label htmlFor="f-law">相關法規</label>
         <select id="f-law" value={sp.get("law") || ""} onChange={(e) => set("law", e.target.value || null)}>
           <option value="">不限</option>{Object.entries(man.law_names).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
         </select>
+        </>}
         <label htmlFor="f-ag">來源機關</label>
         <select id="f-ag" value={sp.get("agency") || ""} onChange={(e) => set("agency", e.target.value || null)}>
           <option value="">不限</option>{Object.entries(man.agency_names).map(([id, n]) => <option key={id} value={id}>{n}{ALL_AGENCIES_INTERP.includes(id) ? "" : ""}</option>)}
         </select>
+        {!showTech ? <>
         <label htmlFor="f-from">發布期間（民國或西元）</label>
         <div className="row" style={{ flexWrap: "nowrap" }}>
           <input id="f-from" placeholder="起 例 105/1/1" defaultValue={sp.get("from") || ""} onBlur={(e) => set("from", e.target.value.trim() || null)} />
@@ -115,27 +126,30 @@ export default function SearchPage() {
         <select id="f-h" value={sp.get("hist") || ""} onChange={(e) => set("hist", e.target.value || null)}>
           <option value="">不限</option><option value="only">僅改制前機關</option><option value="exclude">排除改制前機關</option>
         </select>
+        </> : <>
         <label htmlFor="f-tt">技術主題（系統自動標記）</label>
         <select id="f-tt" value={sp.get("ttopic") || ""} onChange={(e) => set("ttopic", e.target.value || null)}>
           <option value="">不限</option>{Object.entries(man.topics.technical_topics).map(([k, v]) => <option key={k} value={k}>{v.group}－{v.label}</option>)}
         </select>
+        </>}
         <label htmlFor="f-s">排序</label>
         <select id="f-s" value={sort} onChange={(e) => set("sort", e.target.value === "relevance" ? null : e.target.value)}>
           <option value="relevance">相關性</option><option value="date">日期（新到舊）</option>
         </select>
-        <p style={{ marginTop: 12 }}><Link to="/search" className="small">清除所有條件</Link></p>
+        <p style={{ marginTop: 12 }}><Link to={showTech ? "/search?type=tech" : "/search"} className="small">清除所有條件</Link></p>
         </details>
       </aside>
       <section>
-        <div className="tabs" role="tablist">
-          {([["all", "全部"], ["law", `法規條文 ${counts.law}`], ["interp", `函釋 ${counts.interp}`], ["tech", `技術資料 ${counts.tech}`]] as [Tab, string][]).map(([k, l]) =>
+        {!showTech && <div className="tabs" role="tablist">
+          {([["all", "全部"], ["law", `法規條文 ${counts.law}`], ["interp", `函釋 ${counts.interp}`]] as [Tab, string][]).map(([k, l]) =>
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => set("type", k === "all" ? null : k)}>{l}</button>)}
-        </div>
-        {counts.law + counts.interp + counts.tech === 0 && !(showInterp && res.cited.length) && <NoResults q={q} />}
+        </div>}
+        {showTech && !counts.tech && <p>查無相符書目。</p>}
+        {!showTech && (showLaw ? counts.law : 0) + (showInterp ? counts.interp : 0) === 0 && !(showInterp && res.cited.length) && <NoResults q={q} />}
         {showLaw && res.arts.length === 0 && pq.terms.length > 0 && FACILITY_WORDS.some((w) => q.includes(w)) && <div className="callout info small" style={{ marginBottom: 10 }}>
           農業設施之種類、名稱、面積與條件多規定於「申請農業用地作農業設施容許使用審查辦法」<strong>附表一至附表五</strong>（官方 PDF），條文本文不一定出現設施名稱。
           請至 <Link to="/law/M0020022">審查辦法</Link> 頁面下方「附表／附件」開啟官方附表查閱。</div>}
-        {tab === "all" && <p className="small muted">搜尋結果僅表示文字相符，不代表該文件直接適用於個案。函釋、技術資料與法規條文分別標示。</p>}
+        {tab === "all" && <p className="small muted">搜尋結果僅表示文字相符，不代表該文件直接適用於個案。</p>}
         {showLaw && res.arts.length > 0 && <ResultBlock title="法規條文" total={res.arts.length} more={tab === "all" ? () => set("type", "law") : undefined}>
           {(tab === "all" ? res.arts.slice(0, 5) : res.arts.slice((page - 1) * SIZE, page * SIZE)).map(({ a }) =>
             <div key={a.law.id + a.key} className="result">
@@ -156,9 +170,9 @@ export default function SearchPage() {
             </div>)}
           {tab === "interp" && <Pager page={page} total={res.interps.length} size={SIZE} onPage={(p) => set("page", String(p))} />}
         </ResultBlock>}
-        {showTech && res.tech.length > 0 && <ResultBlock title="農業技術參考資料" total={res.tech.length} more={tab === "all" ? () => set("type", "tech") : undefined}>
+        {showTech && res.tech.length > 0 && <ResultBlock title="農業技術參考資料" total={res.tech.length}>
           <div className="callout tech small">技術參考資料僅供農業經營合理性與設施需求之專業參考，<strong>不具法規或函釋效力</strong>，不能據以推論准駁。</div>
-          {(tab === "all" ? res.tech.slice(0, 5) : res.tech.slice((page - 1) * SIZE, page * SIZE)).map(({ r }) =>
+          {(res.tech.slice((page - 1) * SIZE, page * SIZE)).map(({ r }) =>
             <div key={r.id} className="result">
               <div className="meta"><TypeTag kind="tech" /><span>{man.agency_names[r.ag] || r.ag}</span><span>{r.se} {r.is}</span>{r.d && <span>{roc(r.d)}</span>}</div>
               <h3><Link to={`/tech/${r.id}`}><Hl text={r.t} terms={pq.terms} max={200} /></Link></h3>

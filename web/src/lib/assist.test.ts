@@ -1,3 +1,4 @@
+import { getFocus } from "./review";
 import { describe, expect, it } from "vitest";
 import { buildAssistReport, prepAssistCorpus } from "./assist";
 import type { InterpIdx, LawIdx, Manifest } from "./types";
@@ -117,4 +118,13 @@ describe("情境辨識與補搜", () => {
     const result = buildAssistReport("冷藏庫", man, corpus, [row, {...row, id:"match", d:"2020-01-01", t:"採收後低溫貯藏技術",tp:[]}], null, "");
     expect(result.tech[0].id).toBe("match");
   });
+});
+
+it("未填事實時，帶入容許疑義的查核清單、條文和函釋，不虛構案件事實", () => {
+  const focus = getFocus("size")!;
+  const r = buildAssistReport("", man, prepAssistCorpus(laws, interps), [], null, "", focus);
+  expect(r.factKeywords).toEqual([]);
+  expect(r.openQuestions[0]).toBe(focus.issue.checks[0]);
+  expect(r.articles[0].items[0][0]).toBe("13");
+  expect(r.interps[0].x.id).toBe("i-active");
 });

@@ -15,7 +15,8 @@ export default function Guide() {
     <section className="card" style={{ marginBottom: 14 }}>
       <h2>從問題找資料</h2>
       <ul>
-        <li>試著搜尋<Link to="/search?q=溫室能否鋪水泥？">溫室能否鋪水泥？</Link>系統會比對設施和主題詞。也可以到<Link to="/facilities">設施專區</Link>查相關函釋、條文和技術資料。</li>
+        <li>從<Link to="/land">農地農用認定</Link>或<Link to="/permit">農業設施容許使用</Link>選擇疑義，展開條文核對，再用文號或關鍵字縮小函釋範圍。</li>
+        <li>試著搜尋<Link to="/search?q=溫室能否鋪水泥？">溫室能否鋪水泥？</Link>系統會比對設施和主題詞。也可以到<Link to="/facilities">設施專區</Link>查相關函釋和條文。</li>
         <li>到<Link to="/regions">縣市專區</Link>核對地方規定。附有官方目錄的項目仍待查核，提及該縣市的公文也可能僅是副本或轉函。</li>
         <li><Link to="/afa?group=pending">待查原函</Link>可依關鍵字篩選、下載文號與來源，或複製洽詢範本。也可以從<Link to="/courses">講義索引</Link>查摘錄出處。</li>
         <li>從<Link to="/remedies">裁判與訴願</Link>查公文引用的案號，到官方系統核對裁判或決定書全文。寄送函與決定書可能使用不同文號。</li>
@@ -26,7 +27,7 @@ export default function Guide() {
       <ul>
         <li><span className="tag law">法規條文</span> 法律、命令（全國法規資料庫）及行政規則（農地及農舍法規檢索系統）。</li>
         <li><span className="tag interp">函釋</span> 包含主管機關解釋函令、其他相關公文及標示為課程摘錄的資料。摘錄須另行查證原函。</li>
-        <li><span className="tag tech">技術參考資料</span> 試驗研究機構出版品書目。<strong>不具法律效力</strong>，僅供農業經營合理性之專業參考。</li>
+        <li><span className="tag tech">技術參考資料</span> 試驗研究機構出版品書目另在<Link to="/search?type=tech">技術書目備查</Link>查詢，採手動更新。<strong>不具法律效力</strong>，僅供農業經營合理性之專業參考。</li>
       </ul>
     </section>
     <section className="card" style={{ marginBottom: 14 }}>
@@ -50,7 +51,7 @@ export default function Guide() {
     <section className="card">
       <h2>案件審查輔助</h2>
       <p><Link to="/assist">案件審查輔助</Link>：輸入案件客觀事實（可點選常見主題協助描述），系統依內容自動判斷相關主題，列出<strong>可能適用的法規條文</strong>，
-        以及<strong>協助判斷</strong>之資料（待釐清事項、相關函釋及其效力查核資訊、注意事項、農業技術參考）。這是以檢索及規則為基礎的輔助工具，<strong>不是 AI 法律分析</strong>，也不提供准駁結論。</p>
+        以及<strong>協助判斷</strong>之資料（待釐清事項、相關函釋及其效力查核資訊、注意事項）。這是以檢索及規則為基礎的輔助工具，<strong>不是 AI 法律分析</strong>，也不提供准駁結論。</p>
       <p>選擇<strong>案件所在縣市</strong>後，會一併列出本站已收錄、且與案件主題相關之該縣市地方規定；尚未查核之縣市會標示「尚未查核」。輸入日期可提示該日期後法規是否曾修正。請勿輸入個人資料。</p>
       <p>輸入事實後可展開試算和公文草稿。試算僅依自填數值換算。選用草稿前，請逐項核對法源版本、個案事實、證據及救濟教示。</p>
     </section>

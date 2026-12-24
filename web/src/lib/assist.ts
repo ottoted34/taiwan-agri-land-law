@@ -1,3 +1,4 @@
+import { relatedLetters, rules, type Focus } from "./review";
 import { facilities } from "./research";
 import { COMMON_FACTS, SCENARIOS, type Scenario } from "./scenarios";
 import { norm } from "./text";
@@ -121,6 +122,7 @@ export function buildAssistReport(
   tech: TechIdx[],
   caseDate: string | null,
   county: string,
+  focus?: Focus,
 ): BuiltAssistReport {
   const nf = norm(facts);
   const nfExpanded = expandFactText(nf, man.synonyms || []);
@@ -186,6 +188,19 @@ export function buildAssistReport(
     if (ok) articles.push({ law: l, items: scoreArticlesForLaw(pl, localScenarioKws, factKeywords), amendments: [] });
   }
 
+  // Keep the selected legal question separate from user-entered case facts.
+  if (focus) {
+    for (const [key, keys] of Object.entries(focus.issue.refs).reverse()) {
+      const id = rules[key as keyof typeof rules];
+      const law = corpus.laws.find(p => p.law.id === id)?.law;
+      if (!law) continue;
+      const index = articles.findIndex(a => a.law.id === id);
+      const previous = index < 0 ? [] : articles.splice(index, 1)[0].items;
+      const pinned = keys.flatMap(k => law.a.filter(a => a[0] === k));
+      articles.unshift({ law, items: [...pinned, ...previous.filter(a => !keys.includes(a[0]))], amendments: [] });
+    }
+  }
+
   if (caseDate) {
     for (const a of articles) {
       a.amendments = (a.law.h || [])
@@ -208,10 +223,12 @@ export function buildAssistReport(
   // 一個直接出現的具體詞就可補回無主題、無關聯、主旨制式的函文。
   const direct = new Set(specificKws.filter(k => nf.includes(k)));
   const topicIds = [...topics];
+  const related = focus ? relatedLetters(corpus.interps.map(p => p.raw), focus.area, focus.issue) : [];
+  const bonuses = new Map(related.map(x => [x.id, focus?.issue.match.test(x.s) ? 8 : 4]));
   const scoredI = corpus.interps
     .map(({ raw: x, normSubject, normContent }) => {
-      let s = 0;
-      const why: string[] = [];
+      let s = bonuses.get(x.id) || 0;
+      const why: string[] = s && focus ? ["查核主題「" + focus.issue.name + "」"] : [];
 
       const tp = topicIds.filter((t) => x.tp.includes(t));
       if (tp.length) {
@@ -265,7 +282,7 @@ export function buildAssistReport(
     .slice(0, 6)
     .map(x => x.t);
 
-  const openQuestions = uniq([...COMMON_FACTS, ...matched.flatMap((s) => s.facts)]);
+  const openQuestions = uniq([...(focus?.issue.checks || []), ...COMMON_FACTS, ...matched.flatMap((s) => s.facts)]);
   const cautions = uniq(matched.flatMap((s) => s.cautions));
   return {
     matched,

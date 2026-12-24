@@ -62,3 +62,9 @@ def test_no_silent_success(seeded_books, case):
     job = Run("technical", FakeClient(directory or {"unused": ""}))
     assert job.execute()["result"] == "failed"
     assert all(not t.get("source_missing_since") for t in job.tech.all())
+
+
+def test_technical_publications_only_in_manual_sync():
+    from agrilaw.sync import PLANS
+
+    assert {mode for mode, ids in PLANS.items() if "datamoa-publications" in ids} == {"technical", "full"}

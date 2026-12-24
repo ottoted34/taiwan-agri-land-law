@@ -6,6 +6,7 @@ import Afa from "./pages/Afa";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { DISCLAIMER } from "./components/ui";
+import Review from "./pages/Review";
 import Home from "./pages/Home";
 import SearchPage from "./pages/Search";
 import LawList from "./pages/LawList";
@@ -19,8 +20,8 @@ import About from "./pages/About";
 import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
-  ["/search", "全站搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"], ["/search?type=tech", "農業技術"],
-  ["/facilities", "設施專區"], ["/assist", "案件審查輔助"], ["/sources", "資料來源"], ["/guide", "使用說明"],
+  ["/land", "農地認定"], ["/permit", "設施容許"], ["/search", "搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"],
+  ["/facilities", "設施分類"], ["/assist", "案件審查輔助"], ["/sources", "資料來源"], ["/guide", "使用說明"],
 ];
 
 export default function App() {
@@ -39,7 +40,7 @@ export default function App() {
         <nav id="mainnav" className={`main ${open ? "open" : ""}`} aria-label="主選單">
           {NAV.map(([to, label]) => {
             const [path, qs] = to.split("?");
-            const active = loc.pathname === path && (qs ? loc.search.includes(qs) : !loc.search.includes("type=") || path !== "/search");
+            const active = (loc.pathname === path || loc.pathname.startsWith(path + "/")) && (qs ? loc.search.includes(qs) : !loc.search.includes("type=") || path !== "/search");
             return <NavLink key={to} to={to} className={() => (active ? "active" : "")}>{label}</NavLink>;
           })}
         </nav>
@@ -48,6 +49,8 @@ export default function App() {
     <main id="content">
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/land/:id?" element={<Review area="land" />} />
+        <Route path="/permit/:id?" element={<Review area="permit" />} />
         <Route path="/facilities/:id?" element={<Facilities />} />
         <Route path="/remedies" element={<Remedies />} />
         <Route path="/regions" element={<Regions />} />
@@ -69,6 +72,7 @@ export default function App() {
     <footer className="site"><div className="inner">
       <p style={{ marginTop: 0 }}><strong>非官方網站聲明：</strong>{DISCLAIMER}</p>
       <p className="row" style={{ gap: 16 }}><Link to="/about">聲明及資料授權</Link><Link to="/sources">資料來源與涵蓋範圍</Link>
+        <Link to="/search?type=tech">技術書目備查</Link>
         <a href="https://github.com/ottoted34/taiwan-agri-land-law" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a></p>
     </div></footer>
   </>;

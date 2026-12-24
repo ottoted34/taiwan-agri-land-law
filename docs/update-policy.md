@@ -6,8 +6,8 @@
 |---|---|---|
 | update-laws（daily） | 每日 03:20 | 全國法規資料庫全部目標法規；RMIS 函釋列表前 3 頁＋異動明細；RMIS 法規現行內容；`auto_sync` 縣市之審核列入地方規定＋候選清單；林保署公文函釋前 3 頁、農業綠能函釋前 2 頁之新增明細（weekly 讀全部列表） |
 | update-laws（weekly） | 每週日 02:40 | 上述＋RMIS 函釋全部 172 頁列表完整比對、歷史沿革、法規對應函釋 |
-| update-technical | 每週四 03:50 | 農業資料開放平臺出版品目錄 |
-| source-audit（monthly） | 每月 1 日 04:30 | 所有來源連線及 robots 重新檢查；重新搜尋開放資料目錄；全部函釋明細重新比對 |
+| update-technical | 手動執行 | 農業資料開放平臺出版品目錄 |
+| source-audit（monthly） | 每月 1 日 04:30 | 所有來源連線及 robots 重新檢查；全部函釋明細重新比對 |
 | watchdog | 每日 12:10 | 檢查每日來源 50 小時內是否成功；逾時開 Issue；重新啟用被停用之排程 |
 
 GitHub Actions 排程以 UTC 設定，已換算為臺灣時間。GitHub 不保證排程準時或永久執行，可能延遲數十分鐘。
