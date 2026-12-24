@@ -32,9 +32,15 @@
   "last_changed": "2026-10-30T11:57:12+08:00"
  },
  "datamoa-publications": {
-  "last_checked": "2026-12-04T04:20:07+08:00",
-  "last_status": "ok",
-  "last_errors": [],
+  "last_checked": "2026-12-24T10:26:18+08:00",
+  "last_status": "catalog_only",
+  "last_errors": [
+   "809 桃園區農業改良場研究彙報: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+   "D53 臺中區農業改良場研究彙報: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+   "D57 臺中區農業改良場常見問答: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+   "D54 臺中區農業改良場農業技術專刊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+   "740 臺南區農業改良場技術專刊目錄: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout"
+  ],
   "last_success": "2026-12-04T04:20:07+08:00",
   "last_full_compare": "2026-12-04T04:20:07+08:00",
   "last_changed": "2026-12-03T00:21:20+08:00"

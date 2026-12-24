@@ -1,0 +1,128 @@
+{
+ "run_id": "51491225465",
+ "mode": "technical",
+ "started_at": "2026-12-24T10:25:19+08:00",
+ "sources": [
+  {
+   "source_id": "datamoa-publications",
+   "status": "catalog_only",
+   "complete": false,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 0,
+   "rejected": 0,
+   "failed": 12,
+   "missing_flagged": 0,
+   "requests": 12,
+   "notes": [
+    "出版品資料集 12 個",
+    "僅核對政府目錄 12 個資料集，沿用 1306 筆有效書目"
+   ],
+   "errors": [
+    "809 桃園區農業改良場研究彙報: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "D53 臺中區農業改良場研究彙報: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "D57 臺中區農業改良場常見問答: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "D54 臺中區農業改良場農業技術專刊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "740 臺南區農業改良場技術專刊目錄: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "E17 高雄區農業改良場研究彙報: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "875 高雄區農業改良場建場百週年紀念專刊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "115 高雄區農業改良場轄區常見農業相關問題(問答Q&A): robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "B86 臺東區農業改良場常見問答集: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "D97 臺東區農業改良場技術專刊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "B84 臺東區農業改良場農業專訊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout",
+    "B83 臺東區農業改良場農情月刊: robots.txt unreachable for https://data.moa.gov.tw: ConnectTimeout"
+   ]
+  }
+ ],
+ "events": [],
+ "deploy": "pending",
+ "technical_directory": [
+  {
+   "unit_id": "809",
+   "title": "桃園區農業改良場研究彙報",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/40429",
+   "metadata_modified": "2025-08-27 17:00:04"
+  },
+  {
+   "unit_id": "D53",
+   "title": "臺中區農業改良場研究彙報",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/58955",
+   "metadata_modified": "2026-12-09 11:15:25"
+  },
+  {
+   "unit_id": "D57",
+   "title": "臺中區農業改良場常見問答",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/58960",
+   "metadata_modified": "2026-12-09 11:15:36"
+  },
+  {
+   "unit_id": "D54",
+   "title": "臺中區農業改良場農業技術專刊",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/58956",
+   "metadata_modified": "2026-12-09 11:15:57"
+  },
+  {
+   "unit_id": "740",
+   "title": "臺南區農業改良場技術專刊目錄",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/37678",
+   "metadata_modified": "2025-08-05 17:32:49"
+  },
+  {
+   "unit_id": "E17",
+   "title": "高雄區農業改良場研究彙報",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/56378",
+   "metadata_modified": "2026-06-17 16:24:21"
+  },
+  {
+   "unit_id": "875",
+   "title": "高雄區農業改良場建場百週年紀念專刊",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/40515",
+   "metadata_modified": "2026-06-17 16:24:10"
+  },
+  {
+   "unit_id": "115",
+   "title": "高雄區農業改良場轄區常見農業相關問題(問答Q&A)",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/9536",
+   "metadata_modified": "2026-06-17 16:23:33"
+  },
+  {
+   "unit_id": "B86",
+   "title": "臺東區農業改良場常見問答集",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/41446",
+   "metadata_modified": "2026-12-09 11:32:35"
+  },
+  {
+   "unit_id": "D97",
+   "title": "臺東區農業改良場技術專刊",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/54388",
+   "metadata_modified": "2025-12-15 16:36:52"
+  },
+  {
+   "unit_id": "B84",
+   "title": "臺東區農業改良場農業專訊",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/41443",
+   "metadata_modified": "2026-06-04 17:08:20"
+  },
+  {
+   "unit_id": "B83",
+   "title": "臺東區農業改良場農情月刊",
+   "url": "https://data.gov.tw/api/v2/rest/dataset/41442",
+   "metadata_modified": "2026-03-09 10:00:29"
+  }
+ ],
+ "postprocess": {
+  "interpretations_updated": 0,
+  "technical_updated": 0,
+  "validity_counts": {
+   "possibly_affected": 976,
+   "no_known_cessation": 3062,
+   "needs_review": 54,
+   "amended_by_later": 56
+  },
+  "relations_extracted": 6474,
+  "relations_official": 3923
+ },
+ "finished_at": "2026-12-24T10:26:21+08:00",
+ "result": "partial_failure"
+}
