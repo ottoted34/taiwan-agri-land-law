@@ -36,7 +36,7 @@ export default function Sources() {
         <tbody>{checks.map(([id, check]) => <tr key={id}>
           <td>{labels[id] || id}</td>
           <td><span className={"status-dot " + (check.last_status === "ok" ? "ok" : "part")}/>
-            {check.last_status === "ok" ? "成功" : check.last_status === "partial" ? "部分完成" : "未完成"}</td>
+            {check.last_status === "ok" ? "成功" : check.last_status === "catalog_only" ? "僅核對目錄，沿用上次書目" : check.last_status === "partial" ? "部分完成" : "未完成"}</td>
           <td>{dt(check.last_checked)}</td><td>{dt(check.last_full_compare)}</td>
         </tr>)}</tbody>
       </table></div>

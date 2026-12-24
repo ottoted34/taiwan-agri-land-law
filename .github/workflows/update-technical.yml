@@ -19,10 +19,35 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - working-directory: scripts
-        run: python -m agrilaw.cli sync --mode technical
+      - name: Sync publications and verify fallback
+        id: sync
+        working-directory: scripts
+        run: |
+          code=0
+          python -m agrilaw.cli sync --mode technical || code=$?
+          if [ "$code" != 0 ] && [ "$code" != 2 ]; then exit "$code"; fi
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path, = Path("../data/updates/runs").glob(f"*_{os.environ['GITHUB_RUN_ID']}.json")
+          log = json.loads(path.read_text())
+          if "error" in log["postprocess"]:
+              raise SystemExit("後處理失敗，停止發布")
+          source, = log["sources"]
+          status = source["status"]
+          print(f"::notice::technical {status}, added {source['added']}, unchanged {source['unchanged']}")
+          if status != "ok":
+              note = "僅核對政府目錄，沿用上次書目" if status == "catalog_only" else "同步未完整完成"
+              detail = str(source["errors"][:1])[:250].replace("%", "%25").replace("\r", " ").replace("\n", " ")
+              print(f"::warning::{note} {detail}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"status={status}", file=out)
+          PY
+          echo "code=$code" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/commit-data
-        with: {message: "data: technical sync [run ${{ github.run_id }}]"}
+        with: {message: "data: technical sync (${{ steps.sync.outputs.status }}) [run ${{ github.run_id }}]"}
+      - name: Report failure after preserving diagnostics
+        run: test "${{ steps.sync.outputs.code }}" = 0
   deploy:
     needs: sync
     if: always() && needs.sync.result != 'cancelled'

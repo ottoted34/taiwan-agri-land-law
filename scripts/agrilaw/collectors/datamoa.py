@@ -7,7 +7,9 @@ from __future__ import annotations
 import json
 import re
 
-from ..http import SourceError
+from urllib.parse import parse_qs, urlsplit
+
+from ..http import SourceError, SourceUnavailable
 from ..util import clean, load_yaml, nfkc, now_iso, sha256
 from ..paths import CONFIG
 from .base import CollectResult, Collector
@@ -87,6 +89,34 @@ def discover(client, agencies: dict) -> tuple[list[dict], list[str]]:
     return found, notes
 
 
+DIRECTORY = "https://data.gov.tw/api/v2/rest/dataset/{}"
+
+
+def verify_directory(client, datasets, ids):
+    """Check official metadata independently. Never import it as publication rows."""
+    verified = []
+    for ds in datasets:
+        unit = ds["unit_id"]
+        dataset_id = ids.get(unit)
+        if not dataset_id:
+            raise ValueError(f"{unit} 未設定政府目錄代碼")
+        url = DIRECTORY.format(dataset_id)
+        obj = json.loads(client.get(url, timeout=30).content)["result"]
+        if obj["datasetId"] != dataset_id or nfkc(obj["title"]) != nfkc(ds["title"]):
+            raise ValueError(f"{unit} 目錄名稱或代碼不符")
+        for item in obj["distribution"]:
+            link = urlsplit(item["resourceDownloadUrl"])
+            if (item["resourceFormat"].upper() == "JSON"
+                    and link._replace(query="", fragment="").geturl() == SVC.split("?")[0]
+                    and parse_qs(link.query).get("UnitId") == [unit]):
+                verified.append({"unit_id": unit, "title": ds["title"], "url": url,
+                                 "metadata_modified": obj.get("modifiedDate")})
+                break
+        else:
+            raise ValueError(f"{unit} 目錄下載網址不符")
+    return verified
+
+
 class DataMoaPublications(Collector):
     source_id = "datamoa-publications"
     kind = "technical"
@@ -97,7 +127,8 @@ class DataMoaPublications(Collector):
         from ..util import read_json
         res = CollectResult(self.source_id, self.kind)
         res.extra = {}  # type: ignore[attr-defined]
-        static = load_yaml(CONFIG / "sources" / "technical_datasets.yaml")["datasets"]
+        config = load_yaml(CONFIG / "sources" / "technical_datasets.yaml")
+        static = config["datasets"]
         cat_path = META / "datamoa-catalog.json"
         catalog = read_json(cat_path, None)
         if mode in ("monthly", "full") or catalog is None:
@@ -111,18 +142,21 @@ class DataMoaPublications(Collector):
         by_id = {d["unit_id"]: d for d in (catalog or {}).get("datasets", [])}
         for d in static:
             by_id[d["unit_id"]] = {**by_id.get(d["unit_id"], {}), **d}
-        excluded = {str(x) for x in load_yaml(CONFIG / "sources" / "technical_datasets.yaml").get("exclude", [])}
+        excluded = {str(x) for x in config.get("exclude", [])}
         sets = [d for k, d in by_id.items() if k not in excluded]
         res.notes.append(f"出版品資料集 {len(sets)} 個")
+        unavailable = 0
         for ds in sets:
             url = SVC.format(ds["unit_id"])
             try:
                 r = self.client.get(url, timeout=90)
                 data = json.loads(r.content.decode("utf-8-sig"))
             except (SourceError, ValueError) as e:
+                if isinstance(e, SourceUnavailable) and "HTTP 4" not in str(e):
+                    unavailable += 1
                 res.errors.append(f"{ds['unit_id']} {ds['title']}: {e}")
                 continue
-            if not isinstance(data, list):
+            if not isinstance(data, list) or not data or not all(isinstance(row, dict) for row in data):
                 res.errors.append(f"{ds['unit_id']}: 非預期格式")
                 continue
             if any(PERSONAL_FIELDS & set(row) for row in data[:20] if isinstance(row, dict)):
@@ -162,7 +196,13 @@ class DataMoaPublications(Collector):
                 n += 1
             res.notes.append(f"{ds['title']}：{n} 筆")
             res.extra.setdefault("complete_units", []).append(ds["unit_id"])  # type: ignore[attr-defined]
+        if mode == "technical" and sets and unavailable == len(sets):
+            try:
+                res.extra["directory"] = verify_directory(self.client, sets, config["directory_ids"])
+            except (SourceError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                res.errors.insert(0, f"政府目錄核對失敗 {exc}")
         res.requests = self.client.requests_made
         if res.errors:
+            res.complete = False
             res.status = "partial" if res.records else "failed"
         return res

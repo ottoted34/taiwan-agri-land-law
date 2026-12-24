@@ -58,7 +58,7 @@ PLANS = {
 class Run:
     def __init__(self, mode: str, client: Client | None = None, only: list[str] | None = None, max_workers: int = 4):
         self.mode = mode
-        self.client = client or Client()
+        self.client = client or (Client(robots_timeout=18, robots_attempts=2) if mode == "technical" else Client())
         self.only = only
         self.max_workers = max(1, max_workers)
         self._parallel = False
@@ -173,7 +173,7 @@ class Run:
         if all(s in ("ok",) for s in sts):
             changed = sum(s["added"] + s["modified"] + s["status_changed"] for s in self.log["sources"])
             return "success_changed" if changed else "success_no_change"
-        if any(s == "ok" or s == "partial" for s in sts):
+        if any(s in ("ok", "partial", "catalog_only") for s in sts):
             return "partial_failure"
         return "failed"
 
@@ -200,6 +200,10 @@ class Run:
             col, res = pre
         else:
             col, res = self._collect_one(sid)
+        if sid == "datamoa-publications" and res.extra.get("directory") and not res.records:
+            self.check_technical_cache(res)
+            self.record_source(sid, res, Counter())
+            return
         if sid == "datamoa-publications" and "catalog" in res.extra:
             write_json(paths.META / "datamoa-catalog.json", res.extra["catalog"])
         stats = Counter()
@@ -677,6 +681,23 @@ class Run:
             res.notes.append(f"{county['name']}有 {len(res.extra['candidates'])} 筆待管理者審核之候選法規（data/metadata/local-candidates.json）")
 
     # ------------------------------------------------------------------ technical
+    def check_technical_cache(self, res: CollectResult) -> None:
+        counts = Counter()
+        for row in self.tech.all():
+            if VALIDATORS["technical"](row) or content_hash("technical", row) != row.get("content_hash"):
+                res.errors.insert(0, "保留書目校驗失敗")
+                return
+            if not row.get("source_missing_since"):
+                counts[row["dataset"]["unit_id"]] += 1
+        entries = res.extra["directory"]
+        if not all(counts[e["unit_id"]] for e in entries):
+            res.errors.insert(0, "部分資料集缺少可保留書目")
+            return
+        res.status = "catalog_only"
+        res.complete = False
+        res.notes.append(f"僅核對政府目錄 {len(entries)} 個資料集，沿用 {sum(counts.values())} 筆有效書目")
+        self.log["technical_directory"] = entries
+
     def apply_technical(self, res: CollectResult, stats: Counter) -> None:
         seen_ids = set()
         for raw in res.records:
