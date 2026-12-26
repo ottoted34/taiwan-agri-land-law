@@ -1,3 +1,4 @@
+import SharedLand from "../components/SharedLand";
 import { LetterTools } from "../components/LibraryTools";
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -20,7 +21,7 @@ export default function Review({ area }: { area: Area }) {
   const letters = useAsync(getInterps, []);
   return <>
     <div className="row">
-      <h1>{titles[area]}</h1><div className="spacer" />
+      <h1>{issue.id === "shared" ? "共有農地農用證明審查" : titles[area]}</h1><div className="spacer" />
       <Link to={"/" + other}>查{titles[other]} →</Link>
     </div>
     <nav className="issue-links" aria-label="按疑義查詢">
@@ -32,6 +33,7 @@ export default function Review({ area }: { area: Area }) {
       {choices.map(p => <Link className={point === p ? "chip on" : "chip"} key={p.label} to={p.url}>{p.label}</Link>)}
       <Link to="/disputes" className="chip">所有爭點 →</Link>
     </div>
+    {issue.id === "shared" && <SharedLand/>}
     <div className="grid review-grid" key={area + issue.id}>
       <section className="card research-head">
         <h2>{point && <>{point.label} · </>}{issue.question}</h2>

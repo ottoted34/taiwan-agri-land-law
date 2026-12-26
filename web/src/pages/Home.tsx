@@ -35,7 +35,7 @@ export default function Home() {
           <h2><Link to={"/" + area}>{titles[area]} →</Link></h2>
           <p>{area === "land" ? "核對土地現況、農業使用證明及部分面積例外。" : "核對申請條件、附表與取得容許後的使用情形。"}</p>
           <div className="chips">{issues[area].map(i =>
-            <Link className="chip" key={i.id} to={"/" + area + "/" + i.id}>{i.name}</Link>)}</div>
+            <Link className="chip" key={i.id} to={"/" + area + "/" + i.id}>{i.id === "shared" ? "共有土地・分管契約範本" : i.name}</Link>)}</div>
         </section>)}
       </div>
       <nav aria-label="主題查詢" className="research-links">

@@ -100,6 +100,9 @@ export default function SearchPage() {
         <button className="btn">搜尋</button>
       </div>
     </form>
+    {!showTech && /分管|切結|共有農地|共有土地|持分|違規面積/.test(q) && <p className="callout">
+      <Link to="/land/shared">共有農地農用證明 · 分管契約書圖與違規切結書範本 →</Link>　Word、PDF 及持分面積試算
+    </p>}
     {!showTech && tab!=="law" && <div className="row search-scope">
       <label>函釋範圍　<select value={sp.get("field") || ""} onChange={e=>scope("field",e.target.value)}>
         <option value="">全文</option><option value="subject">只查主旨</option><option value="body">只查說明</option><option value="number">只查文號</option>
