@@ -31,7 +31,7 @@ export interface Relation { law_id: string; article: string | null; kind: "offic
 export interface InterpDetail {
   id: string; docno: string; date: string | null; date_text: string; agency_text: string; agency_id: string | null; agency_name: string | null;
   historical_name: string | null; is_historical: boolean; category: string; subject: string; content: string; memo: string;
-  sources: { source_id: string; url: string; fetched_at: string; source_key: string }[];
+  sources: { source_id: string; url: string; fetched_at: string; source_key: string; verified_against?: string }[];
   validity: { status: string; confirmed: boolean; basis: Record<string, unknown>[]; notes?: string[] };
   topics: string[]; flags: string[]; relations: Relation[]; first_seen: string; last_synced: string; version: number;
   history?: { at: string; changed_fields: string[]; previous: Record<string, string> }[]; source_missing_since?: string; year_hint?: number | null;

@@ -35,7 +35,13 @@ export default function InterpPage() {
         <dt>發文機關</dt><dd>{r.agency_text || "（原始資料未載）"}{r.historical_name && r.agency_name && <div className="small muted">改制前機關：{r.historical_name}；目前業務承接機關（業務對照，非效力認定）：{r.agency_name}</div>}</dd>
         <dt>發文日期</dt><dd>{r.date ? <>{roc(r.date, true)}（{r.date}）</> : <>{letterDate(null, r.year_hint)}<div className="small muted">本筆僅見於官方「法規對應解釋函」頁面，該頁未提供發文日期；推估年度僅供排序，請查官方原文。</div></>}</dd>
         <dt>發文字號</dt><dd className="row">{r.docno} <CopyButton text={r.docno} label="複製字號" /></dd>
-        <dt>官方原文</dt><dd>{r.sources.map((s) => <div key={s.source_key}>{s.url ? <ExtLink href={s.url}>{SOURCE_NAME[s.source_id] || s.source_id}</ExtLink> : SOURCE_NAME[s.source_id] || s.source_id} <span className="tiny muted">擷取 {dt(s.fetched_at)}</span></div>)}</dd>
+        <dt>官方原文</dt><dd>{r.sources.map(s => {
+          const label = s.verified_against ? "發文日期來源（官方函釋列表）" : SOURCE_NAME[s.source_id] || s.source_id;
+          return <div key={s.source_key}>
+            {s.url ? <ExtLink href={s.url}>{label}</ExtLink> : label} <span className="tiny muted">擷取 {dt(s.fetched_at)}</span>
+            {s.verified_against && <div className="small muted">明細頁查核時導回列表，已用<ExtLink href={s.verified_against}>法規對應函釋</ExtLink>核對原文。列表頁次可能變動，可用發文字號查找。</div>}
+          </div>;
+        })}</dd>
         <dt>最後確認</dt><dd>{dt(r.last_synced)}（首次收錄 {dt(r.first_seen)}；內容版本 {r.version}）</dd>
       </dl>
       {indexed && <LetterTools r={indexed}/>}
