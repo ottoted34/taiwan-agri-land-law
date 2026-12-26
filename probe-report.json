@@ -1,0 +1,141 @@
+{
+ "robots": {
+  "law01.tainan.gov.tw": {
+   "status": 200,
+   "text": "\r\n\r\n<!DOCTYPE html>\r\n<html lang=\"zh-Hant-TW\">\r\n<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\r\n    <!-- 響應式網頁設定：若後端設定不開啟響應式網頁效果，則不顯示以下這一行 -->\r\n    <meta id=\"ctl00_RWDSetup\" name=\"viewport\" content=\"width=590\" /><title>\r\n\t臺南市政府主管法規共用系統-最新訊息\r\n</title><link href=\"css/bootstrap.min.css\" rel=\"stylesheet\" type=\"text/css\" media=\"screen\" /><link href=\"css/bootstrap-icons.min.css\" rel=\"stylesheet\" type=\"text/css\" /><link href=\"css/layout.css?v=202607031054\" rel=\"stylesheet\" type=\"text/css\" media=\"screen\" /><link href=\"css/table.css?v=202607031054\" rel=\"stylesheet\" type=\"text/css\" media=\"screen\" />\r\n    <!-- 網站樣式設定：依據後端設定樣式編號，讀取對應的CSS檔 -->\r\n    <link id=\"ctl00_TemplateID\" href=\"/GLRSNEWSOUT/css/01.css\" rel=\"stylesheet\" type=\"text/css\" media=\"all\" /><link href=\"css/printweb.css\" rel=\"stylesheet\" type=\"text/css\" media=\"print\" />\r\n    <!-- 網頁背景圖設定：若後端自行上傳背景圖，則顯示以下這一行 -->\r\n    \r\n\r\n    <script src=\"/GLRSNEWSOUT/js/jquery-3.7.1.min.js\" type=\"text/javascript\" nonce=\"aFgVNFJR7UmxX7EisBLrbg==\"></script>\r\n    <script type=\"text/javascript\" nonce=\"aFgVNFJR7UmxX7EisBLrbg==\">\r\n        $(function () {\r\n            //避免XFS攻擊\r\n            if (top != self) { top.location = self.location; }\r\n            //無障礙需求\r\n            //$(\"pre\").attr(\"title\", \"內容\");\r\n        });\r\n    </script>\r\n    <noscript><span class=\"text-white\">您的瀏覽器不支援JavaScript功能，若網頁功能無法正常使用時，請開啟瀏覽器JavaScript狀態</span></noscript>\r\n    </head>\r\n<body>\r\n    <form name=\"aspnetForm\" method=\"post\" action=\"./\" id=\"aspnetForm\">\r\n<div>\r\n<input type=\"hidden\" name=\"__VIEWSTATE\" id=\"__VIEWSTATE\" value=\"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"
+  },
+  "outlaw.kcg.gov.tw": {
+   "status": 404,
+   "text": ""
+  },
+  "glrs.nantou.gov.tw": {
+   "error": "ConnectionError: HTTPSConnectionPool(host='glrs.nantou.gov.tw', port=443): Max retries exceeded with url: /robots.txt (Caused by NameResolutionError(\"HTTPSConnection(host='glrs.nantou.gov.tw', port=443): Failed to resolve 'glrs.nantou.gov.tw' ([Errno -3] Temporary failure in name resolution)\"))"
+  },
+  "law.tycg.gov.tw": {
+   "error": "ConnectionError: HTTPSConnectionPool(host='law.tycg.gov.tw', port=443): Max retries exceeded with url: /robots.txt (Caused by NewConnectionError(\"HTTPSConnection(host='law.tycg.gov.tw', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
+  },
+  "law.taichung.gov.tw": {
+   "status": 404,
+   "text": ""
+  }
+ },
+ "pages": [
+  {
+   "url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000883",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000883",
+   "file": "p00.html",
+   "bytes": 41187,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=FL061559",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=FL061559",
+   "file": "p01.html",
+   "bytes": 36047,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000416",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000416",
+   "file": "p02.html",
+   "bytes": 31017,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL002111",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL002111",
+   "file": "p03.html",
+   "bytes": 38463,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000979",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000979",
+   "file": "p04.html",
+   "bytes": 24921,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000454",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000454",
+   "file": "p05.html",
+   "bytes": 27238,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=FL042833",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=FL053976",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000527",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000127",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=GL000263",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=FL050279",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=FL034568",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://glrs.nantou.gov.tw/LawContent.aspx?id=FL053974",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://glrs.nantou.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000748",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000748",
+   "file": "p14.html",
+   "bytes": 53008,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://law.tycg.gov.tw/LawContent.aspx?id=GL000726",
+   "depth": 0,
+   "error": "robots.txt unreachable for https://law.tycg.gov.tw: ConnectionError"
+  },
+  {
+   "url": "https://law.taichung.gov.tw/LawContent.aspx?id=GL003675",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://law.taichung.gov.tw/LawContent.aspx?id=GL003675",
+   "file": "p16.html",
+   "bytes": 40954,
+   "content_type": "text/html; charset=utf-8"
+  }
+ ]
+}
