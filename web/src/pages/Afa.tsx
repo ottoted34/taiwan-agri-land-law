@@ -1,3 +1,4 @@
+import { LetterTools } from "../components/LibraryTools";
 import { Link, useSearchParams } from "react-router-dom";
 import { CopyButton, CourseTag, ErrorBox, Loading, useAsync, ValidityTag } from "../components/ui";
 import { getInterps, getLaws } from "../lib/data";
@@ -59,6 +60,7 @@ export default function Afa() {
               text={`您好，查「${citations[0].source.no}」的公開頁面列有${citations[0].date ? roc(citations[0].date, true) + " " : ""}「${no}」。${citations.length > 1 ? "另見" + citations.slice(1).map(c => "「" + c.source.no + "」").join("、") + "。" : ""}請問貴機關是否保存該函及附件？如可公開，敬請提供電子檔或公開查閱網址。如涉及個人資料，敬請提供遮蔽後可公開之部分。謝謝。`} />}
           </div>
           {record && <>
+            <LetterTools r={record}/>
             <h3><Link to={`/interp/${record.id}`}>{record.s || no}</Link></h3>
             <div className="meta">{letterDate(record.d, record.yh)} · {record.ag || "未載機關"} <CourseTag fl={record.fl} /> <ValidityTag status={record.v} /></div>
           </>}

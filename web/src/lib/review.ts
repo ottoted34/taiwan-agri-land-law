@@ -1,3 +1,4 @@
+import catalog from "./disputes.json";
 import { contains } from "./research";
 import type { InterpIdx } from "./types";
 
@@ -111,19 +112,37 @@ export type Focus = ReturnType<typeof getFocus>;
 
 // Require both a legal context and an issue-specific match. A keyword alone
 // (e.g. 展延 in a tax case) should not put a letter in the permit list.
-export function relatedLetters(rows: InterpIdx[], area: Area, issue: Issue, q = "") {
+function inContext(r: InterpIdx, area: Area) {
   const context = area === "land" ? /農用證明|農業使用證明|農業使用認定|認定.{0,4}作農業使用/ : /農業設施.{0,8}容許使用|農作產銷設施|農業設施容許/;
+  return r.rel.some(([law]) => law === rules[area]) || context.test(r.s + " " + r.c);
+}
+
+export function relatedLetters(rows: InterpIdx[], area: Area, issue: Issue, q = "", point?: Dispute) {
+  const pattern = point ? new RegExp(point.words.join("|")) : issue.match;
   const seen = new Set<string>();
   return rows.filter(r => {
-    if (!r.no || r.v === "ceased" || r.fl.includes("course_summary") || !issue.match.test(r.s + " " + r.c)) return false;
-    if (!r.rel.some(([law]) => law === rules[area]) && !context.test(r.s + " " + r.c)) return false;
+    if (!r.no || r.v === "ceased" || r.fl.includes("course_summary")) return false;
+    if (point ? !pointMatch(r, point) : !inContext(r, area) || !pattern.test(r.s + " " + r.c)) return false;
     return !q.trim() || contains([r.no, r.s, r.c, r.ag].join(" "), q);
-  }).sort((a,b) => Number(issue.match.test(b.s)) - Number(issue.match.test(a.s)) ||
+  }).sort((a,b) => Number(pattern.test(b.s)) - Number(pattern.test(a.s)) ||
     Number(b.rel.some(([id]) => id === rules[area])) - Number(a.rel.some(([id]) => id === rules[area])) ||
     (b.d || String(b.yh || "")).localeCompare(a.d || String(a.yh || ""))).filter(r => {
-    const key = r.no + "|" + r.s;
+    const key = JSON.stringify([r.no,r.s,r.c,r.d,r.v]);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+}
+
+export const disputes = Object.entries(catalog).flatMap(([parent, items]) => {
+  const focus = getFocus(parent)!;
+  return Object.entries(items).map(([label, words]) => ({
+    ...focus, label, words: words as string[], url: "/" + focus.area + "/" + parent + "?point=" + encodeURIComponent(label),
+  }));
+});
+export type Dispute = typeof disputes[number];
+
+export function pointMatch(r: InterpIdx, point: Dispute) {
+  const text = (r.s + " " + r.c).normalize("NFKC").replace(/\s/g, "");
+  return inContext(r, point.area) && point.words.some(w => text.includes(w));
 }

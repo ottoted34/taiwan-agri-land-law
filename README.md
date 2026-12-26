@@ -24,6 +24,10 @@ Municipal coverage currently includes Taichung. Check the original government do
 
 ## 功能
 
+- [實務爭點庫](https://ottoted34.github.io/taiwan-agri-land-law/#/disputes) 分列農地認定與設施容許。可用白話提問、主旨、說明、文號或來源篩選函釋。
+- 主旨與內文中的文號可雙向查找。相似爭點與較晚函文分開呈現，另可比對法規版本。
+- [我的收藏](https://ottoted34.github.io/taiwan-agri-land-law/#/library) 支援分類、最近瀏覽、函釋與條文並列及 Word 匯出。紀錄保存在瀏覽器，無帳號同步。
+
 - 農地農用認定與農業設施容許使用專區，依問題查核條文及函釋
 - 法規、函釋交叉搜尋（關鍵字、發文字號、法規＋條號、民國／西元日期、同義詞）
 - 法規全文、條文直接連結、附表官方連結、修正沿革、版本比較

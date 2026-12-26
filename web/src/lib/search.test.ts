@@ -1,6 +1,6 @@
 import { afaEntries, afaQuery, matches, requestList, citationDate } from "./afa";
 import { describe, expect, it } from "vitest";
-import { highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
+import { groupListings, highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
 import { articleKey, roc, rocToIso } from "./text";
 
@@ -210,4 +210,25 @@ it("指定字號查詢保留原始比對得分", () => {
   const docs = [it1, {...it1,v:"ceased",fl:["course_summary"]}];
   const hits = searchInterps(prepInterps(docs),parseQuery(it1.no,syn,names));
   expect(hits.map(x=>x.score)).toEqual([1001,1001]);
+});
+
+it("白話問題需命中違規事實，不能只含部分面積", () => {
+  const q = parseQuery("農地只有一小塊違規",syn,names);
+  const corpus = prepInterps([{...it1,s:"部分面積已移轉"},{...it2,s:"共有地部分面積違規"}]);
+  expect(searchInterps(corpus,q).map(x=>x.r.id)).toEqual(["b"]);
+});
+it("區分主旨、說明與文號，並可按內文反查文號", () => {
+  const corpus=prepInterps([it1,{...it2,c:it1.no+"提及資材室"}]);
+  const q=parseQuery("資材室",syn,names);
+  expect(searchInterps(corpus,q,{field:"subject"}).map(h=>h.r.id)).toEqual(["a"]);
+  expect(searchInterps(corpus,q,{field:"body"}).map(h=>h.r.id)).toEqual(["b"]);
+  expect(searchInterps(corpus,q,{field:"number"})).toHaveLength(0);
+  expect(searchInterps(corpus,parseQuery(it1.no,syn,names),{field:"body"})[0].r.id).toBe("b");
+});
+
+it("同文另頁保留來源，標題相同但字號、日期、內容或效力不同則分列",()=>{
+  const hits=[it1,{...it1,id:"copy"},{...it1,no:"別號"},{...it1,d:null},{...it1,c:"別文"},{...it1,v:"ceased"}];
+  const grouped=groupListings(hits.map(r=>({r,score:1})));
+  expect(grouped).toHaveLength(5);
+  expect(grouped[0].other[0].id).toBe("copy");
 });

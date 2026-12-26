@@ -1,3 +1,5 @@
+import { Choose } from "../components/LibraryTools";
+import { articleId } from "../lib/library";
 import { LocalTag } from "../components/county";
 import { useEffect, useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -67,6 +69,7 @@ export default function LawPage() {
               <div className="no"><a href={`#${articleAnchor(a.key)}`} onClick={(e) => { e.preventDefault(); history.replaceState(null, "", `#/law/${law.id}#${articleAnchor(a.key)}`); document.getElementById(articleAnchor(a.key))?.scrollIntoView(); }}>{a.label || articleName(a.key)}</a></div>
               <div>
                 <div className="doc">{a.text}</div>
+                <Choose id={articleId(law.id,a.key)}/>
                 {rel.length > 0 && <details className="small no-print" style={{ marginTop: 6 }}>
                   <summary>引用本條之函釋 {rel.length} 件（系統由函釋內文比對，非官方關聯）</summary>
                   <ul>{rel.sort((x, y) => (y.d || "").localeCompare(x.d || "")).slice(0, 30).map((r) => <li key={r.id}><Link to={`/interp/${r.id}`}>{letterDate(r.d, r.yh)} {r.no}</Link> {r.s.slice(0, 60)}… <CourseTag fl={r.fl} /><ValidityTag status={r.v} /></li>)}</ul>

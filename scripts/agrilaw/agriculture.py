@@ -86,7 +86,7 @@ def candidates(text, index):
                                   if no.split("第")[-1][:-1] in tokens)}
 
 
-def scan(client, sites, index):
+def scan(client, sites, index, max_files=30):
     rows, seen = [], set()
     for item in sites:
         root = item["url"]
@@ -103,9 +103,9 @@ def scan(client, sites, index):
         except SourceError as exc:
             rows.append(dict(source=root, error=str(exc)))
             continue
-        if len(links) > 30:
-            rows.append(dict(source=root, error=f"另有 {len(links) - 30} 份附件超過查核上限"))
-        for url, kind in list(links.items())[:30]:
+        if len(links) > max_files:
+            rows.append(dict(source=root, error=f"另有 {len(links) - max_files} 份附件超過查核上限"))
+        for url, kind in list(links.items())[:max_files]:
             if url in seen:
                 continue
             seen.add(url)

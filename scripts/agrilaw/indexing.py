@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 from datetime import datetime, timedelta
 
 from . import paths
+from .citation_index import add_links, source_kind
 from .agencies import registry
 from .relations import law_name_map
 from .store import Store
@@ -69,7 +70,8 @@ def build() -> dict:
         rel = [[x["law_id"], x.get("article"), x["kind"]] for x in r.get("relations", [])]
         it_index.append({"id": r["id"], "no": r["docno"], "d": r.get("date"), "ag": r.get("agency_text") or r.get("historical_name") or "",
                          "agid": r.get("agency_id"), "h": bool(r.get("is_historical")), "cat": r.get("category"),
-                         "s": r.get("subject"), "c": r.get("content"), "tp": r.get("topics", []),
+                         "seen": r.get("first_seen"), "kind": source_kind(r),
+                         "s": r.get("subject") or "", "c": r.get("content") or "", "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
         for source in r.get("sources", []):
             pdf = pdfs.get(source.get("source_key"))
@@ -82,6 +84,7 @@ def build() -> dict:
             "id", "docno", "date", "date_text", "agency_text", "agency_id", "agency_name", "historical_name", "is_historical",
             "category", "subject", "content", "memo", "sources", "validity", "topics", "flags", "relations", "first_seen",
             "last_synced", "version", "history", "source_missing_since", "year_hint")}, compact=True)
+    add_links(it_index)
     write_json(out / "search-interps.json", it_index, compact=True)
 
     # ---- technical
@@ -130,7 +133,7 @@ def build() -> dict:
         "agency_names": {k: v.get("short") or v["name"] for k, v in agencies.items()},
         "topics": load_yaml(paths.CONFIG / "topics" / "topics.yaml"),
         "synonyms": load_yaml(paths.CONFIG / "synonyms" / "search_synonyms.yaml")["groups"],
-        "latest": {"interps": [x["id"] for x in it_index[:8]], "tech": [x["id"] for x in tech_index[:6]],
+        "latest": {"interps": [x["id"] for x in [r for r in it_index if r["d"] and r["kind"] != "excerpt"][:8]], "tech": [x["id"] for x in tech_index[:6]],
                    "laws": [l["id"] for l in sorted(laws, key=lambda l: l.get("modified_date") or "", reverse=True)[:6]]},
         "counties": county_summary(laws),
     }

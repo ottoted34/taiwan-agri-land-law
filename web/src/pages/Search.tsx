@@ -1,12 +1,15 @@
+import { LetterTools, Choose } from "../components/LibraryTools";
+import { articleId, sourceNames } from "../lib/library";
+import { disputes } from "../lib/review";
 import { afaEntries, afaQuery, dateWarning } from "../lib/afa";
-import { questionWords,facilities } from "../lib/research";
+import { questionWords } from "../lib/research";
 import { LocalTag } from "../components/county";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getInterps, getLaws, getManifest, getTech } from "../lib/data";
-import { parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
+import { groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
 import type { ParsedQuery } from "../lib/search";
-import { articleAnchor, letterDate, roc, rocToIso } from "../lib/text";
+import { articleAnchor, articleName, dt, letterDate, roc, rocToIso } from "../lib/text";
 import type { Manifest } from "../lib/types";
 import { CopyButton, CourseTag, ErrorBox, Hl, Loading, Pager, TypeTag, useAsync, VALIDITY_SHORT, ValidityTag } from "../components/ui";
 
@@ -35,32 +38,45 @@ export default function SearchPage() {
   const tab = (sp.get("type") as Tab) || "all";
   const page = Number(sp.get("page") || 1);
   const sort = sp.get("sort") || "relevance";
-  const set = (k: string, v: string | null) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); if (k !== "page") n.delete("page"); setSp(n); };
+  const set = (k: string, v: string | null) => { const n = new URLSearchParams(sp);
+    if (k==="type" && v!=="interp") {n.delete("source"); n.delete("field");} if (v) n.set(k, v); else n.delete(k); if (k !== "page") n.delete("page"); setSp(n); };
   const [input, setInput] = useState(q);
   useEffect(() => setInput(q), [q]);
   const wide = typeof window === "undefined" || window.matchMedia("(min-width: 861px)").matches;
-  const activeFilters = ["law", "agency", "from", "to", "topic", "validity", "hist", "ttopic"].filter((k) => sp.get(k)).length;
+  function scope(key:string,value:string) {
+    const n = new URLSearchParams(sp);
+    if (value) n.set(key,value); else n.delete(key);
+    n.set("type","interp"); n.delete("page"); setSp(n);
+  }
+  const activeFilters = ["field","source","law", "agency", "from", "to", "topic", "validity", "hist", "ttopic"].filter((k) => sp.get(k)).length;
 
   const res = useMemo(() => {
     if (!d.data) return null;
     const { man, laws, interps, tech } = d.data;
     const key = afaQuery(q);
     const isAfaNo = /^(?:農(?:授糧|糧[一-龥]{0,3})字第)?[0-9]{7,12}[A-Z]?號?$/.test(key);
-    const pq = parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names, man.law_aliases);
-    const cited = isAfaNo ? afaEntries(interps.map(p=>p.r)).filter(e => e.group === "cited" &&
+    const field = sp.get("field");
+    const pq = field === "number"
+      ? parseQuery(isAfaNo ? key : q, [], {})
+      : parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names, man.law_aliases);
+    const cited = isAfaNo && !field ? afaEntries(interps.map(p=>p.r)).filter(e => e.group === "cited" &&
       (e.no === key || e.no.endsWith("第"+key+"號"))) : [];
     const from = rocToIso(sp.get("from") || "") || (sp.get("from") ? undefined : undefined);
     const to = rocToIso(sp.get("to") || "") || undefined;
-    const iHits = searchInterps(interps, pq, { agency: sp.get("agency") || undefined, from: from || undefined, to, topic: sp.get("topic") || undefined,
-      validity: sp.get("validity") || undefined, law: sp.get("law") || undefined, historical: (sp.get("hist") as "only" | "exclude") || undefined });
-    const aHits = (sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
+    const candidates = sp.get("source") ? interps.filter(x=>x.r.kind===sp.get("source")) : interps;
+    const filter = { field:sp.get("field") || undefined, agency: sp.get("agency") || undefined, from: from || undefined, to, topic: sp.get("topic") || undefined,
+      validity: sp.get("validity") || undefined, law: sp.get("law") || undefined, historical: (sp.get("hist") as "only" | "exclude") || undefined };
+    const iHits = groupListings(searchInterps(candidates, pq, filter).sort((a,b)=>b.score-a.score));
+    const relaxed = !showTech && !iHits.length && questionWords(q).length>1
+      ? pq.terms.map(g=>({term:g[0], count:groupListings(searchInterps(candidates,parseQuery(g[0],man.synonyms,man.law_names,man.law_aliases),filter)).length})).filter(x=>x.count>0) : [];
+    const aHits = (field || sp.get("source") || sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
       searchArticles(laws, pq, sp.get("law") || undefined);
     const tHits = !showTech ? [] : searchTech(tech, pq, { agency: sp.get("agency") || undefined, topic: sp.get("ttopic") || undefined });
     const byDate = <T,>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => (get(b) || "").localeCompare(get(a) || ""));
     const bySc = <T extends { score: number },>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => b.score - a.score || (get(b) || "").localeCompare(get(a) || ""));
     return {
-      pq, man, cited,
-      interps: sort === "date" || !q ? byDate(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)) : bySc(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)),
+      pq, man, cited, relaxed,
+      interps: sort === "seen" ? byDate(iHits, x=>x.r.seen || null) : sort === "date" || !q ? byDate(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)) : bySc(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)),
       arts: bySc(aHits, (x) => x.a.law.md),
       tech: sort === "date" || !q ? byDate(tHits, (x) => x.r.d) : bySc(tHits, (x) => x.r.d),
     };
@@ -69,6 +85,8 @@ export default function SearchPage() {
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data || !res) return <Loading what="搜尋索引" />;
   const { man, pq } = res;
+  const suggested = disputes.map(p=>({p, n:pq.terms.filter(g=>g.some(t=>p.words.includes(t))).length}))
+    .filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,4);
   const counts = { law: res.arts.length, interp: res.interps.length, tech: res.tech.length };
   const showLaw = tab === "all" || tab === "law", showInterp = tab === "all" || tab === "interp";
 
@@ -82,7 +100,20 @@ export default function SearchPage() {
         <button className="btn">搜尋</button>
       </div>
     </form>
-    {!showTech && questionWords(q).length>0 && <p className="callout small">已將提問轉為主題檢索。請依個案核對原文，查無結果可改查 <Link to={"/facilities/"+facilities.find(f=>f.match.test(q))?.id}>相關設施專區</Link>。</p>}
+    {!showTech && tab!=="law" && <div className="row search-scope">
+      <label>函釋範圍　<select value={sp.get("field") || ""} onChange={e=>scope("field",e.target.value)}>
+        <option value="">全文</option><option value="subject">只查主旨</option><option value="body">只查說明</option><option value="number">只查文號</option>
+      </select></label>
+      <label>收錄來源　<select value={sp.get("source") || ""} onChange={e=>scope("source",e.target.value)}>
+        <option value="">不限</option>{Object.entries(sourceNames).map(([v,name])=><option value={v} key={v}>{name}</option>)}
+      </select></label>
+      <Link to="/disputes">實務爭點庫 →</Link>
+    </div>}
+    {!showTech && questionWords(q).length>0 && <p className="small">已將提問拆成主題詞，請核對原文及個案條件。</p>}
+    {!showTech && suggested.length>0 && <div className="chips research-tools"><strong>相關爭點</strong>{suggested.map(({p})=>
+      <Link className="chip" to={p.url} key={p.label}>{p.label}</Link>)}</div>}
+    {showInterp && res.relaxed.length>0 && <div className="callout">沒有同時符合所有主題的函釋，以下可放寬為單一主題查詢。
+      <div className="chips">{res.relaxed.map(x=><button key={x.term} className="chip" onClick={()=>set("q",x.term)}>{x.term}（{x.count} 筆參考）</button>)}</div></div>}
     <QueryInfo pq={pq} man={man} />
     {showInterp && res.cited.map(e => <section className="callout" key={e.no}>
       <strong>{e.no}　僅見引用</strong>
@@ -94,7 +125,7 @@ export default function SearchPage() {
       </li>)}</ul>
       <Link to={"/afa?group=cited&q=" + encodeURIComponent(e.no)}>查看引文日期、摘錄及洽詢範本 →</Link>
     </section>)}
-    {showInterp && !res.cited.length && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
+    {showInterp && !res.cited.length && /農糧|農授糧|^\d{7,}/.test(q) && <p><Link to={`/afa?q=${encodeURIComponent(q === "農糧署" ? "" : q)}`}>農糧署函釋與引文追查 → 含農授糧字及僅見引用的文號</Link></p>}
     <div className="layout-search">
       <aside className="card filters" aria-label="篩選條件">
         <details open={wide}><summary><strong>篩選條件</strong>{activeFilters > 0 && <span className="tag neutral" style={{ marginLeft: 6 }}>已套用 {activeFilters}</span>}</summary>
@@ -134,7 +165,7 @@ export default function SearchPage() {
         </>}
         <label htmlFor="f-s">排序</label>
         <select id="f-s" value={sort} onChange={(e) => set("sort", e.target.value === "relevance" ? null : e.target.value)}>
-          <option value="relevance">相關性</option><option value="date">日期（新到舊）</option>
+          <option value="relevance">相關性</option><option value="date">日期（新到舊）</option>{!showTech && <option value="seen">函釋首次收錄時間</option>}
         </select>
         <p style={{ marginTop: 12 }}><Link to={showTech ? "/search?type=tech" : "/search"} className="small">清除所有條件</Link></p>
         </details>
@@ -149,24 +180,32 @@ export default function SearchPage() {
         {showLaw && res.arts.length === 0 && pq.terms.length > 0 && FACILITY_WORDS.some((w) => q.includes(w)) && <div className="callout info small" style={{ marginBottom: 10 }}>
           農業設施之種類、名稱、面積與條件多規定於「申請農業用地作農業設施容許使用審查辦法」<strong>附表一至附表五</strong>（官方 PDF），條文本文不一定出現設施名稱。
           請至 <Link to="/law/M0020022">審查辦法</Link> 頁面下方「附表／附件」開啟官方附表查閱。</div>}
-        {tab === "all" && <p className="small muted">搜尋結果僅表示文字相符，不代表該文件直接適用於個案。</p>}
+        {tab === "all" && <p className="small muted">主題與法規關聯含系統比對，請核對原文、修法及適用條件。</p>}
         {showLaw && res.arts.length > 0 && <ResultBlock title="法規條文" total={res.arts.length} more={tab === "all" ? () => set("type", "law") : undefined}>
           {(tab === "all" ? res.arts.slice(0, 5) : res.arts.slice((page - 1) * SIZE, page * SIZE)).map(({ a }) =>
             <div key={a.law.id + a.key} className="result">
               <div className="meta"><TypeTag kind={a.law.lv === "行政規則" ? "rule" : "law"} /><span>{a.law.n}</span>{a.law.cty && <LocalTag county={a.law.cty} />}{a.chapter && <span>{a.chapter}</span>}<span>修正 {roc(a.law.md)}</span></div>
               <h3><Link to={`/law/${a.law.id}#${articleAnchor(a.key)}`}>{a.law.n} {a.label}</Link></h3>
               <div className="snip"><Hl text={a.text} terms={pq.terms} /></div>
+              <Choose id={articleId(a.law.id,a.key)} />
             </div>)}
           {tab === "law" && <Pager page={page} total={res.arts.length} size={SIZE} onPage={(p) => set("page", String(p))} />}
         </ResultBlock>}
         {showInterp && res.interps.length > 0 && <ResultBlock title="函釋" total={res.interps.length} more={tab === "all" ? () => set("type", "interp") : undefined}>
-          {(tab === "all" ? res.interps.slice(0, 8) : res.interps.slice((page - 1) * SIZE, page * SIZE)).map(({ r }) =>
+          {(tab === "all" ? res.interps.slice(0, 8) : res.interps.slice((page - 1) * SIZE, page * SIZE)).map(({ r,other }) =>
             <div key={r.id} className="result">
               <div className="meta"><TypeTag kind="interp" /><span>{letterDate(r.d, r.yh)}</span><span>{r.ag || "（未載機關）"}</span>{r.h && <span className="tag neutral">改制前</span>}<CourseTag fl={r.fl} /><ValidityTag status={r.v} />
                 {r.cat && r.cat !== "解釋函" && <span className="tag neutral">{r.cat}</span>}</div>
               <h3><Link to={`/interp/${r.id}`}><Hl text={r.s || "（無主旨）"} terms={pq.terms} max={300} /></Link></h3>
-              <div className="row tiny muted"><span>{r.no}</span><CopyButton text={r.no} label="複製字號" /></div>
-              {pq.terms.length > 0 && <div className="snip"><Hl text={r.c} terms={pq.terms} /></div>}
+              <div className="row tiny muted"><span>{r.no}</span><CopyButton text={r.no} label="複製字號" />{other.map((x,i)=><Link key={x.id} to={"/interp/"+x.id}>同文另頁 {i+1}</Link>)}</div>
+              {r.c && <div className="snip"><strong>{r.kind==="excerpt"?"講義摘錄":"內文摘錄"}　</strong><Hl text={r.c} terms={pq.terms} max={176} /></div>}
+              <div className="row small">
+                {r.tp.slice(0,2).map(t=><Link key={t} className="chip" to={"/search?type=interp&topic="+t}>{man.topics.legal_topics[t]?.label || t}</Link>)}
+                {r.rel.slice().sort((a,b)=>Number(!!b[1])-Number(!!a[1])).slice(0,2).map(([l,k],i)=>
+                  <Link key={i} to={"/law/"+l+(k?"#"+articleAnchor(k):"")}>{man.law_names[l] || l} {k && articleName(k)}</Link>)}
+              </div>
+              {sort==="seen" && r.seen && <div className="tiny muted">首次收錄 {dt(r.seen)}</div>}
+              <LetterTools r={r}/>
             </div>)}
           {tab === "interp" && <Pager page={page} total={res.interps.length} size={SIZE} onPage={(p) => set("page", String(p))} />}
         </ResultBlock>}
@@ -199,7 +238,7 @@ function QueryInfo({ pq, man }: { pq: ParsedQuery; man: Manifest }) {
   if (pq.date) bits.push(`日期：${roc(pq.date, true)}（${pq.date}）`);
   if (pq.lawHint) bits.push(`法規：${man.law_names[pq.lawHint]}`);
   if (pq.article) bits.push(`條號：${pq.article.startsWith("P") ? pq.article : "第 " + pq.article + " 條"}`);
-  pq.terms.forEach((g) => bits.push(g.length > 1 ? `「${g[0]}」（含同義詞：${g.slice(1).join("、")}）` : `「${g[0]}」`));
+  pq.terms.forEach((g) => bits.push(g.length > 1 ? `「${g[0]}」（延伸詞：${g.slice(1).join("、")}）` : `「${g[0]}」`));
   if (!bits.length) return null;
   return <p className="small muted">查詢解析：{bits.join("；")}</p>;
 }

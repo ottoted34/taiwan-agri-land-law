@@ -1,3 +1,6 @@
+import Disputes from "./pages/Disputes";
+import Library from "./pages/Library";
+import { SelectionBar } from "./components/LibraryTools";
 import Courses from "./pages/Courses";
 import Regions from "./pages/Regions";
 import Remedies from "./pages/Remedies";
@@ -21,7 +24,7 @@ import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
   ["/land", "農地認定"], ["/permit", "設施容許"], ["/search", "搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"],
-  ["/facilities", "設施分類"], ["/assist", "案件審查輔助"], ["/sources", "資料來源"], ["/guide", "使用說明"],
+  ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/guide", "使用說明"],
 ];
 
 export default function App() {
@@ -47,7 +50,10 @@ export default function App() {
       </div>
     </header>
     <main id="content">
+      {loc.pathname !== "/library" && <SelectionBar/>}
       <Routes>
+        <Route path="/disputes" element={<Disputes />} />
+        <Route path="/library" element={<Library />} />
         <Route path="/" element={<Home />} />
         <Route path="/land/:id?" element={<Review area="land" />} />
         <Route path="/permit/:id?" element={<Review area="permit" />} />

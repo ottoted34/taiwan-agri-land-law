@@ -40,3 +40,14 @@ def test_wrong_landing_page():
     client = FakeClient({re.escape(url): "<html>網站維護中</html>"})
     report = ag.scan(client, [{"url": url, "marker": "資材室"}], (set(), set(), set()))
     assert "資材室" in report[0]["error"]
+
+
+def test_follow_only_same_site_guidance_and_no_out_of_scope():
+    from agrilaw.public_leads import follow, roots
+
+    root = "https://www.example.gov.tw/"
+    html = """<a href="/r">農業設施審查手冊</a><a href="https://elsewhere.gov.tw">農業局</a>
+    <a href="/a.pdf">農業設施</a><a href="/b">農地回饋金</a>
+    <a href="/c">鄉公所</a><a href="/d">訴願決定書</a>"""
+    assert list(follow(html, root)) == [root + s for s in ("r", "c", "d")]
+    assert len(set(roots())) >= 36

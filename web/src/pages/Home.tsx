@@ -1,30 +1,34 @@
+import { recent, useShelf, sourceName } from "../lib/library";
 import { issues, titles } from "../lib/review";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getInterps, getLaws, getManifest } from "../lib/data";
-import { dt, roc } from "../lib/text";
+import { dt, roc, letterDate } from "../lib/text";
 import { DISCLAIMER, ErrorBox, Loading, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
 const QUICK = ["農用證明", "部分面積", "休耕", "鋪設水泥", "容許使用", "經營計畫", "資材室", "農機具室", "溫室", "完工檢查", "廢止"];
 
 export default function Home() {
   const nav = useNavigate();
+  const [feed, setFeed] = useState("最新函釋");
+  const {saved} = useShelf();
   const [q, setQ] = useState("");
   const m = useAsync(getManifest, []);
   const extra = useAsync(() => Promise.all([getInterps(), getLaws()]), []);
-  const go = (s: string) => nav(`/search?q=${encodeURIComponent(s)}`);
+  const go = (s: string) => nav(`/search?${/[嗎？?]|怎麼|能不能|一小塊/.test(s) ? "type=interp&" : ""}q=${encodeURIComponent(s)}`);
   const man = m.data;
   return <>
     <section className="hero">
       <h1>農地農用認定與農業設施容許使用</h1>
-      <p className="muted" style={{ marginTop: 0 }}>輸入關鍵字、發文字號、法規條號或日期，查詢法規與函釋。也可以直接選擇下方的案件疑義。</p>
+      <p className="muted" style={{ marginTop: 0 }}>用白話提問，或按發文字號、法規條號及日期查詢。</p>
       <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }}>
         <label htmlFor="q" className="sr-only">搜尋</label>
         <div className="searchbox">
-          <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="例：資材室、農保規字第1150230515號、農業發展條例第8條之1、115/7/28" autoFocus />
+          <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="輸入問題、關鍵字或函釋文號" autoFocus />
           <button className="btn" type="submit">搜尋</button>
         </div>
       </form>
+      <div className="row examples"><span>試試看</span>{["農地鋪水泥能不能核發農證","資材室可以裝廁所嗎","容許過期怎麼辦"].map(t=><button key={t} onClick={()=>go(t)}>{t}？</button>)}</div>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
       <div className="grid cols-2 case-links">
         {(["land","permit"] as const).map(area => <section className="card" key={area}>
@@ -36,10 +40,11 @@ export default function Home() {
       </div>
       <nav aria-label="主題查詢" className="research-links">
         {[
+          ["/afa","農糧署函釋","比對字號與引用來源"],
+          ["/disputes","實務爭點庫","找常見疑義及相關函釋"],
           ["/facilities","設施專區","按 10 類設施找審查資料"],
           ["/regions","縣市規定","查地方規範與相關公文"],
           ["/remedies","裁判與訴願","追查案號與公文引文"],
-          ["/afa","農糧署函釋","比對字號與引用來源"],
           ["/courses","教育訓練","按講義查函釋摘錄"],
         ].map(([path,label,hint])=><Link key={path} to={path}><strong>{label} →</strong><span>{hint}</span></Link>)}
       </nav>
@@ -63,18 +68,25 @@ export default function Home() {
         const [its, laws] = extra.data;
         const ib = new Map(its.map((i) => [i.id, i]));
         const lb = new Map(laws.map((l) => [l.id, l]));
-        return <div className="grid cols-2">
-          <section className="card"><h2>最新函釋</h2>
-            {man.latest.interps.map((id) => ib.get(id)).filter(Boolean).map((r) => <div key={r!.id} className="result">
-              <div className="meta"><TypeTag kind="interp" /><span>{roc(r!.d)}</span><ValidityTag status={r!.v} /></div>
-              <h3><Link to={`/interp/${r!.id}`}>{r!.s}</Link></h3><div className="tiny muted">{r!.no}</div></div>)}
-            <Link to="/search?type=interp&sort=date">更多函釋 →</Link></section>
-          <section className="card"><h2>最新法規異動</h2>
-            {man.latest.laws.map((id) => lb.get(id)).filter(Boolean).map((l) => <div key={l!.id} className="result">
-              <div className="meta"><TypeTag kind={l!.lv === "行政規則" ? "rule" : "law"} /><span>修正 {roc(l!.md)}</span></div>
-              <h3><Link to={`/law/${l!.id}`}>{l!.n}</Link></h3></div>)}
-            <Link to="/laws">全部法規 →</Link></section>
-        </div>;
+        const list = feed==="最新補收" ? recent(its).slice(0,8) :
+          (feed==="我的收藏" ? Object.keys(saved).reverse().slice(0,8) : man.latest.interps).flatMap(id=>ib.get(id) || []);
+        return <section className="card">
+          <div className="tabs">{["最新函釋","最新補收","法規異動","我的收藏"].map(f=>
+            <button key={f} className={f===feed?"on":""} aria-pressed={f===feed} onClick={()=>setFeed(f)}>{f}</button>)}</div>
+          {feed==="最新補收" && <p className="small">按本站首次收錄時間排序，包含歷史函文。發文時間另列。</p>}
+          {feed==="法規異動" ? <>
+            {man.latest.laws.flatMap(id=>lb.get(id) || []).map(l=><div key={l.id} className="result">
+              <div className="meta"><TypeTag kind={l.lv==="行政規則"?"rule":"law"} />修正 {roc(l.md)}</div>
+              <h3><Link to={"/law/"+l.id}>{l.n}</Link></h3></div>)}
+            <Link to="/laws">全部法規 →</Link></> : <>
+            {list.map(r=><div key={r.id} className="result">
+              <div className="meta">{sourceName(r)}　{letterDate(r.d,r.yh)}　{r.no}
+                {feed==="最新補收" && <span>首次收錄 {dt(r.seen)}</span>}<ValidityTag status={r.v}/></div>
+              <h3><Link to={"/interp/"+r.id}>{r.s || r.no}</Link></h3></div>)}
+            {feed==="我的收藏" ? <Link to="/library">管理收藏與最近瀏覽 →</Link> :
+              <Link to={"/search?type=interp&sort="+(feed==="最新補收"?"seen":"date")}>更多函釋 →</Link>}
+          </>}
+        </section>;
       })()}
     </>}
   </>;

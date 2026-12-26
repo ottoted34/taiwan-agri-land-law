@@ -111,18 +111,22 @@ function mentionsArticle(text: string, key: string) {
   return false;
 }
 
-export interface InterpFilter { agency?: string; from?: string; to?: string; topic?: string; validity?: string; law?: string; historical?: "only" | "exclude" }
+export interface InterpFilter { field?: string; agency?: string; from?: string; to?: string; topic?: string; validity?: string; law?: string; historical?: "only" | "exclude" }
 
 function validityWeight(r: InterpIdx): number {
   let w = 1;
   if (r.v === "ceased") w *= 0.5;
   else if (r.v === "needs_review") w *= 0.85;
-  if (r.fl.includes("course_summary")) w *= 0.85;
+  if (r.fl.includes("course_summary")) w *= 0.65;
+  if (r.v === "amended_by_later" || r.fl.includes("source_missing")) w *= 0.8;
   return w;
 }
 
 export function searchInterps(data: PreparedInterp[], q: ParsedQuery, f: InterpFilter = {}) {
   const hits: { r: InterpIdx; score: number }[] = [];
+  const question = questionWords(q.raw).length > 0;
+  const focus = question && /農證|農用證|農業使用證明|一小塊|部分違規|休耕|沒有種/.test(q.raw)
+    ? "M0020015" : question && /容許|建照|完工|設施|資材|農機具/.test(q.raw) ? "M0020022" : null;
   for (const p of data) {
     const r = p.r;
     if (f.agency && r.agid !== f.agency) continue;
@@ -138,16 +142,23 @@ export function searchInterps(data: PreparedInterp[], q: ParsedQuery, f: InterpF
     } else if (!lawFilter && q.article && !r.rel.some(([, a]) => a === q.article)) continue;
     let score = 1;
     if (q.docno) {
-      if (p.no === q.docno) score += 1000;
+      if (f.field === "body" || f.field === "subject") {
+        if (!(f.field === "body" ? p.c : p.s).includes(q.docno)) continue;
+      } else if (p.no === q.docno) score += 1000;
       else if (p.no.includes(q.docno)) score += 500;
       else continue;
     }
     if (q.date) { if (r.d === q.date) score += 50; else continue; }
     if (q.terms.length) {
-      const s = scoreFields([[p.s, 6], [p.no, 6], [p.ag, 2], [p.c, 1]], q.terms);
+      const fields: [string,number][] = f.field === "subject" ? [[p.s,6]] : f.field === "body" ? [[p.c,1]]
+        : f.field === "number" ? [[p.no,6]] : [[p.s,6],[p.no,6],[p.ag,2],[p.c,1]];
+      const s = scoreFields(fields, q.terms);
       if (!s) continue;
       score += s;
+      if (f.field !== "body" && f.field !== "number" && q.terms.every(g => g.some(t => p.s.includes(t)))) score += 12;
     }
+    if (focus && r.rel.some(([law])=>law===focus)) score += 16;
+    if (question && /違規/.test(q.raw) && /違規|違反使用/.test(p.s)) score += 10;
     if (!q.docno) score *= validityWeight(r);
     hits.push({ r, score });
   }
@@ -208,4 +219,23 @@ export function highlight(text: string, terms: string[][], max = 220): [string, 
   const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/臺/g, "[臺台]");
   const re = new RegExp("(" + variants.map(esc).join("|") + ")", "gi");
   return snippet.split(re).filter(Boolean).map((part) => [part, variants.includes(part.replace(/台/g, "臺").toLowerCase())]);
+}
+
+/** Merge duplicate listings only when the evidence, date and validity agree.
+ * The same title may cover several different letters. */
+export function groupListings(hits: {r:InterpIdx;score:number}[]) {
+  const result: {r:InterpIdx; score:number; other:InterpIdx[]}[] = [];
+  const byKey = new Map<string,typeof result[number]>();
+  for (const hit of hits) {
+    const {r} = hit;
+    const key = JSON.stringify([r.no,r.s,r.d,r.c,r.v,r.kind,r.ag]);
+    const first = byKey.get(key);
+    if (first && r.no && r.c) first.other.push(r);
+    else {
+      const listing = {...hit,other:[] as InterpIdx[]};
+      result.push(listing);
+      byKey.set(key,listing);
+    }
+  }
+  return result;
 }

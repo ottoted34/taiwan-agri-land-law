@@ -2,6 +2,10 @@ name: afa-review
 on:
   workflow_dispatch:
     inputs:
+      leads_only:
+        type: boolean
+        description: 只追查地方公告、局處、公所及行政救濟入口的延伸資料
+        default: false
       departments:
         type: boolean
         description: 只查農業局處申辦頁及附件
@@ -17,7 +21,7 @@ permissions:
 jobs:
   candidates:
     needs: inventory
-    if: ${{ !cancelled() && !inputs.links_only && !inputs.departments }}
+    if: ${{ !cancelled() && !inputs.leads_only && !inputs.links_only && !inputs.departments }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -66,7 +70,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   inventory:
-    if: ${{ !inputs.departments }}
+    if: ${{ !inputs.departments && !inputs.leads_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -95,7 +99,7 @@ jobs:
             scripts/central.json
           retention-days: 30
   departments:
-    if: ${{ inputs.departments || !inputs.links_only }}
+    if: ${{ !inputs.leads_only && (inputs.departments || !inputs.links_only) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -116,4 +120,27 @@ jobs:
         with:
           name: departments
           path: scripts/departments.json
+          retention-days: 30
+  public-leads:
+    if: ${{ !inputs.links_only && !inputs.departments }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-chi-tra antiword
+          python -m pip install -r requirements.txt
+      - working-directory: scripts
+        run: python -m agrilaw.public_leads
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-leads
+          path: scripts/public-leads.json
           retention-days: 30

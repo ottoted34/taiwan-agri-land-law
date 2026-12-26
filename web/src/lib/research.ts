@@ -69,15 +69,27 @@ export function remedies(rows: InterpIdx[]) {
 
 // Keep exact legal citations and dates on the ordinary query path.
 export function questionWords(input:string) {
-  if (!/能否|可以|可否|能不能|是否|嗎|如何|怎麼|[?？]/.test(input) || /字第|第.+條|\d/.test(input)) return [];
+  if (!/能否|可以|可否|能不能|是否|嗎|如何|怎麼|怎樣|可不可以|要不要|有沒有|一小塊|只有部分|農地上放|得否|[?？]/.test(input)
+      || /字第|第.+條|\d{7}|\d+[./年-]\d+/.test(input)) return [];
   const f = facilities.find(x=>x.match.test(input));
-  if (!f) return [];
   const topics = [
-    ["廁所","衛生設備","衛浴","洗手間"],["鋪面","水泥","混凝土","硬鋪面"],
+    ["廁所","衛生設備","衛浴","洗手間"],["鋪面","水泥","混凝土","硬鋪面","柏油","鋪設"],
     ["貨車","卡車","車輛"],["外購","自產","原料來源"],["兩間","二間","重複申請","同一筆"],
     ["夾層","樓層","二樓"],["高度","層高"],["面積","坪數"],["住宿","居住","住宅"],
+    ["貨櫃","貨櫃屋","貨櫃箱"], ["農證","農用證","農業使用證明","作農業使用","農業使用認定"],
+    ["填土","回填","整地","農地改良"], ["圍牆","圍籬","鐵門","柵欄"], ["休耕","雜草","荒蕪","沒種","沒有種","未耕作","未實際","未種植"],
+    ["過期","到期","逾期","展延","失效","屆期","失其效力"], ["換申請人","更換申請人","變更申請人","變更起造人","起造人變更","變更名義"],
+    ["部分違規","一小塊","只有部分","部分面積","違規面積","部分違反","部分土地"], ["共有人","共有土地","持分","分管","應有部分"],
+    ["建照","建築執照","建造執照"], ["固定基礎","基座"], ["完工","報竣","竣工"], ["資材倉庫","農業資材室","資材室"],
+    ["農舍","農宅"], ["停車","停放","停車場"], ["增建","擴建","擴充"], ["變更用途","變更使用","改作"],
   ];
-  return [f.match.source.split("|"), ...topics.filter(g=>g.some(t=>input.includes(t)))];
+  const result = f ? [f.match.source.split("|")] : [];
+  for (const g of topics) {
+    if (g.some(t=>input.includes(t)) && !result.some(row=>row.some(x=>g.includes(x)))) result.push(g);
+  }
+  if (input.includes("違規")) result.push(["違規","違反使用","不符規定","違反規定","違法使用"]);
+  if (input.includes("容許") && !f) result.push(["容許使用","農業設施","農作產銷設施"]);
+  return result;
 }
 
 export function estimates(values: Record<string,string>) {
