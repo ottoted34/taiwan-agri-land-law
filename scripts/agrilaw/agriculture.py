@@ -26,7 +26,7 @@ FORMAT = re.compile(r"\b(pdf|odt|docx?|pptx)\b", re.I)
 TOKEN = re.compile(rf"[{SERIAL}]{{7,}}[A-Za-z]?")
 
 
-def attachments(doc, base):
+def attachments(doc, base, terms=()):
     host = urlsplit(base).netloc
     for a in doc.select("a[href]"):
         url = urljoin(base, a["href"]).split("#")[0]
@@ -34,6 +34,8 @@ def attachments(doc, base):
         if dest.scheme != "https" or dest.netloc not in (host, DOWNLOADS.get(host)):
             continue
         label = a.get_text(strip=True) + " " + a.get("title", "")
+        if terms and not any(term in label + unquote(url) for term in terms):
+            continue
         match = FORMAT.search(unquote(url) + " " + label)
         container = a.find_parent(["p", "li", "tr"])
         context = container.get_text(strip=True) if container else ""
@@ -111,7 +113,7 @@ def scan(client, sites, index, max_files=30):
                 rows.append(dict(source=root, error=f"請重新確認頁面是否仍含「{marker}」"))
                 continue
             rows.append(dict(source=root, method="html", **candidates(body, index)))
-            links = dict(attachments(doc, root))
+            links = dict(attachments(doc, root, item.get("attachment_terms", ())))
         except SourceError as exc:
             rows.append(dict(source=root, error=str(exc)))
             continue

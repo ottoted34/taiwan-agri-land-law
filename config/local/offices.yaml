@@ -1,0 +1,10 @@
+# 已核對 2026-12-26，公開頁面查核 51960416295。僅追查指定主題。
+NWT:
+  - title: 三峽區公所農業用地農業使用證明申請
+    url: https://www.sanxia.ntpc.gov.tw/home.jsp?id=add269b691849146&act=be4f48068b2b0031&dataserno=682f2fe2ab86c88634a0ab012565e7eb
+    marker: 分管契約範本
+    expected_files: 6
+    attachment_terms: [分管契約, 共有人違規切結書]
+  - title: 淡水區公所經建課
+    url: https://www.tamsui.ntpc.gov.tw/home.jsp?id=125502efd5fdec0e
+    marker: 農業用地

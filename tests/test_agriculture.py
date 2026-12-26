@@ -81,3 +81,20 @@ def test_review_keeps_attachments_without_requesting_root_twice():
     report = check(("TAO", root), (set(), set(), set()), client, 1)
     assert client.calls == [root, root + "case"]
     assert report["rows"][1]["references"]["農企字第1040210027號"] == "新線索"
+
+
+def test_office_review_only_follows_land_materials():
+    from agrilaw.public_leads import offices, follow
+    from agrilaw.html import soup
+    from agrilaw.paths import ROOT
+    from html import unescape
+
+    sanxia = next(o for o in offices().values() if "三峽" in o["title"])
+    component = ROOT / "web/src/components/SharedLand.tsx"
+    assert sanxia["url"] in unescape(component.read_text())
+    html = """<a href="/a.docx">共有人違規切結書</a><a href="/b.odt">分管契約範本</a>
+        <a href="/z.pdf">一般表單</a><a href="/z2.pdf">回饋金切結書</a>
+        <a href="/about">區公所介紹</a><a href="/rules">農業設施容許使用</a>"""
+    files = list(ag.attachments(soup(html), sanxia["url"], sanxia["attachment_terms"]))
+    assert [kind for _, kind in files] == ["docx", "odt"]
+    assert list(follow(html, sanxia["url"], office=True)) == ["https://www.sanxia.ntpc.gov.tw/rules"]

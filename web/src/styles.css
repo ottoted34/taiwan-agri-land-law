@@ -228,3 +228,5 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .shared-land input { display:block; width:100%; background:var(--surface); padding:8px; border:1px solid var(--line-strong); border-radius:6px; }
 .shared-land details { overflow-wrap:anywhere; }
 .shared-land .grid.cols-2 { grid-template-columns:repeat(auto-fit,minmax(min(100%, 310px),1fr)); }
+
+.shared-land .local-forms-title { margin: 18px 0 10px; }

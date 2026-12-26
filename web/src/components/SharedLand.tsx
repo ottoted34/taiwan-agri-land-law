@@ -38,6 +38,11 @@ export default function SharedLand() {
       <Link to={`/law/${rules.land}#a-6`}>認定辦法第 6 條第 6 款</Link>查核自己的應有部分。
       須不影響農業使用，且違規面積未大於違規共有人的應有部分面積。
       除第 7 條一般文件外，依<Link to={`/law/${rules.land}#a-8`}>第 8 條</Link>擇一檢附適用的證明。</p>
+    <div className="callout">
+      <strong>新北市三峽區公所官方表單</strong>　<a href="https://www.sanxia.ntpc.gov.tw/home.jsp?id=add269b691849146&amp;act=be4f48068b2b0031&amp;dataserno=682f2fe2ab86c88634a0ab012565e7eb" target="_blank" rel="noreferrer">前往公所下載頁 ↗</a>
+      <div className="small">請在「相關附件」找「5_分管契約範本」或「6_共有人違規切結書」，均提供 Word、ODT 和 PDF。其他地區請先確認受理機關的格式。</div>
+    </div>
+    <h3 className="local-forms-title">本站參考版（非官方）</h3>
     <div className="grid cols-2">
       <article>
         <h3>分管契約書圖</h3>
@@ -50,7 +55,7 @@ export default function SharedLand() {
         <Downloads name="違規使用共有人切結書" file="shared-declaration"/>
       </article>
     </div>
-    <p className="small"><strong>本站製作，非官方表格。</strong>送件前請向土地所在地受理機關確認指定格式及附件。</p>
+    <p className="small">送件前請向土地所在地受理機關確認附件與簽章要求。</p>
     <ShareCheck/>
     <details>
       <summary>全體簽署時，附圖要怎麼畫？</summary>
