@@ -98,3 +98,17 @@ def test_office_review_only_follows_land_materials():
     files = list(ag.attachments(soup(html), sanxia["url"], sanxia["attachment_terms"]))
     assert [kind for _, kind in files] == ["docx", "odt"]
     assert list(follow(html, sanxia["url"], office=True)) == ["https://www.sanxia.ntpc.gov.tw/rules"]
+
+
+def test_identify_promulgation_orders_without_hiding_other_letters(tmp_path):
+    import json
+    from agrilaw.public_leads import classify_notices
+    order = "農企字第1110013671號"
+    letter = "農企字第1040210027號"
+    law = {"id": "M0020022", "histories": [{"text": letter + "函及農企字第 1110013671 號令修正發布"},
+                                         {"text": letter + "函"}]}
+    (tmp_path / "law.json").write_text(json.dumps(law))
+    pages = [{"references": {order: "新線索", letter: "引文"}}, {"references": {order: "已收錄"}}]
+    classify_notices(pages, tmp_path)
+    assert pages[0] == {"references": {order: "法規沿革", letter: "引文"}, "law_ids": {order: ["M0020022"]}}
+    assert pages[1] == {"references": {order: "已收錄"}}

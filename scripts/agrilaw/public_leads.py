@@ -6,11 +6,11 @@ from pathlib import Path
 import re
 from urllib.parse import urljoin, urlsplit
 
-from .agriculture import FORMAT, inventory, scan
+from .agriculture import FORMAT, document_numbers, inventory, scan
 from .discovery import OTHER
 from .html import soup
 from .http import Client, SourceError
-from .paths import CONFIG
+from .paths import CONFIG, LAWS
 from .scope import has_fee
 from .source_links import TOPIC
 from .util import TW, load_yaml
@@ -79,6 +79,23 @@ def check(pair, index, client, week, office=None):
     return dict(code=code, root=url, links=urls, rows=rows)
 
 
+def classify_notices(pages, laws):
+    """Separate promulgation orders from letter leads, keeping the evidence in the report."""
+    orders = {}
+    for path in laws.glob("*.json"):
+        law = json.loads(path.read_text())
+        for entry in law.get("histories") or []:
+            text = entry.get("text", "")
+            for order in re.finditer(r"[^號，。；\n]{1,70}號\s*(?:令|公告)", text):
+                for no in document_numbers(order.group()):
+                    orders.setdefault(no, set()).add(law["id"])
+    for page in pages:
+        for no, state in page.get("references", {}).items():
+            if state != "已收錄" and no in orders:
+                page["references"][no] = "法規沿革"
+                page.setdefault("law_ids", {})[no] = sorted(orders[no])
+
+
 def main():
     index = inventory()
     office_sites = offices()
@@ -86,7 +103,6 @@ def main():
     week = (datetime.now(TW).date().toordinal() - 1) // 7
     with ThreadPoolExecutor(max_workers=5) as pool:
         reports = list(pool.map(lambda pair: check(pair, index, client, week, office_sites.get(pair)), dict.fromkeys(roots())))
-    Path("public-leads.json").write_text(json.dumps(reports, ensure_ascii=False, indent=2))
     for report in reports:
         office = office_sites.get((report["code"], report["root"]))
         if not office:
@@ -98,7 +114,10 @@ def main():
         level = "warning" if missing or "error" in report or any("error" in r for r in rows) else "notice"
         print(f"::{level}::{office['title']}，讀取 {html} 頁、{len(files)} 份附件")
     pages = [r for report in reports for r in report.get("rows", [])]
-    numbers = {no for r in pages for no, state in r.get("references", {}).items() if state != "已收錄"}
+    classify_notices(pages, LAWS)
+    Path("public-leads.json").write_text(json.dumps(reports, ensure_ascii=False, indent=2))
+    numbers = {no for r in pages for no, state in r.get("references", {}).items()
+               if state not in ("已收錄", "法規沿革")}
     failed = sum("error" in r for r in reports + pages)
     print(f"::notice::檢查 {len(reports)} 個入口，成功讀取 {sum('method' in p for p in pages)} 頁，"
           f"未能讀取 {failed} 項，待查字號 {len(numbers)} 件")
