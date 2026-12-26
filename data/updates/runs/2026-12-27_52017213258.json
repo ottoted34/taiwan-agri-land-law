@@ -1,0 +1,164 @@
+{
+ "run_id": "52017213258",
+ "mode": "weekly",
+ "started_at": "2026-12-27T06:20:13+08:00",
+ "sources": [
+  {
+   "source_id": "moj-law-api",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 27,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 2,
+   "notes": [
+    "本次資料集未比對到以下名稱，請核對官方資料：農業動力用電範圍及標準、農業技術密集或資本密集類目標準、都市計畫法臺灣省施行細則",
+    "資料集更新日期：{'law': '2026/12/18 上午 12:00:00', 'order': '2026/12/18 上午 12:00:00'}"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "rmis-laws",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 23,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 29,
+   "notes": [
+    "排除回饋金資料 1 筆"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "rmis-interpretations",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 1,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 193,
+   "notes": [
+    "列表頁數：174，本次讀取 174 頁、列表 1733 筆（不重複）",
+    "列表先排除回饋金資料 136 筆",
+    "rmis:52 官方導回列表，已核對法規對應函釋原文，農輔字第0920050505號，2003-05-07",
+    "明細擷取 17 筆",
+    "排除回饋金資料 17 筆"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "rmis-lawexp",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 0,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 23,
+   "notes": [
+    "排除回饋金資料 14 筆",
+    "官方列示關聯 3923 筆；本次新收錄僅見於法規對應頁之函釋 0 筆（官方頁面未載發文日期）"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "forest-interpretations",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 0,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 103,
+   "notes": [
+    "列表 103 頁，本次讀取 103 頁、1027 筆，符合收錄範圍 50 筆",
+    "與既有函釋（字號＋日期相同）合併為同一筆並加註來源：0 筆"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "talis-green-energy",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 0,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 19,
+   "notes": [
+    "列表 14 頁，本次讀取 14 頁、112 筆，符合收錄範圍 112 筆",
+    "排除回饋金資料 5 筆",
+    "與既有函釋（字號＋日期相同）合併為同一筆並加註來源：0 筆"
+   ],
+   "errors": []
+  },
+  {
+   "source_id": "local-taichung",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 6,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 64,
+   "notes": [],
+   "errors": []
+  },
+  {
+   "source_id": "course-summaries",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 50,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 0,
+   "notes": [],
+   "errors": []
+  }
+ ],
+ "events": [],
+ "deploy": "pending",
+ "postprocess": {
+  "interpretations_updated": 0,
+  "technical_updated": 0,
+  "validity_counts": {
+   "possibly_affected": 977,
+   "no_known_cessation": 3061,
+   "needs_review": 54,
+   "amended_by_later": 56
+  },
+  "relations_extracted": 6474,
+  "relations_official": 3923
+ },
+ "finished_at": "2026-12-27T06:33:54+08:00",
+ "result": "success_no_change"
+}
