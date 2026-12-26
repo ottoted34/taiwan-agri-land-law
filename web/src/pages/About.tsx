@@ -16,10 +16,12 @@ export default function About() {
     <section className="card" style={{ marginBottom: 14 }}>
       <h2>個人資料</h2>
       <p>本站不收集使用者個人資料，不使用追蹤或分析服務，搜尋於您的瀏覽器內執行。本站不收錄非公開申請案件、地籍個案資訊、內部公文或內部審查資料。</p>
+      <p>收藏、資料夾、比較選取、最近查閱的函釋與縣市偏好會存在本機。共用模式只記住分頁的開關，隱藏既有收藏，暫存內容於重新整理時捨棄。新分頁請再次確認。清除功能只移除本站儲存項目。</p>
+      <p>搜尋詞可能出現在網址與瀏覽紀錄。網站主機可收到連線資訊與文件請求，開啟外部網站或表單時適用該網站的政策。案件摘要不應包含姓名、電話、地址、身分證、地號或未公開資料。格式提醒無法辨識所有個資。離席請關閉分頁，依機關規定清理下載檔、剪貼簿和瀏覽紀錄。</p>
     </section>
     <section className="card">
       <h2>程式碼授權</h2>
-      <p>程式碼以 MIT 授權釋出。網站名稱、版面不使用任何政府機關標誌，以免誤認為官方網站。發現資料錯誤請至 <a href="https://github.com/ottoted34/taiwan-agri-land-law/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 回報，並附官方依據。</p>
+      <p>程式碼以 MIT 授權釋出。網站名稱、版面不使用任何政府機關標誌，以免誤認為官方網站。發現資料錯誤請至 <a href="./#/contribute" target="_blank" rel="noopener noreferrer">資料補正頁</a> 回報，並附官方依據。</p>
     </section>
   </article>;
 }

@@ -8,10 +8,12 @@ import { DISCLAIMER, ErrorBox, Loading, TypeTag, useAsync, ValidityTag } from ".
 
 const QUICK = ["農用證明", "部分面積", "休耕", "鋪設水泥", "容許使用", "經營計畫", "資材室", "農機具室", "溫室", "完工檢查", "廢止"];
 
+import { hasPrivateData, privateWarning } from "../lib/privacy";
+
 export default function Home() {
   const nav = useNavigate();
   const [feed, setFeed] = useState("最新函釋");
-  const {saved} = useShelf();
+  const {saved,county} = useShelf();
   const [q, setQ] = useState("");
   const m = useAsync(getManifest, []);
   const extra = useAsync(() => Promise.all([getInterps(), getLaws()]), []);
@@ -19,15 +21,21 @@ export default function Home() {
   const man = m.data;
   return <>
     <section className="hero">
+      <div className="desk-links">
+        <Link to="/desk">承辦專區與下載</Link><Link to="/forms">表件中心</Link>
+        <Link to="/quality">查核清單</Link>
+        {county&&<Link to="/regions">{county}規定</Link>}
+      </div>
       <h1>農地農用認定與農業設施容許使用</h1>
       <p className="muted" style={{ marginTop: 0 }}>用白話提問，或按發文字號、法規條號及日期查詢。</p>
-      <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }}>
+      <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(q))return; go(q); }}>
         <label htmlFor="q" className="sr-only">搜尋</label>
         <div className="searchbox">
           <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="輸入問題、關鍵字或函釋文號" autoFocus />
           <button className="btn" type="submit">搜尋</button>
         </div>
       </form>
+      {hasPrivateData(q) && <p role="alert" className="callout danger">{privateWarning}</p>}
       <div className="row examples"><span>試試看</span>{["農地鋪水泥能不能核發農證","資材室可以裝廁所嗎","容許過期怎麼辦"].map(t=><button key={t} onClick={()=>go(t)}>{t}？</button>)}</div>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
       <div className="grid cols-2 case-links">

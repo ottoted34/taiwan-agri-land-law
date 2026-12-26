@@ -107,3 +107,12 @@ export function estimates(values: Record<string,string>) {
     stock, difference: capacity && stock ? capacity-stock : undefined,
   };
 }
+
+// The user must establish the legally relevant denominator and exclusions first.
+export function facilityArea(base:string,existing:string,added:string){
+  const values=[base,existing,added];
+  if(values.some(v=>!/^\d{1,10}(?:\.\d{1,4})?$/.test(v)))return;
+  const [b,e,a]=values.map(v=>Math.round(Number(v)*10000));
+  if(!b)return;
+  return {total:(e+a)/10000,hectares:b/1e8,ratio:(e+a)*100/b,exceeds:e+a>b};
+}

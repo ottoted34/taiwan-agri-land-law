@@ -6,6 +6,26 @@
 
 > **非官方網站聲明**：本網站為非官方農業法規及技術資訊整理平台，並非農業部或其他政府機關官方網站。資料僅供檢索與研究參考，實際法律適用及行政處分仍應以主管機關現行正式資料與個案審認為準。
 
+[![測試](https://github.com/ottoted34/taiwan-agri-land-law/actions/workflows/tests.yml/badge.svg)](https://github.com/ottoted34/taiwan-agri-land-law/actions/workflows/tests.yml)
+[![部署](https://github.com/ottoted34/taiwan-agri-land-law/actions/workflows/deploy.yml/badge.svg)](https://github.com/ottoted34/taiwan-agri-land-law/actions/workflows/deploy.yml)
+[![授權 MIT](https://img.shields.io/badge/code-MIT-245a3a)](LICENSE)
+
+## 承辦同仁快速開始
+
+[承辦專區](https://ottoted34.github.io/taiwan-agri-land-law/#/desk) · [表件中心](https://ottoted34.github.io/taiwan-agri-land-law/#/forms) · [查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality) · [縣市比較](https://ottoted34.github.io/taiwan-agri-land-law/#/regions)
+
+| 要做的事 | 從這裡開始 |
+|---|---|
+| 查分管契約與違規切結 | [共有土地](https://ottoted34.github.io/taiwan-agri-land-law/#/land/shared) 的原函、官方下載頁及持分試算 |
+| 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
+| 辦新人訓練 | [一頁簡介](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
+| 導入內網或下載資料 | [離線版與 JSON 資料包](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)、[內網部署及 JSON v1](docs/deployment.md) |
+| 回報及維護 | [協作流程](CONTRIBUTING.md)、[資安通報](SECURITY.md)、[版本紀錄](CHANGELOG.md) |
+
+免登入，無需 API 金鑰。使用共用設備請先開啟共用電腦模式。請勿輸入地號、姓名或未公開公文。收錄範圍以公開來源為限，縣市目錄與申辦連結仍須查核適用性。
+
+![首頁提供農用認定、設施容許及函釋檢索](docs/home.png)
+
 ## 搜尋範例
 
 | 想查的資料 | 輸入範例 |
@@ -26,7 +46,7 @@ Municipal coverage currently includes Taichung. Check the original government do
 
 - [實務爭點庫](https://ottoted34.github.io/taiwan-agri-land-law/#/disputes) 分列農地認定與設施容許。可用白話提問、主旨、說明、文號或來源篩選函釋。
 - 主旨與內文中的文號可雙向查找。相似爭點與較晚函文分開呈現，另可比對法規版本。
-- [我的收藏](https://ottoted34.github.io/taiwan-agri-land-law/#/library) 支援分類、最近瀏覽、函釋與條文並列及 Word 匯出。紀錄保存在瀏覽器，無帳號同步。
+- [我的收藏](https://ottoted34.github.io/taiwan-agri-land-law/#/library) 支援分類、最近瀏覽、函釋與條文並列、Word、ODT 匯出及列印另存 PDF。紀錄保存在瀏覽器，無帳號同步。
 
 - 農地農用認定與農業設施容許使用專區，依問題查核條文及函釋
 - 法規、函釋交叉搜尋（關鍵字、發文字號、法規＋條號、民國／西元日期、同義詞）

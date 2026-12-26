@@ -1,3 +1,6 @@
+import RegionalTable from "../components/RegionalTable";
+import { useShelf } from "../lib/library";
+import { hasPrivateData, privateWarning } from "../lib/privacy";
 import { Link, useSearchParams } from "react-router-dom";
 import { ErrorBox, Loading, useAsync, CourseTag, ValidityTag, Pager } from "../components/ui";
 import { getManifest, getLaws, getInterps } from "../lib/data";
@@ -5,6 +8,7 @@ import { contains } from "../lib/research";
 import { letterDate, roc } from "../lib/text";
 
 export default function Regions() {
+  const {county:preferred}=useShelf();
   const [params,set] = useSearchParams();
   const {data,error} = useAsync(() => Promise.all([getManifest(), getLaws(), getInterps()]), []);
   if (error) return <ErrorBox msg={error}/>;
@@ -12,7 +16,7 @@ export default function Regions() {
   const [man,laws,rows] = data;
   const counties = man.counties || [];
   const area = params.get("area")?.replace("台", "臺");
-  const county = counties.find(c=>c.name===area) || counties[0];
+  const county = counties.find(c=>c.name===(area||preferred)) || counties[0];
   if (!county) return <p>尚未載入縣市清單。</p>;
   const q = params.get("q") || "";
   const active = county.name;
@@ -22,6 +26,7 @@ export default function Regions() {
   return <>
     <h1>縣市法規與相關公文</h1>
     <p>按所在地查看本站已收錄的地方規定，或至政府網站查找最新公告。公文依機關名稱、主旨與內文比對，可能提到其他縣市，亦可能引用改制前資料。</p>
+    <RegionalTable counties={counties} laws={laws} area={active}/>
     <p className="small muted">標有圓點的縣市另附修正公告或待查核的目錄。</p>
     <div className="county-list">{counties.map(c => <button key={c.name} className={c.name===active?"btn":"btn ghost"} aria-pressed={c.name===active} onClick={()=>set({area:c.name,q})}>{c.name}{!!(c.announcements?.length || c.directory?.length) && <span aria-label="有公告或目錄" title="有公告或目錄"> •</span>}</button>)}</div>
     <section className="card research-head">
@@ -59,7 +64,7 @@ export default function Regions() {
       </>}
     </section>
     <h2>提及{active}的函釋與摘錄（{refs.length}）</h2>
-    <div className="searchbox research-tools"><input aria-label="篩選地方相關公文" type="search" value={q} placeholder="查設施、文號或關鍵字" onChange={e=>set({area:active,q:e.target.value},{replace:true})}/></div>
+    <div className="searchbox research-tools"><input aria-label="篩選地方相關公文" type="search" value={q} placeholder="查設施、文號或關鍵字" onChange={e=>{if(hasPrivateData(e.target.value)){alert(privateWarning);return;} set({area:active,q:e.target.value},{replace:true});}}/></div>
     <div className="grid">{refs.slice((page-1)*10,page*10).map(r=><article className="card" key={r.id}>
       <div className="meta">{r.no} · {letterDate(r.d,r.yh)} <CourseTag fl={r.fl}/><ValidityTag status={r.v}/></div>
       <Link to={"/interp/"+r.id}>{r.s || r.no}</Link>

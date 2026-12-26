@@ -30,6 +30,8 @@ async function loadAll(archive: boolean) {
   return prepared;
 }
 
+import { hasPrivateData, privateWarning } from "../lib/privacy";
+
 export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
   const showTech = sp.get("type") === "tech";
@@ -93,13 +95,14 @@ export default function SearchPage() {
   return <>
     {showTech ? <><h1>技術書目備查</h1><p>此處僅查詢手動更新的出版品書目。<Link to="/search">返回法規與函釋搜尋</Link></p></> :
       <p className="row"><Link to="/land">農地農用認定</Link> · <Link to="/permit">農業設施容許使用</Link> · <Link to="/facilities">按設施分類查詢</Link></p>}
-    <form role="search" onSubmit={(e) => { e.preventDefault(); set("q", input.trim() || null); }} style={{ marginBottom: 12 }}>
+    <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(input))return; set("q", input.trim() || null); }} style={{ marginBottom: 12 }}>
       <div className="searchbox">
         <label htmlFor="sq" className="sr-only">搜尋</label>
         <input id="sq" value={input} onChange={(e) => setInput(e.target.value)} placeholder="關鍵字、發文字號、法規名稱＋條號、日期（115/7/28）" />
         <button className="btn">搜尋</button>
       </div>
     </form>
+      {hasPrivateData(input) && <p role="alert" className="callout danger">{privateWarning}</p>}
     {!showTech && /分管|切結|共有農地|共有土地|持分|違規面積/.test(q) && <p className="callout">
       <Link to="/land/shared">共有農地農用證明 · 分管契約書圖與違規切結書範本 →</Link>　Word、PDF 及持分面積試算
     </p>}

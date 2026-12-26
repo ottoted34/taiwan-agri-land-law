@@ -7,6 +7,7 @@ from .agencies import resolve
 from .relations import extract_refs, law_name_map, manual_entries
 from .store import Store
 from .util import load_yaml, normalize_docno, now_iso, read_json, sha256, write_json
+from .verification import reviews
 from .validity import cessation_signals, history_articles
 
 DERIVED = ("validity", "topics", "flags", "relations")
@@ -59,9 +60,7 @@ def postprocess() -> dict:
                 if t["id"] != r["id"] and (t.get("date") or "") <= (r.get("date") or "9999"):
                     signals.setdefault(t["id"], []).append({"by_id": r["id"], "by_docno": r["docno"], "by_date": r["date"],
                                                             "kind": s["kind"], "phrase": s["phrase"]})
-    manual_validity = {}
-    for v in man.get("validity") or []:
-        manual_validity[(normalize_docno(v["docno"]), v.get("date"))] = v
+    manual_validity = reviews(man.get("validity"))
 
     # --- amendment impact
     def law_amendments(lid: str) -> list[dict]:
@@ -106,10 +105,9 @@ def postprocess() -> dict:
                 s2.add(k)
                 imp_u.append(i)
         sig = signals.get(r["id"], [])
-        mv = manual_validity.get((r["docno"], r.get("date"))) or manual_validity.get((r["docno"], None))
+        mv = manual_validity.get((normalize_docno(r["docno"]), r.get("date")))
         if mv:
-            validity = {"status": mv["status"], "confirmed": True, "basis": [{"type": "manual", "text": mv.get("basis"),
-                        "evidence": mv.get("evidence"), "by": mv.get("confirmed_by"), "at": mv.get("confirmed_at")}]}
+            validity = mv
         elif any(s["kind"] == "cease" for s in sig):
             validity = {"status": "needs_review", "confirmed": False,
                         "basis": [{"type": "cessation_signal", **s} for s in sig]}

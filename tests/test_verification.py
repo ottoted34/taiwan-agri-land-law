@@ -1,0 +1,33 @@
+import pytest
+from agrilaw.verification import annotate, reviews
+
+
+def row(i, content="", kind="published"):
+    return dict(id=str(i), no=f"農企字第110000000{i}號", d=None, yh=2021, s="", c=content,
+                rel=[["M0020015", None, "official"]], fl=[], kind=kind)
+
+
+def test_dating_never_overwrites_and_excludes_unreliable_matches():
+    target = row(1)
+    cite = "110年３月2日農企字第 1100000001號"
+    annotate([target, row(2, cite), row(3, cite.replace("３", "2"), "excerpt"),
+              row(4, cite.replace("３月2", "2月30"))])
+    assert target["d"] is None and target["priority"]
+    assert target["dating"] == {"conflict": False, "evidence": [{"date": "2021-03-02", "sources": ["2"]}]}
+    annotate([target, row(2, cite), row(4, cite.replace("３", "2"))])
+    assert target["dating"]["conflict"]
+    duplicate = row(1)
+    annotate([row(1), duplicate, row(2, cite)])
+    assert "dating" not in duplicate
+
+
+def test_review_requires_independent_evidence_and_distinct_accounts():
+    v = dict(docno="農企字第1100000001號", date="2021-03-02", status="ceased", basis="測試",
+             evidence="https://www.moa.gov.tw/", confirmed_at="2026-01-01", reviewed_at="2026-02-01",
+             confirmed_by="a", reviewed_by="b")
+    assert list(reviews([v]).values())[0]["confirmed"]
+    for change in [dict(reviewed_by="A"), dict(evidence="https://gov.tw.example.com"), dict(date=None)]:
+        with pytest.raises(ValueError):
+            reviews([{**v, **change}])
+    with pytest.raises(ValueError):
+        reviews([v, v])

@@ -1,6 +1,7 @@
 export type Article = [key: string, label: string | null, chapter: string | null, text: string];
 export interface LawIdx { id: string; n: string; lv: string; st: string; md: string | null; tp: string[]; core: boolean; src: string; a: Article[]; h?: [string, string][]; u?: string | null; cty?: string | null; scn?: string[] }
 export interface InterpIdx {
+  priority?:boolean; verified?:boolean; dating?: { conflict:boolean; evidence:{date:string;sources:string[]}[] };
   seen?: string; refs?: string[]; afa_refs?: string[];
   kind?: "official" | "published" | "excerpt" | "number" | "unknown";
   courses?: string[]; citation_pdf?: string;

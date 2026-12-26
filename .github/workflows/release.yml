@@ -1,0 +1,49 @@
+name: release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "50 21 1 * *"
+permissions:
+  contents: read
+concurrency:
+  group: publish-snapshot
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/test_verification.py tests/test_rules.py -q
+      - working-directory: scripts
+        run: python -m agrilaw.cli build
+      - working-directory: web
+        run: npm ci && npm test && npm run build
+      - run: python scripts/package_release.py release
+      - name: Test the unpacked HTML without a network
+        run: |
+          pip install playwright
+          unzip -q release/agri-offline.zip -d "$RUNNER_TEMP/offline"
+          python scripts/tools/check_offline.py "$RUNNER_TEMP/offline"
+      - name: Publish dated snapshot without overwriting older editions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day=$(TZ=Asia/Taipei date +%F)
+          tag="snapshot-$day-$GITHUB_RUN_NUMBER"
+          cd release
+          sha256sum -c SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --latest \
+            --title "農地法規函釋知識庫 · $day" \
+            --notes "離線版請完整解壓 agri-offline.zip 後開啟 offline.html。資料交換請取 agri-json.zip。SHA256SUMS 供核對下載完整性。此為非官方快照，引用前請向原機關查證。" \
+            agri-offline.zip agri-json.zip SHA256SUMS

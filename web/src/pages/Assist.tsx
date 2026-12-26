@@ -1,9 +1,11 @@
+import { useShelf, updateShelf } from "../lib/library";
+import { hasPrivateData, privateWarning } from "../lib/privacy";
 import { getFocus, titles, type Focus } from "../lib/review";
 import Worksheet from "../components/Worksheet";
 import { useDeferredValue, useMemo, useState } from "react";
 import { facilities } from "../lib/research";
 import { Link, useSearchParams } from "react-router-dom";
-import { getInterps, getLaws, getManifest } from "../lib/data";
+import { website, getInterps, getLaws, getManifest } from "../lib/data";
 import { CountySelect, countyInfo, LocalTag } from "../components/county";
 import { buildAssistReport, prepAssistCorpus, type AssistCorpus } from "../lib/assist";
 import { articleAnchor, articleName, roc, rocToIso } from "../lib/text";
@@ -22,8 +24,8 @@ export default function Assist() {
   const [facts, setFacts] = useState(() => facilities.find((x) => x.id === params.get("facility"))?.name || "");
   const deferredFacts = useDeferredValue(facts);
   const [caseDate, setCaseDate] = useState("");
-  const [county, setCounty] = useState(() => { try { return localStorage.getItem("assist-county") || ""; } catch { return ""; } });
-  const pickCounty = (c: string) => { setCounty(c); try { localStorage.setItem("assist-county", c); } catch { /* storage unavailable */ } };
+  const {county=""}=useShelf();
+  const pickCounty=(county:string)=>updateShelf({county});
 
   const corpus = useMemo(
     () => (d.data ? prepAssistCorpus(d.data[1], d.data[2]) : null),
@@ -37,13 +39,13 @@ export default function Assist() {
   return <>
     <h1>案件審查輔助</h1>
     <div className="callout danger" style={{ marginBottom: 14 }}><strong>重要說明</strong>：本工具依您輸入的案件事實，以「檢索＋規則」列出可能適用的法規與協助判斷之資料，<strong>不是 AI 法律分析，不提供准駁結論</strong>，
-      不能取代權責機關之審查，請依現行法規、官方附表及個案事實查證後使用。請勿輸入民眾姓名、身分證字號、地號等個人資料（本頁資料僅在您的瀏覽器處理，不會傳送或儲存）。</div>
+      不能取代權責機關之審查，請依現行法規、官方附表及個案事實查證後使用。請勿輸入民眾姓名、身分證字號、地號等個人資料（案件事實僅於瀏覽器內處理，縣市偏好會依模式儲存）。</div>
     <div className="card" style={{ marginBottom: 14 }}>
       {focus ? <p className="row">查核主題　<Link to={"/" + focus.area + "/" + focus.issue.id}>{titles[focus.area]} · {focus.issue.name}</Link>
         <button className="chip" onClick={() => { const next = new URLSearchParams(params); next.delete("issue"); setParams(next); }}>移除主題</button></p> :
         <p className="row">從疑義帶入查核清單　<Link to="/land">農地認定</Link>　<Link to="/permit">設施容許</Link></p>}
       <strong>案件事實</strong>
-      <textarea className="case" value={facts} onChange={(e) => setFacts(e.target.value)} placeholder="例：申請人於一般農業區農牧用地種植芒果約0.5公頃，申請設置農業資材室，擬存放肥料、套袋及噴藥器具；現場有部分水泥鋪面……（請勿輸入個人資料）" />
+      <textarea aria-label="案件事實" autoComplete="off" spellCheck={false} className="case" value={facts} onChange={(e) => setFacts(e.target.value)} placeholder="例：申請人於一般農業區農牧用地種植芒果約0.5公頃，申請設置農業資材室，擬存放肥料、套袋及噴藥器具；現場有部分水泥鋪面……（請勿輸入個人資料）" />
       <div className="small muted" style={{ margin: "4px 0 6px" }}>常見主題（點選加入事實欄，也可直接自行描述）：</div>
       <div className="chips">{HINTS.map((k) => <button key={k} className="chip" onClick={() => add(k)}>{k}</button>)}</div>
       <div className="row" style={{ marginTop: 10, gap: 16 }}>
@@ -53,7 +55,7 @@ export default function Assist() {
         {caseDate && !rocToIso(caseDate) && <span className="small" style={{ color: "var(--danger)" }}>日期格式無法辨識</span>}
       </div>
     </div>
-    {!focus && deferredFacts.trim().length < 2
+    {hasPrivateData(facts) || hasPrivateData(deferredFacts) ? <p className="callout danger" role="alert">{privateWarning} 已暫停產生草稿。</p> : !focus && deferredFacts.trim().length < 2
       ? <p className="muted">請先輸入案件事實，系統會依內容判斷相關主題，列出可能適用的法規條文與協助判斷之資料。</p>
       : <Report facts={deferredFacts} caseDate={rocToIso(caseDate)} county={county} man={man} corpus={corpus} focus={focus} />}
   </>;
@@ -66,10 +68,11 @@ function Report({ facts, caseDate, county, man, corpus, focus }: { facts: string
     <p className="small muted" style={{ marginTop: 0 }}>{focus && <strong>{focus.issue.question}　</strong>}辨識到的主題：{r.matched.length ? r.matched.map((s) => <span key={s.id} className="tag neutral" style={{ marginRight: 4 }}>{s.title}</span>) : focus ? "可再補充現場事實" : "（未辨識到特定主題，以下依事實文字檢索；可補充設施名稱、使用情形等描述）"}
       {r.factKeywords.length > 0 && <> ｜ 關鍵詞：{r.factKeywords.join("、")}</>}｜資料版本 {man.built_at.slice(0, 10)}</p>
 
-    <Worksheet facts={facts} county={county} questions={r.openQuestions} citations={uniq([
-      ...r.articles.flatMap(({ law, items }) => items.map((a) => law.n + " " + (a[1] || articleName(a[0])))),
-      ...r.interps.filter(({ x }) => x.no && x.d && !x.fl.includes("course_summary") && x.v === "no_known_cessation")
-        .map(({ x }) => [x.ag, roc(x.d, true), x.no].join(" ")),
+    <p className="row"><Link to="/forms">查表件及參考工作紙</Link><Link to="/regions">查地方規定</Link></p>
+    <Worksheet version={man.built_at} caseDate={caseDate} facts={facts} county={county} questions={r.openQuestions} citations={uniq([
+      ...r.articles.flatMap(({ law, items }) => items.map((a) => law.n + " " + (a[1] || articleName(a[0]))+" · 修正 "+roc(law.md)+" "+(law.u || website+"#/law/"+law.id))),
+      ...r.interps.filter(({ x }) => x.no && x.d && x.c && !x.fl.includes("source_missing") && !x.fl.includes("course_summary") && x.v === "no_known_cessation")
+        .map(({ x }) => [x.ag?.includes("推定") ? "機關待核" : x.ag, roc(x.d, true), x.no, website+"#/interp/"+x.id].join(" ")),
     ])} />
     <h2>一、可能適用的法規條文 <TypeTag kind="law" /></h2>
     {!county && <p className="small muted">未選擇縣市：僅列出全國性法規。選擇縣市可一併列出該縣市地方規定。</p>}

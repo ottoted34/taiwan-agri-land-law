@@ -1,3 +1,8 @@
+import Desk from "./pages/Desk";
+import Forms from "./pages/Forms";
+import Quality from "./pages/Quality";
+import Contribute from "./pages/Contribute";
+import { Privacy } from "./components/Privacy";
 import Disputes from "./pages/Disputes";
 import Library from "./pages/Library";
 import { SelectionBar } from "./components/LibraryTools";
@@ -24,7 +29,7 @@ import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
   ["/land", "農地認定"], ["/permit", "設施容許"], ["/search", "搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"],
-  ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/guide", "使用說明"],
+  ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/desk", "承辦專區"],
 ];
 
 export default function App() {
@@ -34,8 +39,8 @@ export default function App() {
   useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
   useEffect(() => { if (loc.pathname === "/search") window.scrollTo(0, 0); }, [loc.pathname, loc.search]);
   return <>
-    <a className="skip" href="#content">跳到主要內容</a>
-    <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link></div>
+    <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();}}>跳到主要內容</a>
+    <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
     <header className="site">
       <div className="site-inner">
         <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋知識庫<small>Taiwan Agricultural Land Law &amp; Knowledge Hub</small></span></Link>
@@ -49,12 +54,17 @@ export default function App() {
         </nav>
       </div>
     </header>
-    <main id="content">
+    <main id="content" tabIndex={-1}>
+      {window.agriOffline && <p className="callout">離線快照 · {String((window.agriOffline["manifest.json"] as {built_at:string}).built_at).slice(0,10)}　外部連結與最新資料需要網路。</p>}
       {loc.pathname !== "/library" && <SelectionBar/>}
       <Routes>
+        <Route path="/desk" element={<Desk />} />
+        <Route path="/forms" element={<Forms />} />
+        <Route path="/quality" element={<Quality />} />
+        <Route path="/contribute" element={<Contribute />} />
         <Route path="/disputes" element={<Disputes />} />
         <Route path="/library" element={<Library />} />
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home key={loc.state?.reset} />} />
         <Route path="/land/:id?" element={<Review area="land" />} />
         <Route path="/permit/:id?" element={<Review area="permit" />} />
         <Route path="/facilities/:id?" element={<Facilities />} />
@@ -78,6 +88,7 @@ export default function App() {
     <footer className="site"><div className="inner">
       <p style={{ marginTop: 0 }}><strong>非官方網站聲明：</strong>{DISCLAIMER}</p>
       <p className="row" style={{ gap: 16 }}><Link to="/about">聲明及資料授權</Link><Link to="/sources">資料來源與涵蓋範圍</Link>
+        <Link to="/desk">承辦專區與下載</Link><Link to="/guide">使用說明</Link><Link to="/contribute">補充與勘誤</Link>
         <Link to="/search?type=tech">技術書目備查</Link>
         <a href="https://github.com/ottoted34/taiwan-agri-land-law" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a></p>
     </div></footer>

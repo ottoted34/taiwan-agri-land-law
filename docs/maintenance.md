@@ -188,3 +188,11 @@ python -m agrilaw.private_review /path/to/letter.pdf /path/to/letter.docx
 
 - `config/local/offices.yaml` 列出經公開頁面核對的區公所入口。三峽區公所申請頁只追分管契約及共有人違規切結，預期六份附件。淡水區公所經建課輪查農用證明與容許使用等問答。
 - 在 `afa-review` 工作的 `public-leads` 摘要查看公所讀取頁數及附件數。附件數不足、網頁失聯或無法解析時會提出警告，請核對公所原始下載頁。公所表單僅供地方申辦參考。
+
+## 公開專案的儲存庫設定
+
+使用有管理權限的 GitHub CLI 執行 `python scripts/tools/setup_public_repo.py` 預覽，確認後以 `python scripts/tools/setup_public_repo.py --apply` 套用。只填空白的簡介與首頁，合併主題標籤，開啟 Discussions、私人弱點通報及 main 禁止刪除和強制推送。保留資料同步流程的正常推送。私人通報啟用前請遵循 SECURITY.md 的替代方式。整合用權杖即使能推送程式，也可能沒有儲存庫設定權限。
+
+每月發行前檢查來源同步狀態、部署與離線驗證。失敗可重跑 release。已完成發行後要修正檔案，請由修正後的 main 另開一次工作流程，保留可稽核版本。若涉及個資，請先依 SECURITY.md 限制散布。
+
+Google 表單目前沿用地方規定欄位。若表單擁有者要擴大受理，建議先加資料類型、文號或標題、公開網址、日期、頁碼及差異說明、無個資確認。縣市僅於地方資料必填，不要開啟檔案上傳。測試後再公告各類別已開放。

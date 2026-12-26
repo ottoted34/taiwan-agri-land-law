@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 export default function Guide() {
   return <article style={{ maxWidth: 860 }}>
     <h1>使用說明</h1>
+    <p><Link to="/desk">承辦操作手冊、新人訓練及離線下載</Link>　<Link to="/forms">表件中心</Link></p>
     <section className="card" style={{ marginBottom: 14 }}>
       <h2>找函釋與整理案件</h2>
       <ol>
         <li>試搜<Link to="/search?type=interp&q=容許過期怎麼辦">容許過期怎麼辦</Link>，查看拆出的延伸詞，或到<Link to="/disputes">實務爭點庫</Link>選擇情境。不同用語只供延伸檢索，法律效果仍須個別判斷。</li>
         <li>在函釋範圍選主旨、說明或文號。說明指本站收錄的內文，可能含重列的主旨。若要找引用某函的其他公文，可點「相關函釋」查看雙向引用和法規版本。</li>
         <li>按「收藏」，到<Link to="/library">我的收藏</Link>點「移至資料夾」，輸入新名稱即可分類。函釋頁面會留下最近 50 筆瀏覽紀錄，可暫停或清除。</li>
-        <li>函釋和法條都可按「選取比較／匯出」，點畫面上方的已選筆數即可並排閱讀、下載 Word。匯出含收錄內容及來源，使用前請核對原文。這些選項只儲存在這個瀏覽器。</li>
+        <li>函釋和法條都可按「選取比較／匯出」，點畫面上方的已選筆數即可並排閱讀、下載 Word、ODT 或列印另存 PDF。匯出含收錄內容及來源，使用前請核對原文。這些選項只儲存在這個瀏覽器。</li>
         <li>首頁「最新函釋」按發文日排列，「最新補收」按首次收錄時間排列，兩者均不含課程摘錄。官方系統轉載可能未附原始公文，僅見文號或課程摘錄須另查原函。</li>
       </ol>
       <h2>搜尋方式</h2>

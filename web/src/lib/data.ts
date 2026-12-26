@@ -1,9 +1,19 @@
 import type { InterpDetail, InterpIdx, LawDetail, LawIdx, LawVersion, Manifest, TechIdx } from "./types";
 
+declare global {
+  interface Window { agriOffline?: Record<string,unknown> }
+}
+export const website="https://ottoted34.github.io/taiwan-agri-land-law/";
 const cache = new Map<string, Promise<unknown>>();
 export const base = "./data/";
 
 export function load<T>(path: string): Promise<T> {
+  if (window.agriOffline) {
+    const key=decodeURIComponent(path);
+    return Object.hasOwnProperty.call(window.agriOffline,key)
+      ? Promise.resolve(window.agriOffline[key] as T)
+      : Promise.reject(new Error("離線資料包未收錄此文件"));
+  }
   if (!cache.has(path)) {
     const p = fetch(base + path, { cache: "no-cache" }).then((r) => {
       if (!r.ok) throw new Error(`無法載入資料（${r.status}）：${path}`);

@@ -1,3 +1,4 @@
+import { Timeline } from "../components/Timeline";
 import { useEffect } from "react";
 import { visit } from "../lib/library";
 import { LetterTools } from "../components/LibraryTools";
@@ -50,6 +51,7 @@ export default function InterpPage() {
         內容摘自農業部所屬機關教育訓練資料（見下方備註），可能是摘要或其他函釋之引述；本站尚未取得官方原文。請勿逕予引用，應先向發文機關取得原文核對字號、日期與全文。</div>}
       {r.source_missing_since && <div className="callout danger" style={{ marginBottom: 12 }}>官方來源自 {dt(r.source_missing_since)} 起已查無此筆，可能已下架、搬移或停止適用，請向主管機關確認。本站保留歷史紀錄供查考。</div>}
       <ValidityBox v={v} man={man.validity_labels} lawNames={man.law_names} />
+      {indexed && all.data && <Timeline r={r} item={indexed} rows={all.data}/>}
       <Section title="內容">
         <div className="doc">{r.content || "（官方系統未提供內容）"}</div>
         {r.memo && <p className="small"><strong>備註：</strong>{r.memo}</p>}
@@ -86,7 +88,7 @@ function ValidityBox({ v, man, lawNames }: { v: { status: string; confirmed: boo
       {b.type === "law_amendment" && <>所涉 <Link to={`/law/${b.law_id}${b.article ? "#" + articleAnchor(String(b.article)) : ""}`}>{lawNames[String(b.law_id)] || String(b.law_name)}{b.article ? " " + articleName(String(b.article)) : ""}</Link> 於 {roc(String(b.amended_on), true)} 修正（{String(b.history)}），晚於本函發文日，適用前請確認修正內容。 <Link to={`/law/${b.law_id}/compare`}>查看可比對版本</Link></>}
       {b.type === "cessation_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 提及停止／不再適用本函：「{String(b.phrase).slice(0, 120)}」</>}
       {b.type === "amend_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 可能補充或變更本函：「{String(b.phrase).slice(0, 120)}」</>}
-      {b.type === "manual" && <>人工查核：{String(b.text || "")} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}
+      {b.type === "manual" && <>初核 {String(b.by)}（{String(b.at)}）及複核 {String(b.reviewed_by)}（{String(b.reviewed_at)}） · {String(b.text || "")} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}
     </li>)}</ul>}
     {v.notes?.map((n) => <p key={n} className="small" style={{ margin: "4px 0 0" }}>{n}</p>)}
   </div>;

@@ -6,3 +6,5 @@ relations: []
 #   status: no_known_cessation | ceased | revoked | amended_by_later | possibly_affected | needs_review
 #   - {docno: ..., date: YYYY-MM-DD, status: ceased, basis: 農業部XXX字第XXX號函, evidence: URL, confirmed_by: ..., confirmed_at: ...}
 validity: []
+# 效力判讀須兩人複核，上述格式另須 reviewed_by、reviewed_at，證據限 HTTPS 政府網域。
+# 請採用已同意公開的維護帳號，日期填 YYYY-MM-DD。見 CONTRIBUTING.md。

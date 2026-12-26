@@ -9,11 +9,12 @@ from urllib.parse import urljoin
 from datetime import datetime, timedelta
 
 from . import paths
+from .verification import annotate, reviews
 from .citation_index import add_links, source_kind
 from .agencies import registry
-from .relations import law_name_map
+from .relations import law_name_map, manual_entries
 from .store import Store
-from .util import TW, load_yaml, now_iso, read_json, write_json
+from .util import TW, load_yaml, normalize_docno, now_iso, read_json, write_json
 from .validity import STATUS_LABELS
 
 
@@ -64,11 +65,21 @@ def build() -> dict:
     course_path = paths.CONFIG / "relations" / "course_summaries.yaml"
     lectures = {(r["docno"], r.get("date")): r["course"]
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
+    checked = reviews(manual_entries().get("validity"))
+    pending = set(checked)
     for r in interps:
+        key = (normalize_docno(r["docno"]), r.get("date"))
+        if key in checked:
+            if key not in pending:
+                raise ValueError("複核文號與日期對應多筆公文")
+            r["validity"] = checked[key]
+            pending.remove(key)
+        elif (r.get("validity") or {}).get("confirmed"):
+            raise ValueError("人工查核紀錄已移除，請重算衍生資料")
         rel = [[x["law_id"], x.get("article"), x["kind"]] for x in r.get("relations", [])]
         it_index.append({"id": r["id"], "no": r["docno"], "d": r.get("date"), "ag": r.get("agency_text") or r.get("historical_name") or "",
                          "agid": r.get("agency_id"), "h": bool(r.get("is_historical")), "cat": r.get("category"),
-                         "seen": r.get("first_seen"), "kind": source_kind(r),
+                         "verified": key in checked, "seen": r.get("first_seen"), "kind": source_kind(r),
                          "s": r.get("subject") or "", "c": r.get("content") or "", "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
         for source in r.get("sources", []):
@@ -82,6 +93,9 @@ def build() -> dict:
             "id", "docno", "date", "date_text", "agency_text", "agency_id", "agency_name", "historical_name", "is_historical",
             "category", "subject", "content", "memo", "sources", "validity", "topics", "flags", "relations", "first_seen",
             "last_synced", "version", "history", "source_missing_since", "year_hint")}, compact=True)
+    if pending:
+        raise ValueError(f"複核資料無法對應原函 {pending}")
+    annotate(it_index)
     add_links(it_index)
     write_json(out / "search-interps.json", it_index, compact=True)
 
@@ -136,6 +150,27 @@ def build() -> dict:
         "counties": county_summary(laws),
     }
     write_json(out / "manifest.json", manifest, compact=True)
+    # Stable, read-only JSON interface. All resource paths are relative to the catalog.
+    write_json(out / "api/v1/index.json", {
+        "version": 1, "built_at": manifest["built_at"], "git_sha": manifest["git_sha"],
+        "counts": counts, "resources": {
+            "manifest": "../../manifest.json", "sources": "../../sources.json",
+            "laws": "../../search-laws.json", "letters": "../../search-interps.json",
+            "law": "../../laws/{id}.json", "letter": "../../interps/{id}.json",
+            "revision": "../../versions/{law_id}/{version_id}.json",
+        }, "schema": "letters.schema.json",
+        "notice": "非官方資料。效力及引文日期須查閱原文及後續修正。"
+    })
+    write_json(out / "api/v1/letters.schema.json", {
+        "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "array",
+        "items": {"type": "object", "required": ["id", "no", "d", "v", "fl", "kind", "verified", "priority"],
+                  "properties": {
+                      **{k: {"type": "string"} for k in ("id", "no", "s", "c", "ag", "kind", "v")},
+                      "d": {"type": ["string", "null"], "format": "date"},
+                      "fl": {"type": "array", "items": {"type": "string"}},
+                      "priority": {"type": "boolean"}, "verified": {"type": "boolean"},
+                      "dating": {"type": "object", "required": ["conflict", "evidence"]}}}
+    })
     return {"out": str(out), **counts}
 
 

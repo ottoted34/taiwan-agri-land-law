@@ -1,3 +1,4 @@
+import { evidence } from "../lib/forms";
 import SharedLand from "../components/SharedLand";
 import { LetterTools } from "../components/LibraryTools";
 import { useMemo, useState } from "react";
@@ -37,10 +38,12 @@ export default function Review({ area }: { area: Area }) {
     <div className="grid review-grid" key={area + issue.id}>
       <section className="card research-head">
         <h2>{point && <>{point.label} · </>}{issue.question}</h2>
+        <div className="callout info small"><strong>建議比對</strong>　{evidence[issue.id][0]}<br/>{evidence[issue.id][1]}</div>
         <ol>{issue.checks.map(check => <li key={check}>{check}</li>)}</ol>
         <div className="row">
           <Link className="btn small" to={"/assist?issue=" + issue.id}>帶入案件審查</Link>
           <CopyButton label="複製查核清單" text={[point?.label || issue.name, issue.question, ...issue.checks.map(c => "□ " + c), location.href].join("\n")} />
+          <Link className="small" to={"/forms?area="+area}>查表件</Link>
           <Link className="small" to="/regions">查縣市規定</Link>
         </div>
       </section>
