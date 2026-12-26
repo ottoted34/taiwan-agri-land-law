@@ -1,54 +1,60 @@
 {
- "run": "51966944112",
+ "run": "52027150008",
  "counties": {
-  "LIE": {
+  "TXG": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {
+    "GL003675": "same"
+   }
+  },
+  "TPE": {
    "checked": "2026-12-27",
    "status": "read",
    "texts": {}
   },
-  "TTT": {
-   "checked": "2026-12-27",
-   "status": "unavailable",
-   "texts": {}
-  },
-  "PEN": {
-   "checked": "2026-12-27",
-   "status": "unavailable",
-   "texts": {}
-  },
-  "KIN": {
+  "NWT": {
    "checked": "2026-12-27",
    "status": "read",
    "texts": {}
   },
-  "PIF": {
+  "TAO": {
    "checked": "2026-12-27",
    "status": "unavailable",
    "texts": {}
   },
-  "ILA": {
+  "TNN": {
    "checked": "2026-12-27",
-   "status": "unavailable",
+   "status": "read",
+   "texts": {
+    "GL000883": "same",
+    "FL061559": "same",
+    "GL000748": "same"
+   }
+  },
+  "KHH": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {
+    "GL000416": "same",
+    "GL002111": "same",
+    "GL000979": "same",
+    "GL000454": "same"
+   }
+  },
+  "KEE": {
+   "checked": "2026-12-27",
+   "status": "certificate",
    "texts": {}
   },
-  "HUA": {
-   "checked": "2026-12-27",
-   "status": "timeout",
-   "texts": {}
-  },
-  "NAN": {
+  "HSZ": {
    "checked": "2026-12-27",
    "status": "read",
    "texts": {}
   },
-  "YUN": {
+  "CYI": {
    "checked": "2026-12-27",
-   "status": "forbidden",
-   "texts": {}
-  },
-  "CYQ": {
-   "checked": "2026-12-27",
-   "status": "timeout",
+   "status": "read",
    "texts": {}
   },
   "HSQ": {
@@ -66,49 +72,54 @@
    "status": "robots",
    "texts": {}
   },
-  "KEE": {
-   "checked": "2026-12-27",
-   "status": "certificate",
-   "texts": {}
-  },
-  "HSZ": {
-   "checked": "2026-12-27",
-   "status": "read",
-   "texts": {}
-  },
-  "CYI": {
-   "checked": "2026-12-27",
-   "status": "read",
-   "texts": {}
-  },
-  "TAO": {
+  "NAN": {
    "checked": "2026-12-27",
    "status": "unavailable",
    "texts": {}
   },
-  "TNN": {
+  "YUN": {
+   "checked": "2026-12-27",
+   "status": "forbidden",
+   "texts": {}
+  },
+  "CYQ": {
+   "checked": "2026-12-27",
+   "status": "timeout",
+   "texts": {}
+  },
+  "PIF": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "ILA": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "HUA": {
+   "checked": "2026-12-27",
+   "status": "timeout",
+   "texts": {}
+  },
+  "TTT": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "PEN": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "KIN": {
    "checked": "2026-12-27",
    "status": "read",
    "texts": {}
   },
-  "KHH": {
+  "LIE": {
    "checked": "2026-12-27",
-   "status": "read",
-   "texts": {}
-  },
-  "TXG": {
-   "checked": "2026-12-27",
-   "status": "read",
-   "texts": {}
-  },
-  "TPE": {
-   "checked": "2026-12-27",
-   "status": "read",
-   "texts": {}
-  },
-  "NWT": {
-   "checked": "2026-12-27",
-   "status": "read",
+   "status": "unavailable",
    "texts": {}
   }
  }
