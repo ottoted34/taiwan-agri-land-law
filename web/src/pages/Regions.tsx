@@ -1,4 +1,6 @@
-import { LocalFinder, LocalRecord, scanStatus } from "../components/LocalTexts";
+import Exports from "../components/Exports";
+import { regionalSheet, scanStatus } from "../lib/regional";
+import { LocalFinder, LocalRecord } from "../components/LocalTexts";
 import RegionalTable from "../components/RegionalTable";
 import { useShelf } from "../lib/library";
 import { hasPrivateData, privateWarning } from "../lib/privacy";
@@ -29,6 +31,14 @@ export default function Regions() {
     <p>按所在地查看本站已收錄的地方規定，或至政府網站查找最新公告。公文依機關名稱、主旨與內文比對，可能提到其他縣市，亦可能引用改制前資料。</p>
     <RegionalTable counties={counties} laws={laws} area={active}/>
     <LocalFinder counties={counties} key={params.get("text")||""}/>
+    <details className="card research-head">
+      <summary>下載地方規定查核表（{active}或全部縣市）</summary>
+      <p className="small">每縣市列出官方入口、已收錄法規、待核項目、申辦連結及核對欄。找不到資料時，請向主管機關查詢。</p>
+      <h3>{active}</h3>
+      <Exports name={active+"地方規定查核表"} entries={[regionalSheet(county,laws)]} version={man.built_at}/>
+      <h3>全部 {counties.length} 縣市</h3>
+      <Exports name="各縣市地方規定查核表" entries={counties.map(c=>regionalSheet(c,laws))} version={man.built_at}/>
+    </details>
     <p className="small muted">標有圓點的縣市另附修正公告或待查核的目錄。</p>
     <div className="county-list">{counties.map(c => <button key={c.name} className={c.name===active?"btn":"btn ghost"} aria-pressed={c.name===active} onClick={()=>set({area:c.name,q})}>{c.name}{!!(c.announcements?.length || c.directory?.length) && <span aria-label="有公告或目錄" title="有公告或目錄"> •</span>}</button>)}</div>
     <section className="card research-head">

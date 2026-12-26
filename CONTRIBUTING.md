@@ -4,7 +4,9 @@
 
 先到[查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality)，優先查農用認定與設施容許兩辦法。點入公文核對官方網址、文號、發文機關、日期、本文及後續文件，再由[補充與勘誤](https://ottoted34.github.io/taiwan-agri-land-law/#/contribute)產生文字摘要。對外收件沿用既有 Google 表單，僅限相符欄位，請勿勉強套用未開放的類別。網頁不會代為送出。
 
-只接受可由第三人自行查證的官方公開資料。刪去姓名、地號、地址、電話、承辦人資訊及可反推當事人的細節。不得上傳機關內部函文、簽辦案或未經授權的附件。無公開來源者只保留在機關內依規處理。公開 GitHub Issue 僅供功能問題與一般建議，請勿貼案件。
+只接受可由第三人自行查證的官方公開資料。刪去姓名、地號、地址、電話、承辦人資訊及可反推當事人的細節。不得上傳機關內部函文、簽辦案或未經授權的附件。無公開來源者只保留在機關內依規處理。[公開議題表單](https://github.com/ottoted34/taiwan-agri-land-law/issues/new?template=usage.yml) 僅供功能問題與一般建議，請勿貼案件。
+
+地方查核可至[縣市法規](https://ottoted34.github.io/taiwan-agri-land-law/#/regions)下載單一或全部縣市查核表，依官方入口逐項比對。網頁無法連線時仍須向原機關確認，請勿直接記為查無規定。
 
 ## 維護及複核
 

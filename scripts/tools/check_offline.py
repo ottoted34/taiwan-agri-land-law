@@ -47,9 +47,29 @@ def check(root, preview=False):
         page.goto(base + "regions")
         page.get_by_text("比較 22 縣市", exact=False).click()
         assert page.locator(".region-table tbody tr").count() == 22
+        page.get_by_text("比較 22 縣市", exact=False).click()
+        sheets = page.locator("details").filter(has=page.locator("summary", has_text="下載地方規定查核表"))
+        sheets.locator("summary").click()
+        with page.expect_download() as download:
+            sheets.get_by_role("button", name="ODT", exact=True).last.click()
+        with ZipFile(download.value.path()) as z:
+            sheet = z.read("content.xml").decode()
+            assert sheet.count("地方規定查核表") == 23  # cover and 22 county headings
+            assert "連江縣地方規定查核表" in sheet and "臺中市地方規定查核表" in sheet
+        page.get_by_text("跨縣市查待核正文", exact=False).first.click()
+        page.get_by_label("篩選待核正文").fill("資材室")
+        page.locator('a[href*="text=KHH-GL000416"]').filter(has_text="高度及樓層").first.click()
+        page.locator("details.local-record[open] input").fill("資材室")
+        assert "第 4 條" in page.locator("details.local-record[open]").inner_text()
+        page.goto(base + "quality")
+        page.get_by_role("button", name="部分停止").click()
+        # Withdrawn or changed sources must remain hidden in future snapshots.
+        if page.locator("main article").count():
+            page.locator("main article").first.locator("a").first.click()
+            page.get_by_text("後續公文怎麼說", exact=True).wait_for()
         assert not errors, errors
         browser.close()
-    print("離線檢索、原函、表件、Word、ODT、草稿、個資提示與地方比較通過")
+    print("離線檢索、原函、表件、Word、ODT、草稿、個資提示、地方查核表及函釋查核通過")
 
 
 if __name__ == "__main__":

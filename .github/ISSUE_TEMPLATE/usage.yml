@@ -1,0 +1,42 @@
+name: 網站操作問題與功能建議
+description: 使用公開或虛構資料說明操作問題、無障礙需求或功能建議。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        這裡的內容會公開。請勿張貼個案、未公開公文、地號、姓名、機關內部畫面或存取憑證。
+        [資料補正](https://ottoted34.github.io/taiwan-agri-land-law/#/contribute)及[資安通報](https://github.com/ottoted34/taiwan-agri-land-law/blob/main/SECURITY.md)另有管道。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 哪項功能需要改善？
+      options:
+        - 函釋檢索與引用
+        - 農用認定與設施容許
+        - 縣市法規與表件
+        - 離線版與匯出
+        - 無障礙與行動裝置
+        - 其他操作或建議
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 操作步驟及實際結果
+      description: 請用公開關鍵字或虛構範例。若涉及顯示問題，可補充瀏覽器及裝置類型。
+      placeholder: 在離線版的縣市法規頁搜尋「資材室」後……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 希望如何改善？
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公開前確認
+      options:
+        - label: 已檢查標題、內文與附件，沒有個資、未公開資料或資安細節。
+          required: true

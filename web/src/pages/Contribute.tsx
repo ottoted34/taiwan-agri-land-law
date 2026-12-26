@@ -35,7 +35,7 @@ export default function Contribute(){
         <p><a href={GOOGLE_FORM_URL} target="_blank" rel="noreferrer">開啟既有地方規定 Google 表單 ↗</a></p></div>}
     </section>
     <h2>送出與查核</h2>
-    <p>外部表單原供地方規定使用。若欄位適用，可手動貼入相符欄位。沒有適合欄位時請保留整理內容，勿填入不相干的縣市。網站功能問題可至 <a href="https://github.com/ottoted34/taiwan-agri-land-law/issues" rel="noreferrer" target="_blank">GitHub Issues</a> 提出，請勿公開案件或個資。</p>
+    <p>外部表單原供地方規定使用。若欄位適用，可手動貼入相符欄位。沒有適合欄位時請保留整理內容，勿填入不相干的縣市。網站操作問題與功能建議可填寫 <a href="https://github.com/ottoted34/taiwan-agri-land-law/issues/new?template=usage.yml" rel="noreferrer" target="_blank">GitHub 公開議題表單</a>，只用公開或虛構範例，請勿張貼個案、個資或弱點細節。</p>
     <p>維護者依序檢查公開性、來源、重複文號與適用範圍。效力判讀須附核對依據及兩位查核者的紀錄，合併後可從查核清單追蹤。</p>
   </article>;
 }

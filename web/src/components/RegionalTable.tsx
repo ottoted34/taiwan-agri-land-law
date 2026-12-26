@@ -1,4 +1,4 @@
-import { scanStatus } from "./LocalTexts";
+import { scanStatus } from "../lib/regional";
 import { Link } from "react-router-dom";
 import type { County,LawIdx } from "../lib/types";
 import { updateShelf, useShelf } from "../lib/library";
@@ -12,11 +12,19 @@ const topics:Record<string,RegExp>={
 };
 export default function RegionalTable({counties,laws,area}:{counties:County[];laws:LawIdx[];area:string}){
   const {county,shared}=useShelf();
+  const scanned=counties.filter(c=>c.scan);
+  const readable=scanned.filter(c=>c.scan?.status==="read"||c.scan?.status==="partial");
+  const docs=counties.flatMap(c=>c.previews||[]);
   return <>
     <div className="row research-tools">
       <button className="chip" onClick={()=>updateShelf({county:area===county?"":area})}>{area===county?"取消常用縣市":"將"+area+"設為常用"}</button>
       <Link to="/forms">查表件</Link><small>{county?"常用 "+county+" · ":""}與案件審查及表件共用偏好{shared?"（暫存）":""}</small>
     </div>
+    {!!scanned.length && <p className="small" role="status">
+      最近盤點 {scanned.length} 個入口，其中 {readable.length} 個可讀或部分可讀。待核正文 {docs.length} 部，
+      {docs.filter(d=>d.comparison==="same").length} 部比對相符，{docs.filter(d=>d.comparison==="changed").length} 部有差異，
+      {docs.filter(d=>!d.comparison).length} 部尚無比對結果。
+    </p>}
     <details className="card research-head"><summary>比較 {counties.length} 縣市收錄情形</summary>
       <p>依標題列出已查核全文、待核正文、官方目錄或申辦線索。入口可讀只代表可取得網頁。未核代表本站尚無符合資料。請查明實際條件及適用日期。</p>
       <div className="region-table" tabIndex={0} role="region" aria-label="地方資料比較，可左右捲動">

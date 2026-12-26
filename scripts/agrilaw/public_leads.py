@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from urllib.parse import urljoin, urlsplit
 
-from .agriculture import FORMAT, document_numbers, inventory, scan
+from .agriculture import FORMAT, classify_notices, inventory, scan
 from .discovery import OTHER
 from .html import soup
 from .http import Client, SourceError
@@ -77,23 +77,6 @@ def check(pair, index, client, week, office=None):
         sites.insert(0, {"url": url, "response": page})
     rows = scan(client, sites, index, max_files=6 if office else 4)
     return dict(code=code, root=url, links=urls, rows=rows)
-
-
-def classify_notices(pages, laws):
-    """Separate promulgation orders from letter leads, keeping the evidence in the report."""
-    orders = {}
-    for path in laws.glob("*.json"):
-        law = json.loads(path.read_text())
-        for entry in law.get("histories") or []:
-            text = entry.get("text", "")
-            for order in re.finditer(r"[^號，。；\n]{1,70}號\s*(?:令|公告)", text):
-                for no in document_numbers(order.group()):
-                    orders.setdefault(no, set()).add(law["id"])
-    for page in pages:
-        for no, state in page.get("references", {}).items():
-            if state != "已收錄" and no in orders:
-                page["references"][no] = "法規沿革"
-                page.setdefault("law_ids", {})[no] = sorted(orders[no])
 
 
 def main():

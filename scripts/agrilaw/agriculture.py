@@ -15,7 +15,7 @@ from lxml import etree
 from .afa_review import CN_SERIAL, SERIAL, numbers, pdf_pages
 from .html import soup
 from .http import Client, SourceError
-from .paths import CONFIG, INTERP
+from .paths import CONFIG, INTERP, LAWS
 from .scope import has_fee
 from .util import load_yaml
 
@@ -75,6 +75,23 @@ def document_numbers(text):
     extra = {f"{prefix}第{digits.upper().translate(CN_SERIAL)}號"
              for prefix, digits in LAND_NUMBER.findall(text) if not re.search("[○〇]{3,}", digits)}
     return sorted(extra.union(numbers(text)))
+
+
+def classify_notices(pages, laws):
+    """Separate promulgation orders from letter leads, keeping the evidence in the report."""
+    orders = {}
+    for path in laws.glob("*.json"):
+        law = json.loads(path.read_text())
+        for entry in law.get("histories") or []:
+            text = entry.get("text", "")
+            for order in re.finditer(r"[^號，。；\n]{1,70}號\s*(?:令|公告)", text):
+                for no in document_numbers(order.group()):
+                    orders.setdefault(no, set()).add(law["id"])
+    for page in pages:
+        for no, state in page.get("references", {}).items():
+            if state != "已收錄" and no in orders:
+                page["references"][no] = "法規沿革"
+                page.setdefault("law_ids", {})[no] = sorted(orders[no])
 
 
 def inventory():
@@ -143,6 +160,7 @@ def main():
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         reports = dict(zip(sites, pool.map(check, sites)))
+    classify_notices([row for pages in reports.values() for row in pages], LAWS)
     Path("departments.json").write_text(json.dumps(reports, ensure_ascii=False, indent=2))
     for code, rows in reports.items():
         counts = Counter(r["method"] for r in rows if "method" in r)

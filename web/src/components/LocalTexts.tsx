@@ -2,16 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { County, LocalText } from "../lib/types";
 import { contains } from "../lib/research";
+import { comparisonText } from "../lib/regional";
 import { roc } from "../lib/text";
 import Exports from "./Exports";
-
-const statusLabels = {
-  read:"入口可讀", partial:"部分可讀", timeout:"連線逾時", robots:"擷取規則限制",
-  certificate:"憑證未通過", forbidden:"官網拒絕連線", unavailable:"暫時無法讀取"
-};
-export function scanStatus(c:County){
-  return c.scan ? statusLabels[c.scan.status] : "尚無本次盤點";
-}
 
 export function LocalFinder({counties}:{counties:County[]}){
   const [query,search]=useState("");
@@ -43,8 +36,8 @@ export function LocalRecord({doc,selected}:{doc:LocalText;selected:boolean}){
     <summary ref={heading}>{doc.name}（{doc.articles.length} 條／點）</summary>
     <p className="small">官方所列日期 {roc(doc.date)} · {doc.docno}<br/>
       <a href={doc.url} target="_blank" rel="noreferrer">至官方原文及附件 ↗</a>　本站擷取 <a href={"https://github.com/ottoted34/taiwan-agri-land-law/actions/runs/"+doc.run} target="_blank" rel="noreferrer">{doc.captured} ↗</a> ·
-      {doc.comparison==="same"?" 最近比對相符":doc.comparison==="changed"?" 官方內容有異動，請另查最新原文":" 尚無最新比對結果"}</p>
-    {doc.comparison==="changed"&&<p role="alert" className="callout danger">以下為異動前留存文字。請先查證官方版本。</p>}
+      {" "+comparisonText(doc)}</p>
+    {doc.comparison==="changed"&&<p role="alert" className="callout danger">以下為本站留存文字，最新比對有差異。請先查證官方版本。</p>}
     <div className="searchbox"><input aria-label={"篩選"+doc.name} placeholder="在本篇搜尋條次或用語" type="search" value={q} onChange={e=>search(e.target.value)}/></div>
     {matches.map(([label,body])=><section key={label}><h4>{label}</h4><div className="doc">{body}</div></section>)}
     {!matches.length && <p>沒有相符段落。</p>}
@@ -52,7 +45,7 @@ export function LocalRecord({doc,selected}:{doc:LocalText;selected:boolean}){
       <li key={a.url}><a href={a.url} target="_blank" rel="noreferrer">{a.name} ↗</a></li>)}</ul></>}
     <p className="small">匯出包含全部條文、附件連結及核對欄，供內部查核。</p>
     <Exports name="地方規定待核工作單" version={doc.captured} entries={[{title:doc.name,lines:[
-      "待人工查核，請勿直接作為審查依據。"+(doc.comparison==="changed"?"已偵測官方異動。":""),
+      "待人工查核，請勿直接作為審查依據。"+comparisonText(doc),
       doc.docno+"　"+doc.date,doc.url,...doc.articles.map(a=>a.join("　")),
       ...doc.attachments.map(a=>a.name+"　"+a.url),
       "□ 名稱及文號　□ 全部條次及附表　□ 修正、廢止與施行日　□ 管轄區及適用要件",

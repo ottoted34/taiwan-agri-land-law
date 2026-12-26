@@ -102,7 +102,7 @@ def test_office_review_only_follows_land_materials():
 
 def test_identify_promulgation_orders_without_hiding_other_letters(tmp_path):
     import json
-    from agrilaw.public_leads import classify_notices
+    from agrilaw.agriculture import classify_notices
     order = "農企字第1110013671號"
     letter = "農企字第1040210027號"
     law = {"id": "M0020022", "histories": [{"text": letter + "函及農企字第 1110013671 號令修正發布"},
@@ -112,3 +112,15 @@ def test_identify_promulgation_orders_without_hiding_other_letters(tmp_path):
     classify_notices(pages, tmp_path)
     assert pages[0] == {"references": {order: "法規沿革", letter: "引文"}, "law_ids": {order: ["M0020022"]}}
     assert pages[1] == {"references": {order: "已收錄"}}
+
+
+def test_department_labels_amendment_orders_and_keeps_exact_prefix():
+    from agrilaw.agriculture import classify_notices
+    from agrilaw.paths import LAWS
+    orders = {"農企字第1090012848A號": ["M0020017"], "農企字第1110013671號": ["M0020022"]}
+    references = {no: "新線索" for no in [*orders, "農糧字第1090012848A號"]}
+    page = {"references": references}
+    classify_notices([page], LAWS)
+    assert page["law_ids"] == orders
+    assert references["農糧字第1090012848A號"] == "新線索"
+    assert all(references[no] == "法規沿革" for no in orders)

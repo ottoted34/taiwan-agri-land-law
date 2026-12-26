@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 補充公開函釋、地方規定與勘誤
+    url: https://ottoted34.github.io/taiwan-agri-land-law/#/contribute
+    about: 先確認官方公開依據及收件範圍。請勿把個案貼入公開議題。
+  - name: 資安與個資通報指引
+    url: https://github.com/ottoted34/taiwan-agri-land-law/blob/main/SECURITY.md
+    about: 請先查閱私人聯繫方式。勿在公開頁面張貼個資、弱點或憑證。
