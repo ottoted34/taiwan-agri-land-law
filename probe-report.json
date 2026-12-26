@@ -1,0 +1,938 @@
+{
+ "robots": {
+  "agriculture.tycg.gov.tw": {
+   "status": 404,
+   "text": ""
+  }
+ },
+ "pages": [
+  {
+   "url": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324",
+   "depth": 0,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324",
+   "file": "p00.html",
+   "bytes": 93649,
+   "content_type": "text/html; charset=utf-8",
+   "links": [
+    {
+     "t": "跳到主要內容區塊",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#CCMS_Content"
+    },
+    {
+     "t": "手機版選單",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "搜尋",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "搜尋",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "農業部",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=農業部"
+    },
+    {
+     "t": "桃園動保處",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=桃園動保處"
+    },
+    {
+     "t": "休閒農業",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=休閒農業"
+    },
+    {
+     "t": "進階搜尋",
+     "h": "https://www.google.com.tw/advanced_search?hl=zh-Hant-tw&as_sitesearch=https://agriculture.tycg.gov.tw"
+    },
+    {
+     "t": "分享",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "Facebook",
+     "h": "https://www.facebook.com/share.php"
+    },
+    {
+     "t": "Plurk",
+     "h": "https://www.plurk.com/"
+    },
+    {
+     "t": "Twitter",
+     "h": "https://twitter.com/intent/tweet"
+    },
+    {
+     "t": "Line",
+     "h": "https://line.naver.jp/R/msg/text/"
+    },
+    {
+     "t": "Email",
+     "h": "mailto:"
+    },
+    {
+     "t": "訊息公告",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10589"
+    },
+    {
+     "t": "最新消息",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10597&sms=14306"
+    },
+    {
+     "t": "RSS訂閱",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10590"
+    },
+    {
+     "t": "熱門活動",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10591&sms=14301"
+    },
+    {
+     "t": "影音平台",
+     "h": "https://agriculture.tycg.gov.tw/News_Video.aspx?n=10592&sms=14302"
+    },
+    {
+     "t": "活動花絮",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10593"
+    },
+    {
+     "t": "線上報名",
+     "h": "https://agriculture.tycg.gov.tw/ActiveList.aspx?n=10596&sms=14305"
+    },
+    {
+     "t": "認識農業",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10599"
+    },
+    {
+     "t": "組織架構",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10600"
+    },
+    {
+     "t": "業務職掌",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10601"
+    },
+    {
+     "t": "主管介紹",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10602"
+    },
+    {
+     "t": "機關通訊錄",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10603"
+    },
+    {
+     "t": "機關聯絡資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10604"
+    },
+    {
+     "t": "交通資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10605"
+    },
+    {
+     "t": "業務資訊",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10606"
+    },
+    {
+     "t": "施政目標",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10608&sms=14309"
+    },
+    {
+     "t": "施政成果",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10609"
+    },
+    {
+     "t": "法規資訊",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10616&sms=14316"
+    },
+    {
+     "t": "桃園農業推薦",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10617"
+    },
+    {
+     "t": "農業知識網",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10622&sms=14318"
+    },
+    {
+     "t": "廉政服務專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10623"
+    },
+    {
+     "t": "常見問答",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "桃園優質農產品",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10631"
+    },
+    {
+     "t": "施政計畫",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=96&sms=7922&_CSN=674"
+    },
+    {
+     "t": "施政報告",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=95&sms=7921&_CSN=624"
+    },
+    {
+     "t": "便民服務",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10639"
+    },
+    {
+     "t": "常用服務",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10640&sms=14327"
+    },
+    {
+     "t": "檔案下載",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10641"
+    },
+    {
+     "t": "網網相連",
+     "h": "https://agriculture.tycg.gov.tw/News_Link.aspx?n=10644&sms=14330"
+    },
+    {
+     "t": "申辦案件標準作業流程",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10645"
+    },
+    {
+     "t": "桃園網路ｅ指通",
+     "h": "https://agriculture.tycg.gov.tw/ENews.aspx?n=10653&sms=17489"
+    },
+    {
+     "t": "重大計畫進度查詢",
+     "h": "https://reiso.tycg.gov.tw/"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10663"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10664&sms=14345"
+    },
+    {
+     "t": "性別主流化專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10665"
+    },
+    {
+     "t": "遊說法資訊專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10670&sms=14350"
+    },
+    {
+     "t": "個人資料保護專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10671&sms=14351"
+    },
+    {
+     "t": "會計月報",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10672&sms=14352"
+    },
+    {
+     "t": "統計資料",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10673&sms=14353"
+    },
+    {
+     "t": "上方連結",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "回首頁",
+     "h": "https://agriculture.tycg.gov.tw/Default.aspx"
+    },
+    {
+     "t": "網站導覽",
+     "h": "https://agriculture.tycg.gov.tw/SiteMap.aspx"
+    },
+    {
+     "t": "市政信箱",
+     "h": "https://taotalk.tycg.gov.tw/interface/Petition?channel=G_DEPC_380162100A"
+    },
+    {
+     "t": "桃園市政府",
+     "h": "https://www.tycg.gov.tw/"
+    },
+    {
+     "t": "熱門關鍵字",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "農業部",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=農業部"
+    },
+    {
+     "t": "桃園動保處",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=桃園動保處"
+    },
+    {
+     "t": "休閒農業",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=休閒農業"
+    },
+    {
+     "t": ":::",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#Accesskey_U"
+    },
+    {
+     "t": "桃園市政府農業局",
+     "h": "https://agriculture.tycg.gov.tw/Default.aspx"
+    },
+    {
+     "t": "上方連結",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "回首頁",
+     "h": "https://agriculture.tycg.gov.tw/Default.aspx"
+    },
+    {
+     "t": "網站導覽",
+     "h": "https://agriculture.tycg.gov.tw/SiteMap.aspx"
+    },
+    {
+     "t": "市政信箱",
+     "h": "https://taotalk.tycg.gov.tw/interface/Petition?channel=G_DEPC_380162100A"
+    },
+    {
+     "t": "桃園市政府",
+     "h": "https://www.tycg.gov.tw/"
+    },
+    {
+     "t": "字級",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#javascript:void(0)"
+    },
+    {
+     "t": "字級小",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "字級中",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "字級大",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "分享",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "Facebook",
+     "h": "https://www.facebook.com/share.php"
+    },
+    {
+     "t": "Plurk",
+     "h": "https://www.plurk.com/"
+    },
+    {
+     "t": "Twitter",
+     "h": "https://twitter.com/intent/tweet"
+    },
+    {
+     "t": "Line",
+     "h": "https://line.naver.jp/R/msg/text/"
+    },
+    {
+     "t": "Email",
+     "h": "mailto:"
+    },
+    {
+     "t": "搜尋",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "搜尋",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "農業部",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=農業部"
+    },
+    {
+     "t": "桃園動保處",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=桃園動保處"
+    },
+    {
+     "t": "休閒農業",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=休閒農業"
+    },
+    {
+     "t": "進階搜尋",
+     "h": "https://www.google.com.tw/advanced_search?hl=zh-Hant-tw&as_sitesearch=https://agriculture.tycg.gov.tw"
+    },
+    {
+     "t": "熱門關鍵字",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "農業部",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=農業部"
+    },
+    {
+     "t": "桃園動保處",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=桃園動保處"
+    },
+    {
+     "t": "休閒農業",
+     "h": "https://agriculture.tycg.gov.tw/Advanced_Search.aspx?q=休閒農業"
+    },
+    {
+     "t": "訊息公告",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10589"
+    },
+    {
+     "t": "最新消息",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10597&sms=14306"
+    },
+    {
+     "t": "RSS訂閱",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10590"
+    },
+    {
+     "t": "熱門活動",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10591&sms=14301"
+    },
+    {
+     "t": "影音平台",
+     "h": "https://agriculture.tycg.gov.tw/News_Video.aspx?n=10592&sms=14302"
+    },
+    {
+     "t": "活動花絮",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10593"
+    },
+    {
+     "t": "線上報名",
+     "h": "https://agriculture.tycg.gov.tw/ActiveList.aspx?n=10596&sms=14305"
+    },
+    {
+     "t": "認識農業",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10599"
+    },
+    {
+     "t": "組織架構",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10600"
+    },
+    {
+     "t": "業務職掌",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10601"
+    },
+    {
+     "t": "主管介紹",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10602"
+    },
+    {
+     "t": "機關通訊錄",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10603"
+    },
+    {
+     "t": "機關聯絡資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10604"
+    },
+    {
+     "t": "交通資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10605"
+    },
+    {
+     "t": "業務資訊",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10606"
+    },
+    {
+     "t": "施政目標",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10608&sms=14309"
+    },
+    {
+     "t": "施政成果",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10609"
+    },
+    {
+     "t": "法規資訊",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10616&sms=14316"
+    },
+    {
+     "t": "桃園農業推薦",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10617"
+    },
+    {
+     "t": "農業知識網",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10622&sms=14318"
+    },
+    {
+     "t": "廉政服務專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10623"
+    },
+    {
+     "t": "常見問答",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "桃園優質農產品",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10631"
+    },
+    {
+     "t": "施政計畫",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=96&sms=7922&_CSN=674"
+    },
+    {
+     "t": "施政報告",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=95&sms=7921&_CSN=624"
+    },
+    {
+     "t": "便民服務",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10639"
+    },
+    {
+     "t": "常用服務",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10640&sms=14327"
+    },
+    {
+     "t": "檔案下載",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10641"
+    },
+    {
+     "t": "網網相連",
+     "h": "https://agriculture.tycg.gov.tw/News_Link.aspx?n=10644&sms=14330"
+    },
+    {
+     "t": "申辦案件標準作業流程",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10645"
+    },
+    {
+     "t": "桃園網路ｅ指通",
+     "h": "https://agriculture.tycg.gov.tw/ENews.aspx?n=10653&sms=17489"
+    },
+    {
+     "t": "重大計畫進度查詢",
+     "h": "https://reiso.tycg.gov.tw/"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10663"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10664&sms=14345"
+    },
+    {
+     "t": "性別主流化專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10665"
+    },
+    {
+     "t": "遊說法資訊專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10670&sms=14350"
+    },
+    {
+     "t": "個人資料保護專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10671&sms=14351"
+    },
+    {
+     "t": "會計月報",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10672&sms=14352"
+    },
+    {
+     "t": "統計資料",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10673&sms=14353"
+    },
+    {
+     "t": ":::",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#Accesskey_C"
+    },
+    {
+     "t": "首頁",
+     "h": "https://agriculture.tycg.gov.tw/Default.aspx"
+    },
+    {
+     "t": "業務資訊",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10606"
+    },
+    {
+     "t": "常見問答",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "跳過此子選單列請按[Enter]，繼續則按[Tab]",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#CCMS_Content"
+    },
+    {
+     "t": "網頁功能",
+     "h": "javascript:void(0)"
+    },
+    {
+     "t": "列印內容",
+     "h": "javascript:CCMS_Print(138);"
+    },
+    {
+     "t": "單元查詢",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "農林漁牧-買到品質不好的水蜜桃，要找誰賠？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081888"
+    },
+    {
+     "t": "農林漁牧-消滅入侵紅火蟻所使用的化學藥品是否會造成生態環境的破壞？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081887"
+    },
+    {
+     "t": "農林漁牧-紅火蟻疫情如何通報？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081905"
+    },
+    {
+     "t": "農林漁牧-若家中疑似有出現螞蟻窩(非紅火蟻)，可向哪個單位諮詢？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081894"
+    },
+    {
+     "t": "農林漁牧-土地是否可以蓋農業資材室?0501-20140829-00001",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081899"
+    },
+    {
+     "t": "農業資材室申請基準及條件為何?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081877"
+    },
+    {
+     "t": "農地因地勢低漥，無法耕作，需農業用地改良，填入乾淨土方應如何申請?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081875"
+    },
+    {
+     "t": "何謂集村農舍？面積有無限制?建築相關規定為何?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081902"
+    },
+    {
+     "t": "山坡地因農業需要以機械方式除草應如何辦理?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081876"
+    },
+    {
+     "t": "申請興建農舍如何認定農民興建農舍資格身份?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081901"
+    },
+    {
+     "t": "農林漁牧-申請農業資材室相關應備文件?0501-20140829-00002",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081903"
+    },
+    {
+     "t": "農業用地變更為非農業用地的農地變更回饋金該何時繳交？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081913"
+    },
+    {
+     "t": "農地變更審查規費收費標準",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081889"
+    },
+    {
+     "t": "農林漁牧-老年農民福利津貼申請資格？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081914"
+    },
+    {
+     "t": "農林漁牧-綠美化苗木申請時間及程序為何?資格為何?可否跨區申請?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081896"
+    },
+    {
+     "t": "農林漁牧-家有新生兒，如何申請小樹苗？(申請資格、期限、文件)",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081897"
+    },
+    {
+     "t": "農林漁牧-田鼠的老鼠藥領取的單位是否不同?領取時需攜帶何證件?是否需要費用?",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081904"
+    },
+    {
+     "t": "農林漁牧-於森林放火是否有罪？又有何處罰？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081891"
+    },
+    {
+     "t": "115年度桃園市青農友善輔導計畫",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081898"
+    },
+    {
+     "t": "農林漁牧-如何申請販運商許可證？",
+     "h": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081880"
+    },
+    {
+     "t": "1",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324&page=1&PageSize=20"
+    },
+    {
+     "t": "2",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324&page=2&PageSize=20"
+    },
+    {
+     "t": "3",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324&page=3&PageSize=20"
+    },
+    {
+     "t": "執行",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "回上一頁",
+     "h": "javascript:window.location =document.referrer;"
+    },
+    {
+     "t": "回最上面",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#Accesskey_U"
+    },
+    {
+     "t": "選單",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": ":::",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324#Accesskey_Z"
+    },
+    {
+     "t": "訊息公告",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10589"
+    },
+    {
+     "t": "最新消息",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10597&sms=14306"
+    },
+    {
+     "t": "RSS訂閱",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10590"
+    },
+    {
+     "t": "熱門活動",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10591&sms=14301"
+    },
+    {
+     "t": "影音平台",
+     "h": "https://agriculture.tycg.gov.tw/News_Video.aspx?n=10592&sms=14302"
+    },
+    {
+     "t": "活動花絮",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10593"
+    },
+    {
+     "t": "線上報名",
+     "h": "https://agriculture.tycg.gov.tw/ActiveList.aspx?n=10596&sms=14305"
+    },
+    {
+     "t": "認識農業",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10599"
+    },
+    {
+     "t": "組織架構",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10600"
+    },
+    {
+     "t": "業務職掌",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10601"
+    },
+    {
+     "t": "主管介紹",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10602"
+    },
+    {
+     "t": "機關通訊錄",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10603"
+    },
+    {
+     "t": "機關聯絡資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10604"
+    },
+    {
+     "t": "交通資訊",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10605"
+    },
+    {
+     "t": "業務資訊",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10606"
+    },
+    {
+     "t": "施政目標",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10608&sms=14309"
+    },
+    {
+     "t": "施政成果",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10609"
+    },
+    {
+     "t": "法規資訊",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10616&sms=14316"
+    },
+    {
+     "t": "桃園農業推薦",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10617"
+    },
+    {
+     "t": "農業知識網",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10622&sms=14318"
+    },
+    {
+     "t": "廉政服務專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10623"
+    },
+    {
+     "t": "常見問答",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "桃園優質農產品",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10631"
+    },
+    {
+     "t": "施政計畫",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=96&sms=7922&_CSN=674"
+    },
+    {
+     "t": "施政報告",
+     "h": "https://www.tycg.gov.tw/News.aspx?n=95&sms=7921&_CSN=624"
+    },
+    {
+     "t": "便民服務",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10639"
+    },
+    {
+     "t": "常用服務",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10640&sms=14327"
+    },
+    {
+     "t": "檔案下載",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10641"
+    },
+    {
+     "t": "網網相連",
+     "h": "https://agriculture.tycg.gov.tw/News_Link.aspx?n=10644&sms=14330"
+    },
+    {
+     "t": "申辦案件標準作業流程",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10645"
+    },
+    {
+     "t": "桃園網路ｅ指通",
+     "h": "https://agriculture.tycg.gov.tw/ENews.aspx?n=10653&sms=17489"
+    },
+    {
+     "t": "重大計畫進度查詢",
+     "h": "https://reiso.tycg.gov.tw/"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10663"
+    },
+    {
+     "t": "政府資訊公開",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10664&sms=14345"
+    },
+    {
+     "t": "性別主流化專區",
+     "h": "https://agriculture.tycg.gov.tw/cl.aspx?n=10665"
+    },
+    {
+     "t": "遊說法資訊專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10670&sms=14350"
+    },
+    {
+     "t": "個人資料保護專區",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10671&sms=14351"
+    },
+    {
+     "t": "會計月報",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10672&sms=14352"
+    },
+    {
+     "t": "統計資料",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10673&sms=14353"
+    },
+    {
+     "t": "下方連結",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "隱私權政策",
+     "h": "https://www.tycg.gov.tw/cp.aspx?n=5845&s=1312&ccms_cs=1&state=1C5D152DDF4F3ED0"
+    },
+    {
+     "t": "政府網站資料開放宣告",
+     "h": "https://www.tycg.gov.tw/cp.aspx?n=5847&s=1314&ccms_cs=1&state=1C5D152DDF4F3ED0"
+    },
+    {
+     "t": "網站安全政策",
+     "h": "https://www.tycg.gov.tw/cp.aspx?n=5846&s=1313&ccms_cs=1&state=1C5D152DDF4F3ED0"
+    },
+    {
+     "t": "",
+     "h": "https://www.gov.tw/"
+    },
+    {
+     "t": "",
+     "h": "https://accessibility.moda.gov.tw/Applications/Detail?category=20240312130604"
+    },
+    {
+     "t": "桃園花彩節",
+     "h": "https://www.facebook.com/TaoyuanFCF/"
+    },
+    {
+     "t": "桃園彩色海芋季",
+     "h": "https://www.facebook.com/DAYUANFLOWER"
+    },
+    {
+     "t": "桃園好農",
+     "h": "https://www.facebook.com/AgricultureInTaoyuan"
+    },
+    {
+     "t": "桃園農業局",
+     "h": "https://agriculture.tycg.gov.tw"
+    },
+    {
+     "t": "市府官方LINE",
+     "h": "http://line.naver.jp/ti/p/@taoyuancgo"
+    },
+    {
+     "t": "農業局怎麼去",
+     "h": "https://agriculture.tycg.gov.tw/cp.aspx?n=10605"
+    },
+    {
+     "t": "更新日期",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "瀏覽人次",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    },
+    {
+     "t": "回最上面",
+     "h": "https://agriculture.tycg.gov.tw/News.aspx?n=10630&sms=14324"
+    }
+   ]
+  },
+  {
+   "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081899",
+   "depth": 1,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081899",
+   "file": "p01.html",
+   "bytes": 84510,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081877",
+   "depth": 1,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081877",
+   "file": "p02.html",
+   "bytes": 83830,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081875",
+   "depth": 1,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081875",
+   "file": "p03.html",
+   "bytes": 84518,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081903",
+   "depth": 1,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081903",
+   "file": "p04.html",
+   "bytes": 84906,
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081913",
+   "depth": 1,
+   "status": 200,
+   "final_url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10630&s=2081913",
+   "file": "p05.html",
+   "bytes": 84096,
+   "content_type": "text/html; charset=utf-8"
+  }
+ ]
+}
