@@ -1,0 +1,45 @@
+{
+ "run_id": "51896642304",
+ "mode": "weekly",
+ "started_at": "2026-12-26T12:27:20+08:00",
+ "sources": [
+  {
+   "source_id": "rmis-interpretations",
+   "status": "partial",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 0,
+   "rejected": 0,
+   "failed": 1,
+   "missing_flagged": 0,
+   "requests": 192,
+   "notes": [
+    "列表頁數：174，本次讀取 174 頁、列表 1733 筆（不重複）",
+    "列表先排除回饋金資料 136 筆",
+    "明細擷取 18 筆",
+    "排除回饋金資料 17 筆"
+   ],
+   "errors": [
+    "detail 52: 官方導回列表（農輔字第0920050505號）"
+   ]
+  }
+ ],
+ "events": [],
+ "deploy": "pending",
+ "postprocess": {
+  "interpretations_updated": 0,
+  "technical_updated": 0,
+  "validity_counts": {
+   "possibly_affected": 976,
+   "no_known_cessation": 3062,
+   "needs_review": 54,
+   "amended_by_later": 56
+  },
+  "relations_extracted": 6474,
+  "relations_official": 3923
+ },
+ "finished_at": "2026-12-26T12:32:10+08:00",
+ "result": "partial_failure"
+}
