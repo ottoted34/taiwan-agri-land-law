@@ -218,8 +218,12 @@ def test_build_outputs(seeded):
     assert (paths.WEB_DATA / "laws" / "M0020022.json").exists()
 
 
-def test_health_check(seeded):
+def test_health_check(data_dir):
     from agrilaw.indexing import health
+    from agrilaw.sync import PLANS
+    from agrilaw.util import now_iso
+    write_json(paths.META / "source-status.json", {
+        sid: {"last_success": now_iso(), "last_full_compare": now_iso()} for sid in PLANS["daily"]})
     ok, _ = health(50)
     assert ok
     st = read_json(paths.META / "source-status.json")

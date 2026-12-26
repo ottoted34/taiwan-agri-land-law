@@ -63,13 +63,25 @@ def file_pages(raw, kind):
                 yield int(slide[1]) if slide else None, kind, text
 
 
+# Keep the dedicated AFA report limited to AFA. County leads also cite land rulings.
+LAND_NUMBER = re.compile(
+    rf"((?:農企|農保規|農授農保|農授水保|農水保|水保農|農輔)字)第?([{SERIAL}]{{7,12}}[A-Za-z]?)(?![{SERIAL}A-Za-z])")
+
+
+def document_numbers(text):
+    text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+    extra = {f"{prefix}第{digits.upper().translate(CN_SERIAL)}號"
+             for prefix, digits in LAND_NUMBER.findall(text) if not re.search("[○〇]{3,}", digits)}
+    return sorted(extra.union(numbers(text)))
+
+
 def inventory():
     known, cited, courses = set(), set(), set()
     for path in INTERP.glob("*.json"):
         doc = json.loads(path.read_text())
         target = courses if "course_summary" in doc.get("flags", []) else known
-        target.update(numbers(doc.get("docno") or ""))
-        cited.update(numbers((doc.get("subject") or "") + "。" + (doc.get("content") or "")))
+        target.update(document_numbers(doc.get("docno") or ""))
+        cited.update(document_numbers((doc.get("subject") or "") + "。" + (doc.get("content") or "")))
     return known, courses, cited
 
 
@@ -77,7 +89,7 @@ def candidates(text, index):
     known, courses, cited = index
     if has_fee(text):
         return {"excluded_fee": True}
-    found = numbers(text)
+    found = document_numbers(text)
     tokens = {t.upper().translate(CN_SERIAL) for t in TOKEN.findall(
         re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))) if not re.search("[〇○]{3,}", t)}
     return {"references": {no: "已收錄" if no in known else "講義" if no in courses else
@@ -91,7 +103,7 @@ def scan(client, sites, index, max_files=30):
     for item in sites:
         root = item["url"]
         try:
-            response = client.get(root, expect_html=True)
+            response = item.get("response") or client.get(root, expect_html=True)
             doc = soup(response.text)
             body = doc.get_text()
             marker = item.get("marker")

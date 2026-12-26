@@ -51,3 +51,33 @@ def test_follow_only_same_site_guidance_and_no_out_of_scope():
     <a href="/c">鄉公所</a><a href="/d">訴願決定書</a>"""
     assert list(follow(html, root)) == [root + s for s in ("r", "c", "d")]
     assert len(set(roots())) >= 36
+
+
+def test_land_numbers_review_only():
+    text = "農企字第１０４０２１００２７號，農保規字第1132600504號，農糧企字第0931072045號，農企字第○○○0000號"
+    refs = ag.candidates(text, ({"農企字第1040210027號"}, set(), {"農保規字第1132600504號"}))
+    assert refs["references"] == {"農企字第1040210027號": "已收錄", "農保規字第1132600504號": "引文",
+                                  "農糧企字第0931072045號": "新線索"}
+    assert ag.candidates(text + "回饋金", (set(), set(), set())) == {"excluded_fee": True}
+
+
+def test_rotate_links_and_include_official_county_directories():
+    from agrilaw.public_leads import roots, weekly_links
+    from agrilaw.paths import CONFIG
+    from agrilaw.util import load_yaml
+    portals = load_yaml(CONFIG / "local/portals.yaml")
+    assert len(portals) == 22 and set(portals.items()) <= set(roots())
+    links = [str(i) for i in range(9)]
+    weeks = [weekly_links(links + links, n) for n in range(3)]
+    assert all(len(chunk) == 4 for chunk in weeks)
+    assert set().union(*weeks) == set(links)
+
+
+def test_review_keeps_attachments_without_requesting_root_twice():
+    from agrilaw.public_leads import check
+    root = "https://law.tycg.gov.tw/"
+    client = FakeClient({re.escape(root): '<html><a href="/case" aria-label="分管契約"></a></html>',
+                         re.escape(root + "case"): '<html>農企字第1040210027號</html>'})
+    report = check(("TAO", root), (set(), set(), set()), client, 1)
+    assert client.calls == [root, root + "case"]
+    assert report["rows"][1]["references"]["農企字第1040210027號"] == "新線索"

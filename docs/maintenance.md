@@ -6,7 +6,7 @@
 
 - 打開網站首頁，看「最後成功同步」時間；正常情況應在 1 天內。
 - 更新紀錄**不公開在網站**（2026-10-30 擁有者決定），只在 GitHub 查看：Actions 頁面列出每次執行結果；Repository 的 `data/updates/runs/` 有每次作業完整紀錄（各來源新增、異動、失敗數與錯誤訊息），`data/metadata/source-status.json` 有各來源最近成功時間。
-- 若超過 50 小時沒有成功同步，watchdog 會在 GitHub 開一個標題為「資料同步逾時警示」的 Issue，GitHub 會寄 Email 通知 Repository 擁有者。
+- 若任一每日連線來源超過 50 小時未成功，或農村水保署函釋超過 8 天未取得完整列表，watchdog 會在 GitHub 開一個標題為「資料同步逾時警示」的 Issue，GitHub 會寄 Email 通知 Repository 擁有者。
 
 ## 2. 如何查看更新失敗原因
 
@@ -16,7 +16,7 @@
 
 ### RMIS 只有部分來源失敗時
 
-先看該次紀錄內的 `rmis-laws`（法規目錄）和 `rmis-interpretations`（函釋列表）。兩者共用同一主機的 robots.txt 檢查結果。即使 Actions 顯示綠色，仍要確認各來源的 `status` 和 `errors`。
+先看該次紀錄內的 `rmis-laws`（法規目錄）和 `rmis-interpretations`（函釋列表）。兩者共用同一主機的 robots.txt 檢查結果。每日、每週和每月作業會先保存紀錄，再以來源狀態、錯誤及拒收筆數判斷是否失敗。部分失敗不會推進該來源的成功時間。可核對各來源的 `status` 和 `errors`。
 
 | 錯誤訊息 | 處理方式 |
 |---|---|
@@ -132,7 +132,8 @@ GitHub → Actions → 左側選 **update-laws** → 右側 **Run workflow** →
 ## 農糧署引文追查與地方附件試查
 
 - 網站 `#/afa` 會從函釋索引找出主旨或內文提到農糧署的其他公文，並將農糧字頭與農授糧字的引文連回同文號紀錄。主旨或內文提及農糧署不代表農糧署發文。相同文號可能有多筆資料，請核對日期與主旨。
-- RMIS 每日保留最新三頁，另按臺灣日期輪查最多十頁歷史列表。若總計 174 頁且每天成功執行，一輪需 18 天。漏跑或來源缺頁時要等下次輪查或每週比對。每日輪查不判定舊資料消失。
+- RMIS 每日保留最新三頁，另按臺灣日期輪查最多十頁歷史列表。若總計 174 頁且每天成功執行，一輪需 18 天。每日輪查不判定舊資料消失。全列表遇空白、重複或中途短頁時，連續三頁異常即暫停該輪，依次等候 15、45、120 秒後續查缺頁。仍未完成時保留原清冊，在 12 小時後的下一次日查重跑完整列表。
+- 查看 `data/metadata/source-status.json` 的 `last_full_listing` 判斷列表是否完整，`listing_retry_after` 是下次可補查時間。列表完整仍可能有單筆明細失效，須另核對錯誤及官方原文。
 - GitHub Actions 的 `afa-review` 每週三臺灣時間 05:15 排程，亦可手動執行。從 `config/local/counties.yaml` 中已開啟自動同步的地方法規及 `config/local/review.yaml` 的官方目錄連結出發，每頁最多追查十個同站相關連結，深度一層。檢查結果存為 30 天的工作流程附件，不自動發布。工作失敗時也請檢查報告的 error 欄。
 - 本機需有 Python 相依套件、Poppler、Tesseract 和 chi_tra、eng 語言資料。在 scripts 目錄執行 `python -m agrilaw.afa_review`，或以 `python -m agrilaw.afa_review --local /path/to/file.pdf` 離線查核公開附件。單檔上限 20 MB、80 頁，中文文字不足且未找到文號的頁面會嘗試 OCR。混合頁、手寫、中文數字或低解析度可能漏字，須人工複核。
 - 報告的 indexed 只表示文號在既有索引中出現，可能僅有課程摘要。針對新線索，先核對原件、發文者、日期、文號及附件，再確認可公開範圍和個資遮蔽。報告不包含原文，不可直接匯入函釋庫。
@@ -180,5 +181,5 @@ python -m agrilaw.private_review /path/to/letter.pdf /path/to/letter.docx
 
 - 白話拆詞在 web/src/lib/research.ts，雙向延伸詞在 config/synonyms/search_synonyms.yaml。爭點在 web/src/lib/disputes.json，依 review.ts 的情境代碼分組。每項的檢索詞在所屬法規脈絡內採任一符合，請用真實文件核對命中品質。
 - 每次建置由 citation_index.py 重建雙向追查所需的文號連結，保留同文號的多筆資料。效力查核沿用原有獨立程序。歷史版本有缺時不能直接推定發文日的適用條文。
-- afa-review 每週增加 public-leads 工作。手動勾選 leads_only 可單獨執行。比對縣市政府、農業局處、地方公告、裁判及訴願公開入口，每個入口只追四個同站相關連結，每頁最多四份附件。讀取限制、錯誤、純數字線索及候選字號保存在 public-leads.json 三十天，不能當成原函。工作成功不表示所有入口均可讀取。
+- afa-review 每週增加 public-leads 工作。手動勾選 leads_only 可單獨執行。比對 22 縣市政府及法規入口、農業局處、地方公告、裁判及訴願公開入口。除農糧署外亦查農企、農保規、水保農等字號。每個入口按週輪查至多四個同站相關連結，每頁最多四份附件。讀取限制、錯誤、純數字線索及候選字號保存在 public-leads.json 三十天，不能當成原函。工作成功不表示所有入口均可讀取。
 - 使用者的收藏、勾選及最近瀏覽僅存在本站網域的瀏覽器儲存空間。Word 檔由瀏覽器產生，不會把使用者勾選內容交給外部轉檔服務。

@@ -48,3 +48,91 @@ def test_repeat_or_short_page_is_not_complete(data_dir):
         res, _ = listing(lambda p: broken if p == 2 else page_html(p, 4))
         assert res.errors and not res.complete
         assert len(res.extra["listed_keys"]) == 30
+
+
+def test_weekly_failure_survives_daily_window_and_triggers_repair(data_dir):
+    from collections import Counter
+    from agrilaw.collectors.base import CollectResult
+    from agrilaw.sync import Run
+
+    sid = "rmis-interpretations"
+    run = Run("weekly", client=FakeClient())
+    run.status[sid] = {"last_success": "2025-01-01T00:00:00+08:00"}
+    run.record_source(sid, CollectResult(sid, "interpretation", status="partial", complete=False), Counter())
+    status = run.status[sid]
+    assert status["last_success"].startswith("2025")
+    assert status["listing_retry_after"] > run.started
+    run.mode = "daily"
+    _, daily = run._collect_one(sid)
+    run.record_source(sid, daily, Counter())
+    assert not daily.extra["full_crawl"] and "listing_retry_after" in status
+    run.started = status["listing_retry_after"]
+    _, recovered = run._collect_one(sid)
+    run.record_source(sid, recovered, Counter())
+    assert recovered.extra["full_crawl"] and recovered.complete
+    assert "listing_retry_after" not in status and status["last_full_listing"]
+
+
+def test_health_detects_stale_archive_despite_daily_success(data_dir):
+    from agrilaw import paths
+    from agrilaw.indexing import health
+    from agrilaw.sync import PLANS
+    from agrilaw.util import now_iso, write_json
+    status = {sid: {"last_success": now_iso()} for sid in PLANS["daily"]}
+    status["rmis-interpretations"]["last_full_listing"] = "2020-01-01T00:00:00+08:00"
+    write_json(paths.META / "source-status.json", status)
+    ok, message = health(50)
+    assert not ok and "8 天" in message
+
+
+def test_strict_report_distinguishes_daily_windows_and_failures(capsys, monkeypatch):
+    from agrilaw.cli import report_sync
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    good = dict(source_id="rmis-interpretations", status="ok", failed=0, rejected=0, complete=False, errors=[])
+    assert report_sync({"sources": [good]}) == 0
+    for state in ("partial", "quarantined", "unavailable"):
+        assert report_sync({"sources": [good, dict(good, status=state, errors=["空白頁\n未完成"])]}) == 1
+        assert "::error::rmis-interpretations " + state in capsys.readouterr().err
+    assert report_sync({"sources": [dict(good, rejected=1)]}) == 1
+    assert report_sync({"sources": [good], "postprocess": {"error": "broken"}}) == 1
+
+
+def test_redirect_requires_live_law_copy_and_matching_text(data_dir):
+    import re
+    from agrilaw.store import Store
+    from agrilaw import paths
+    from agrilaw.sync import Run
+    from agrilaw.util import subject_key
+
+    no, title = "農輔字第0920050505號", "共有農地之農舍面積認定"
+    url = BASE + "LawExp.aspx?id=2006"
+    sk = f"rmis-lawexp:{no}|{subject_key(title)}"
+    old = {"id": "itp-verified", "docno": no, "date": None, "subject": title, "content": "官方原文",
+           "sources": [{"source_id": "rmis-lawexp", "source_key": sk, "url": url}]}
+    Store(paths.INTERP).put(old)
+    listing = f"""<html><a id="lvList_hlkEdit_0" href="NewsDetail.aspx?id=52">{title}</a>
+    <span id="lvList_lblExpDate_0">92/05/07</span><span id="lvList_lblExpWord_0">{no}</span></html>"""
+    law = f"""<html><span id="ucLawExpOut1_lblLawName">農舍辦法</span>
+    <span id="dl4_lbl_exp_wprd_0">{no}</span><span id="dl4_lbl_exp_title_0">{title}</span>
+    <span id="dl4_lbl_exp_content_0">官方原文</span></html>"""
+
+    class Redirect(FakeClient):
+        def get(self, url, **kw):
+            result = super().get(url, **kw)
+            if "NewsDetail" in url:
+                result.url = BASE + "NewsList.aspx"
+            return result
+
+    for alt in (law.replace("官方原文", "不同內容"), law.replace(title, "其他主旨"), law):
+        client = Redirect({re.escape(url): alt, BASE + "News.*": listing})
+        job = Run("weekly", client=client)
+        job.index[sk] = {"id": old["id"]}
+        job.run_source("rmis-interpretations")
+        report = job.log["sources"][0]
+        if alt == law:
+            assert report["status"] == "ok" and report["modified"] == 1
+            assert job.interps.get(old["id"])["date"] == "2003-05-07"
+            assert job.index["rmis:52"] == {"id": old["id"], "list_hash": None}
+        else:
+            assert report["status"] == "partial" and report["failed"] == 1
+            assert job.interps.get(old["id"]) == old

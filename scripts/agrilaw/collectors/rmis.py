@@ -15,7 +15,7 @@ from ..articles import article_key, article_label, split_fulltext_articles
 from ..html import by_id_suffix, soup, text_of
 from ..http import SourceError
 from ..scope import excluded
-from ..util import clean, nfkc, normalize_docno, now_iso, roc_to_iso, sha256
+from ..util import clean, nfkc, normalize_docno, now_iso, roc_to_iso, sha256, subject_key
 from .base import CollectResult, Collector
 
 BASE = "https://rmis.ardswc.gov.tw/Web/"
@@ -244,6 +244,8 @@ class RmisInterpretations(Collector):
                                 window = archive_window(last, recent, date.fromisoformat(now_iso()[:10]))
                                 pending.extend(window)
                                 res.notes.append(f"每日輪查歷史列表第 {window.start} 至 {window.stop - 1} 頁")
+                        for row in batch:
+                            row["listing_url"] = url
                         accepted[page] = batch
                         seen.update(ids)
                         failures.pop(page, None)
@@ -251,7 +253,7 @@ class RmisInterpretations(Collector):
                         continue
                 except SourceError as exc:
                     failures[page] = str(exc)
-                    if exc.kind == "robots_disallowed":
+                    if page == 1 or exc.kind == "robots_disallowed":
                         res.status, res.complete = exc.kind, False
                         res.errors.append(str(exc))
                         return []
@@ -272,6 +274,43 @@ class RmisInterpretations(Collector):
             res.notes.append(f"列表頁數：{last}，本次讀取 {len(accepted)} 頁、列表 {len(seen)} 筆（不重複）")
         return [row for page in sorted(accepted) for row in accepted[page]]
 
+    def _verify_alternate(self, row: dict, pages: dict) -> dict | None:
+        """Only recover a list redirect from the same authority's live law-specific copy."""
+        lookup = self.cfg.get("_lawexp_lookup")
+        no = normalize_docno(row["docno_text"])
+        title = subject_key(row["subject"])
+        date_iso = roc_to_iso(row["date_text"])
+        if not (lookup and no and title and date_iso):
+            return None
+        old = lookup(no, title)
+        if not old or old["docno"] != no or old.get("date") not in (None, date_iso):
+            return None
+        if subject_key(old["subject"]) != title or not old["content"].strip():
+            return None
+        sources = [s for s in old["sources"] if s["source_id"] == "rmis-lawexp"]
+        if len(sources) != 1:
+            return None
+        url = sources[0]["url"]
+        if not re.fullmatch(re.escape(BASE) + r"LawExp\.aspx\?id=\d+", url):
+            return None
+        if url not in pages:
+            if len(pages) >= 5:
+                return None
+            pages[url] = None
+            response = self.client.get(url, expect_html=True, timeout=120)
+            if response.url == url:
+                pages[url] = parse_law_exp(response.text)
+        items = [item for item in (pages[url] or {}).get("items", [])
+                 if item["docno"] == no and subject_key(item["title"]) == title]
+        if len(items) != 1 or items[0]["content"] != old["content"] or excluded(self.kind, items[0]):
+            return None
+        # Keep the original record id and primary source. No list_hash: retry the detail next time.
+        return {**{k: old.get(k, "") for k in ("agency_text", "memo", "subject", "content")},
+                "docno": no, "date": date_iso, "date_text": row["date_text"], "category": row["category"],
+                "source_key": f"rmis:{row['rmis_id']}", "verified_id": old["id"],
+                "source": {"source_id": self.source_id, "url": row["listing_url"],
+                           "verified_against": url, "fetched_at": now_iso()}}
+
     def collect(self, mode: str) -> CollectResult:
         res = CollectResult(self.source_id, self.kind)
         known = self.cfg.get("_known", {})
@@ -287,6 +326,7 @@ class RmisInterpretations(Collector):
         refetch_all = mode in ("monthly", "full")
         max_detail = int(self.cfg.get("max_detail_per_run", 2500))
         fetched = 0
+        alternate_pages = {}
         for row in rows:
             key = f"rmis:{row['rmis_id']}"
             lh = sha256([row["date_text"], row["docno_text"], row["subject"], row["category"]])
@@ -300,13 +340,20 @@ class RmisInterpretations(Collector):
             try:
                 response = self.client.get(f"{BASE}NewsDetail.aspx?id={row['rmis_id']}", expect_html=True)
                 d = parse_news_detail(response.text)
+                if d is None and response.url.split("?")[0] == BASE + "NewsList.aspx":
+                    verified = self._verify_alternate(row, alternate_pages)
+                    if verified:
+                        res.records.append(verified)
+                        res.notes.append(f"{key} 官方導回列表，已核對法規對應函釋原文，{verified['docno']}，{verified['date']}")
+                        continue
             except SourceError as e:
                 res.errors.append(f"detail {row['rmis_id']}: {e}")
                 continue
             fetched += 1
             if d is None:
                 reason = "官方導回列表" if "NewsList.aspx" in response.url else "明細頁無資料"
-                res.errors.append(f"detail {row['rmis_id']}: {reason}（{row['docno_text']}）")
+                res.errors.append(f"detail {row['rmis_id']}: {reason}（{row['docno_text']}，{row['date_text']}，"
+                                  f"{row['subject'][:110]}，{row['listing_url']}）")
                 continue
             rec = interp_record(row["rmis_id"], d, row)
             rec["list_hash"] = lh

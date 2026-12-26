@@ -11,6 +11,7 @@ import re
 import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 
 from . import paths
 from .scope import excluded
@@ -79,6 +80,11 @@ class Run:
         cfg: dict = {}
         if sid == "rmis-interpretations":
             cfg["_known"] = {k: {"list_hash": v.get("list_hash")} for k, v in self.index.items() if k.startswith("rmis:")}
+            def lawexp_lookup(no, title):
+                mapped = self.index.get(f"rmis-lawexp:{no}|{title[:30]}")
+                return Store(paths.INTERP, cache=False).get(mapped["id"]) if mapped else None
+
+            cfg["_lawexp_lookup"] = lawexp_lookup
             cfg["daily_pages"] = 3
             return RmisInterpretations(cfg, self.client)
         if sid == "moj-law-api":
@@ -115,7 +121,15 @@ class Run:
     def _collect_one(self, sid: str) -> tuple[Collector, CollectResult]:
         col = self._make_collector(sid)
         before = self.client.thread_requests() if self._parallel else self.client.requests_made
-        res = col.collect(self.mode)
+        mode = self.mode
+        # A failed weekly listing must survive subsequent successful daily windows.
+        if sid == "rmis-interpretations" and mode == "daily":
+            since = self.status.get(sid, {}).get("listing_retry_after")
+            if since and datetime.fromisoformat(self.started) >= datetime.fromisoformat(since):
+                mode = "weekly"
+        res = col.collect(mode)
+        if mode != self.mode:
+            res.notes.insert(0, "前次全列表未完成，本次改查全部分頁")
         original_count = len(res.records)
         res.records = [r for r in res.records if not excluded(res.kind, r)]
         if original_count != len(res.records):
@@ -170,6 +184,8 @@ class Run:
         sts = [s["status"] for s in self.log["sources"]]
         if not sts:
             return "no_sources"
+        if self.log.get("postprocess", {}).get("error"):
+            return "partial_failure" if "ok" in sts else "failed"
         if all(s in ("ok",) for s in sts):
             changed = sum(s["added"] + s["modified"] + s["status_changed"] for s in self.log["sources"])
             return "success_changed" if changed else "success_no_change"
@@ -231,6 +247,8 @@ class Run:
 
     def record_source(self, sid: str, res: CollectResult, stats: Counter) -> None:
         status = res.status
+        if status == "ok" and (res.errors or stats["rejected"]):
+            status = "partial"
         if stats.get("quarantined"):
             status = "quarantined"
         entry = {"source_id": sid, "status": status, "complete": res.complete, "added": stats["added"],
@@ -243,12 +261,18 @@ class Run:
         st["last_checked"] = now_iso()
         st["last_status"] = status
         st["last_errors"] = entry["errors"][:5]
-        if status in ("ok", "partial"):
-            st["last_success"] = now_iso()
+        if sid == "rmis-interpretations" and (res.extra.get("full_crawl") or self.mode != "daily"):
+            if res.complete and status in ("ok", "partial"):
+                st["last_full_listing"] = st["last_checked"]
+                st.pop("listing_retry_after", None)
+            else:
+                st["listing_retry_after"] = (datetime.fromisoformat(st["last_checked"]) + timedelta(hours=12)).isoformat()
+        if status == "ok":
+            st["last_success"] = st["last_checked"]
             if res.complete:
-                st["last_full_compare"] = now_iso()
-            if stats["added"] or stats["modified"] or stats["status_changed"]:
-                st["last_changed"] = now_iso()
+                st["last_full_compare"] = st["last_checked"]
+        if stats["added"] or stats["modified"] or stats["status_changed"]:
+            st["last_changed"] = st["last_checked"]
 
     def event(self, kind: str, **kw) -> None:
         if len(self.log["events"]) < 2000:
@@ -299,6 +323,11 @@ class Run:
         sk = raw["source_key"]
         rid = interp_id(raw["docno"], raw.get("date"), raw.get("subject", ""))
         mapped = (self.index.get(sk) or {}).get("id")
+        if raw.get("verified_id"):
+            if mapped and mapped != raw["verified_id"]:
+                stats["rejected"] += 1
+                return mapped
+            mapped = raw["verified_id"]
         if mapped and mapped != rid:
             old = self.interps.get(mapped)
             other_primary = [x for x in (old or {}).get("sources", []) if x.get("source_key") != sk and str(x.get("source_key", "")).startswith("rmis:")]

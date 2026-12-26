@@ -1,4 +1,4 @@
-# 監控：每天 12:10（臺灣時間）檢查每日同步是否在 50 小時內成功；逾時即開立 Issue（GitHub 會寄通知給 Repository 擁有者），
+# 監控：每天 12:10（臺灣時間）檢查每日同步與農村水保署完整列表是否逾時；逾時即開立 Issue（GitHub 會寄通知給 Repository 擁有者），
 # 並嘗試重新啟用被停用的排程。注意：GitHub 不保證排程永久執行，請參考 docs/maintenance.md。
 name: watchdog
 on:
@@ -20,10 +20,10 @@ jobs:
       - name: re-enable scheduled workflows if GitHub disabled them
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          for w in update-laws.yml source-audit.yml; do
-            state=$(gh workflow view "$w" --json state -q .state 2>/dev/null || echo unknown)
+          for w in update-laws.yml source-audit.yml afa-review.yml; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w" --jq .state)
             echo "$w: $state"
-            if [ "$state" != "active" ] && [ "$state" != "unknown" ]; then gh workflow enable "$w" && echo "re-enabled $w"; fi
+            if [ "$state" = "disabled_inactivity" ]; then gh workflow enable "$w" && echo "re-enabled $w"; fi
           done
       - name: health
         id: h

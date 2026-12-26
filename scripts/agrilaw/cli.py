@@ -7,7 +7,27 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+
+
+def report_sync(log: dict) -> int:
+    """Signal a failed source after persisting its log, even if other sources worked."""
+    issues = []
+    for source in log["sources"]:
+        if source["status"] != "ok" or source["rejected"] or source["failed"]:
+            reason = next(iter(source["errors"]), "請查核來源紀錄")
+            issues.append(f"{source['source_id']} {source['status']}，失敗 {source['failed']} 筆、"
+                          f"拒收 {source['rejected']} 筆。{reason}")
+    if log.get("postprocess", {}).get("error"):
+        issues.append("索引關聯處理失敗，請檢查同步紀錄")
+    if not log["sources"]:
+        issues.append("本次沒有任何來源")
+    for issue in issues:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            issue = "::error::" + issue.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(issue, file=sys.stderr)
+    return 1 if issues else 0
 
 
 def main(argv=None) -> int:
@@ -16,6 +36,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("sync")
     s.add_argument("--mode", default="daily", choices=["daily", "weekly", "technical", "monthly", "full"])
     s.add_argument("--only", default="")
+    s.add_argument("--strict", action="store_true", help="部分來源失敗也回傳非零代碼")
     sub.add_parser("postprocess")
     dg = sub.add_parser("diagnose")
     dg.add_argument("--out", default="../diagnostics")
@@ -32,7 +53,8 @@ def main(argv=None) -> int:
         print(json.dumps({"result": log["result"], "sources": [{k: x[k] for k in ("source_id", "status", "added", "modified",
               "status_changed", "failed", "rejected")} for x in log["sources"]], "post": log.get("postprocess")},
               ensure_ascii=False, indent=1))
-        # exit 0 even on partial failure: the run log records it and the site keeps last good data.
+        if a.strict:
+            return report_sync(log)
         return 0 if log["result"] != "failed" else 2
     if a.cmd == "diagnose":
         from pathlib import Path

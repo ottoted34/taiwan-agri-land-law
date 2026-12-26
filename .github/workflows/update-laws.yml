@@ -42,20 +42,21 @@ jobs:
         working-directory: scripts
         env: {ONLY: "${{ inputs.only }}"}
         run: |
-          set +e
-          python -m agrilaw.cli sync --mode ${{ steps.mode.outputs.mode }} --only "$ONLY" | tee ../sync-output.json
-          code=${PIPESTATUS[0]}
-          echo "result=$(python -c "import json;print(json.load(open('../sync-output.json'))['result'])")" >> "$GITHUB_OUTPUT"
+          code=0
+          python -m agrilaw.cli sync --strict --mode ${{ steps.mode.outputs.mode }} --only "$ONLY" > ../sync-output.json || code=$?
+          cat ../sync-output.json
+          result=$(python -c "import json;print(json.load(open('../sync-output.json'))['result'])")
+          echo "result=$result" >> "$GITHUB_OUTPUT"
           echo "exit code $code"
-          # partial failures are recorded in data/updates; only a total failure fails the job (after committing the log)
+          # Commit the log before signalling partial failure.
           echo "$code" > ../sync-exit
       - name: tests on fresh data
         run: python -m pytest -q tests/test_parsers.py tests/test_rules.py
       - uses: ./.github/actions/commit-data
         with:
           message: "data: ${{ steps.mode.outputs.mode }} sync (${{ steps.sync.outputs.result }}) [run ${{ github.run_id }}]"
-      - name: fail when every source failed
-        run: test "$(cat sync-exit)" != "2"
+      - name: check all source results
+        run: test "$(cat sync-exit)" = "0"
   deploy:
     needs: sync
     if: always() && needs.sync.result != 'cancelled'

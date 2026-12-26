@@ -16,8 +16,6 @@ from .store import Store
 from .util import TW, load_yaml, now_iso, read_json, write_json
 from .validity import STATUS_LABELS
 
-DAILY_SOURCES = ["moj-law-api", "rmis-interpretations", "rmis-laws"]
-
 
 def build() -> dict:
     out = paths.WEB_DATA
@@ -169,10 +167,14 @@ def county_summary(laws: list[dict]) -> list[dict]:
 
 
 def health(max_age_hours: float) -> tuple[bool, str]:
+    from .sync import COURSE, PLANS
+
     status = read_json(paths.META / "source-status.json", {}) or {}
     now = datetime.now(TW)
     bad = []
-    for sid in DAILY_SOURCES:
+    for sid in PLANS["daily"]:
+        if sid == COURSE:
+            continue
         ls = (status.get(sid) or {}).get("last_success")
         if not ls:
             bad.append(f"{sid}: 從未成功")
@@ -180,6 +182,10 @@ def health(max_age_hours: float) -> tuple[bool, str]:
         age = now - datetime.fromisoformat(ls)
         if age > timedelta(hours=max_age_hours):
             bad.append(f"{sid}: 上次成功 {ls}（{age.total_seconds() / 3600:.0f} 小時前）")
+    rmis = status.get("rmis-interpretations", {})
+    last_list = rmis.get("last_full_listing") or rmis.get("last_full_compare")
+    if not last_list or now - datetime.fromisoformat(last_list) > timedelta(days=8):
+        bad.append(f"rmis-interpretations: 超過 8 天未取得完整列表（上次 {last_list or '無紀錄'}）")
     if bad:
         return False, "資料同步逾時：\n" + "\n".join(bad)
     return True, "所有每日來源皆於期限內成功同步"
