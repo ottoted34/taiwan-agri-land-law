@@ -1,6 +1,8 @@
 export type Article = [key: string, label: string | null, chapter: string | null, text: string];
 export interface LawIdx { id: string; n: string; lv: string; st: string; md: string | null; tp: string[]; core: boolean; src: string; a: Article[]; h?: [string, string][]; u?: string | null; cty?: string | null; scn?: string[] }
 export interface InterpIdx {
+  passages?: {source:string;docno:string;date:string|null;scope:"named"|"partial"|"context"|"reported";
+    quote:string;note:string;url:string;missing:string[]}[];
   priority?:boolean; verified?:boolean; dating?: { conflict:boolean; evidence:{date:string;sources:string[]}[] };
   seen?: string; refs?: string[]; afa_refs?: string[];
   kind?: "official" | "published" | "excerpt" | "number" | "unknown";
@@ -27,7 +29,14 @@ export interface Manifest {
   counties?: County[];
 }
 /** 縣市地方規定查核狀態。checked=false 時網站一律顯示「尚未查核」。 */
-export interface County { services?: {url:string;title:string}[]; announcements?: {url:string;date:string;title:string;change:string}[]; portal_read?: boolean; inventory_at?: string; directory?: {url:string;name:string;date:string;docno:string}[]; portal?: string; name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
+export interface LocalText {
+  id:string; name:string; date:string; docno:string; url:string; captured:string; run:string;
+  articles:[string,string][]; attachments:{url:string;name:string}[]; comparison?:"changed"|"same"|null;
+}
+export interface County {
+  previews?: LocalText[];
+  scan?: {status:"read"|"partial"|"timeout"|"robots"|"certificate"|"forbidden"|"unavailable";checked:string;run:string}|null;
+  services?: {url:string;title:string}[]; announcements?: {url:string;date:string;title:string;change:string}[]; portal_read?: boolean; inventory_at?: string; directory?: {url:string;name:string;date:string;docno:string}[]; portal?: string; name: string; checked: boolean; laws: number; law_system?: string | null; auto_sync?: boolean; note?: string; reviewed_at?: string | null }
 export interface Relation { law_id: string; article: string | null; kind: "official" | "extracted" | "manual"; evidence?: string; snippet?: string; note?: string }
 export interface InterpDetail {
   id: string; docno: string; date: string | null; date_text: string; agency_text: string; agency_id: string | null; agency_name: string | null;

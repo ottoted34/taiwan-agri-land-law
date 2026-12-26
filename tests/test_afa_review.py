@@ -58,3 +58,31 @@ def test_chinese_docno():
     assert review.numbers("農糧企字第○九三一○○六八四○號函") == ["農糧企字第0931006840號"]
     assert review.numbers("農糧企字第〇九三一零七二○四五號函") == ["農糧企字第0931072045號"]
     assert not review.numbers("農糧企字第○九三一○○○○○○號")
+
+
+def test_only_temporary_directory_failure_warns_after_retry(tmp_path, monkeypatch):
+    monkeypatch.setattr(review, "INTERP", tmp_path)
+    local = next(review.supplemental_pages())
+    primary = "https://law.taichung.gov.tw/index"
+
+    def down(_):
+        raise review.SourceError("robots.txt unreachable for https://example.gov.tw: ConnectionError")
+
+    first = FakeClient({re.escape(local): down, re.escape(primary): "<html>available</html>"})
+    second = FakeClient({re.escape(local): down})
+    monkeypatch.setattr(review, "Client", lambda **kw: second)
+    report = []
+    review.scan(first, [local, primary], [], report)
+    assert second.calls == [local] and report[-1]["level"] == "warning"
+    report.clear()
+    review.scan(first, [local], [], report)
+    assert report[0]["level"] == "error"
+    report.clear()
+    second.routes = {re.escape(local): "<html>農授糧字第1070225404號</html>"}
+    review.scan(first, [local, primary], [], report)
+    assert len(report) == 2 and report[-1]["candidates"][0]["docno"] == "農授糧字第1070225404號"
+    report.clear()
+    second.calls.clear()
+    first.routes[re.escape(local)] = lambda _: (_ for _ in ()).throw(review.SourceError("HTTP 403"))
+    review.scan(first, [local, primary], [], report)
+    assert report[0]["level"] == "error" and not second.calls

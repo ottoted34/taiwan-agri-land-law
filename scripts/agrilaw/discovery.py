@@ -1,11 +1,13 @@
 """Read-only, rate-limited inventory of public official legal directories."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import re
 from urllib.parse import urljoin, urlsplit
 
 from .html import soup
 from .collectors.local_glrs import parse_glrs_category, parse_glrs_law
+from .regional import catalog, saved, snapshot
 from .scope import has_fee
 from .http import Client, SourceError
 from .paths import CONFIG
@@ -67,16 +69,31 @@ def probe(pair):
                         (label in ("下一頁","自治條例","自治規則","行政規則") or "page=" in dest) and dest not in todo):
                     todo.append(dest)
         verified = []
-        for gid, previous in load_yaml(CONFIG / "local/review.yaml").get(code, {}).items():
+        snapshots = saved().get(code, {})
+        for gid, previous in catalog().get(code, {}).items():
             url = urljoin(root, "LawContent.aspx?id=" + gid)
             try:
                 page = client.get(url, expect_html=True)
                 law = parse_glrs_law(page.text, url)
                 if law and not has_fee(law["name"]):
-                    changed = (law["name"], law["modified_date"], law["docno_text"]) != (
-                        previous["name"], previous["date"], previous["docno"])
+                    changed = law["name"] != previous["name"] or (
+                        "docno" in previous and (law["modified_date"], law["docno_text"]) !=
+                        (previous["date"], previous["docno"]))
+                    body_check = None
+                    try:
+                        body = snapshot(page.text, page.url, previous)
+                    except ValueError:
+                        body = None
+                    if gid in snapshots:
+                        body_check = "same" if body == snapshots[gid]["body"] else "changed"
+                        changed |= body_check == "changed"
+                    # Capture infrequently reachable text for maintainers in the read-only
+                    # job. Keep it out of inventory.json and the publishing job.
+                    if body and body_check != "same":
+                        row.setdefault("proposals", {})[gid] = {
+                            "captured": now_iso()[:10], "run": os.getenv("GITHUB_RUN_ID"), "body": body}
                     verified.append(dict(id=gid, name=law["name"], date=law["modified_date"],
-                                         status=law["status"], docno=law["docno_text"], changed=changed))
+                                         status=law["status"], docno=law["docno_text"], changed=changed, body_check=body_check))
                 else:
                     row.setdefault("missed", []).append(gid)
             except SourceError:
@@ -107,6 +124,11 @@ def main():
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
     if not any(r["pages"] for r in rows if r["code"] in portals):
         raise RuntimeError("無法讀取任何地方目錄")
+    proposals = {row["code"]: row.pop("proposals") for row in rows if row.get("proposals")}
+    if proposals:
+        print("::notice::待人工核對之地方正文 " + str({code: list(docs) for code, docs in proposals.items()}))
+        with open("regional-proposals.json", "w") as f:
+            json.dump(proposals, f, ensure_ascii=False, indent=2)
     with open("inventory.json", "w") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
 

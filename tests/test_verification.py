@@ -31,3 +31,20 @@ def test_review_requires_independent_evidence_and_distinct_accounts():
             reviews([{**v, **change}])
     with pytest.raises(ValueError):
         reviews([v, v])
+
+
+def test_passage_uses_exact_quote_and_avoids_ambiguous_numbers():
+    from agrilaw.verification import passages_for
+    no = "農企字第1100000001號"
+    record = dict(docno=no, id="old", date="2021-03-02")
+    phrase = "110年3月2日農企字第1100000001號函自即日停止適用"
+    source = dict(id="new", docno="農企字第1120000001號", content=phrase,
+                  sources=[dict(url="https://www.moa.gov.tw/law")])
+    entry = dict(source="new", docno=source["docno"], targets=[no], scope="named", quote=phrase, note="測試")
+    assert passages_for([source, record], [entry])["old"][0]["quote"] == phrase
+    other = {**record, "id": "undated", "date": None}
+    assert set(passages_for([source, record, other], [entry])) == {"old"}
+    assert not passages_for([source, record, {**record, "id": "copy"}], [entry])
+    for patch in (dict(content="原文已異動"), dict(flags=["course_summary"]), dict(source_missing_since="2026-02-01"),
+                  dict(sources=[dict(url="https://www.moa.gov.tw.evil.org/")])):
+        assert not passages_for([{**source, **patch}, record], [entry])

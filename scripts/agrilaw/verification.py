@@ -46,8 +46,7 @@ def check_review(v):
         raise ValueError("人工效力查核須有原函日期、依據及兩人複核紀錄")
     if v["confirmed_by"].strip().casefold() == v["reviewed_by"].strip().casefold():
         raise ValueError("複核者須與初核者不同")
-    url = urlparse(v["evidence"])
-    if url.scheme != "https" or not (url.hostname or "").endswith(".gov.tw") or url.username:
+    if not public_url(v["evidence"]):
         raise ValueError("須提供政府網站 HTTPS 依據")
     if v["status"] not in {"no_known_cessation", "ceased", "revoked", "amended_by_later", "possibly_affected", "needs_review"}:
         raise ValueError("未知效力代碼")
@@ -68,3 +67,55 @@ def reviews(entries):
             "by": v["confirmed_by"], "at": v["confirmed_at"],
             "reviewed_by": v["reviewed_by"], "reviewed_at": v["reviewed_at"]}]}
     return by_ref
+
+
+def public_url(value):
+    try:
+        u = urlparse(value or "")
+        return (u.scheme == "https" and (u.hostname or "").endswith(".gov.tw")
+                and u.username is None and u.password is None and u.port in (None, 443))
+    except ValueError:
+        return False
+
+
+def passages_for(documents, passages):
+    """Retain only live, verifiable quotations. Never adjudicate legal status here."""
+    by_id = {r["id"]: r for r in documents}
+    by_number = defaultdict(list)
+    for document in documents:
+        by_number[normalize_docno(document["docno"])].append(document)
+    result = defaultdict(list)
+    for entry in passages:
+        source = by_id.get(entry["source"])
+        if not source or source["docno"] != entry["docno"] or source.get("source_missing_since"):
+            continue
+        if set(source.get("flags", [])) & {"course_summary", "source_missing"}:
+            continue
+        urls = [s["url"] for s in source.get("sources", []) if public_url(s.get("url"))]
+        quote = entry["quote"]
+        if not urls or not quote or quote not in (source.get("content") or ""):
+            continue
+        scope = entry["scope"]
+        if scope not in {"named", "partial", "reported", "context"}:
+            raise ValueError("未知引文範圍")
+        if scope != "context" and "停止適用" not in quote:
+            raise ValueError("引文未載停止適用")
+        for no in entry["targets"] + entry.get("missing", []):
+            # Some older letters spell the department prefix with an additional ROC year.
+            if normalize_docno(no) not in re.sub(r"\s+", "", normalize("NFKC", quote)):
+                raise ValueError(f"引文未列 {no}")
+        missing = [no for no in entry.get("missing", []) if not by_number.get(normalize_docno(no))]
+        for no in entry["targets"]:
+            key = normalize_docno(no)
+            options = by_number.get(key, [])
+            if len(options) > 1:
+                # Only a full date immediately qualifying the number can break a tie.
+                dates = set()
+                for y, m, d, ref in DATED.findall(re.sub(r"\s+", "", normalize("NFKC", quote))):
+                    if normalize_docno(ref) == key:
+                        dates.add(date(1911 + int(y), int(m), int(d)).isoformat())
+                options = [o for o in options if o.get("date") in dates] if len(dates) == 1 else []
+            if len(options) == 1:
+                result[options[0]["id"]].append(dict(source=source["id"], docno=source["docno"], date=source.get("date"),
+                                        url=urls[-1], quote=quote, note=entry["note"], scope=scope, missing=missing))
+    return result

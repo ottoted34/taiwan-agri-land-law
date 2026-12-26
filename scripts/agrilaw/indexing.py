@@ -9,9 +9,10 @@ from urllib.parse import urljoin
 from datetime import datetime, timedelta
 
 from . import paths
-from .verification import annotate, reviews
+from .verification import annotate, reviews, passages_for
 from .citation_index import add_links, source_kind
 from .agencies import registry
+from .regional import saved
 from .relations import law_name_map, manual_entries
 from .store import Store
 from .util import TW, load_yaml, normalize_docno, now_iso, read_json, write_json
@@ -65,6 +66,7 @@ def build() -> dict:
     course_path = paths.CONFIG / "relations" / "course_summaries.yaml"
     lectures = {(r["docno"], r.get("date")): r["course"]
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
+    passages = passages_for(interps, load_yaml(paths.CONFIG / "relations/passages.yaml"))
     checked = reviews(manual_entries().get("validity"))
     pending = set(checked)
     for r in interps:
@@ -82,6 +84,8 @@ def build() -> dict:
                          "verified": key in checked, "seen": r.get("first_seen"), "kind": source_kind(r),
                          "s": r.get("subject") or "", "c": r.get("content") or "", "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
+        if r["id"] in passages:
+            it_index[-1]["passages"] = passages[r["id"]]
         for source in r.get("sources", []):
             pdf = pdfs.get(source.get("source_key"))
             if pdf and pdf["docno"] == r["docno"]:
@@ -188,7 +192,15 @@ def county_summary(laws: list[dict]) -> list[dict]:
     services = load_yaml(p.parent / "agriculture.yaml")
     announcements = load_yaml(p.parent / "announcements.yaml")
     inventory = load_yaml(p.parent / "inventory.yaml")
-    out = [{"portal": portals[c["code"]], "inventory_at": inventory["checked_at"],
+    report = read_json(paths.META / "local-check.json", {})
+    snapshots = saved()
+    def evidence(code):
+        row = report.get("counties", {}).get(code, {})
+        return {"scan": {**row, "run": report.get("run")} if row else None,
+                "previews": [{**doc["body"], "id": code+"-"+k, "captured": doc["captured"],
+                              "run": doc["run"], "comparison": row.get("texts", {}).get(k)}
+                             for k,doc in snapshots.get(code, {}).items()]}
+    out = [{**evidence(c["code"]), "portal": portals[c["code"]], "inventory_at": inventory["checked_at"],
             "services": [{"title": item["title"], "url": item["url"]}
                          for item in services.get(c["code"], [])],
             "announcements": announcements.get(c["code"], []),

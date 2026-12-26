@@ -11,7 +11,7 @@ STATUS_LABELS = {
     "no_known_cessation": "已確認存在，尚無已查得之停止適用資訊",
     "ceased": "官方明確停止適用",
     "revoked": "官方明確廢止或撤回",
-    "amended_by_later": "後續函釋有變更或補充",
+    "amended_by_later": "後續函釋可能變更或補充，須核對指涉對象",
     "possibly_affected": "可能受法規修正影響",
     "needs_review": "效力待人工查核",
 }

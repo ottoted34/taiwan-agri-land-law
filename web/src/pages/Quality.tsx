@@ -1,3 +1,4 @@
+import { scopes } from "../components/Evidence";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ErrorBox, Loading, Pager, useAsync, ValidityTag } from "../components/ui";
@@ -8,6 +9,9 @@ import type { InterpIdx } from "../lib/types";
 
 const queues: Record<string,(r:InterpIdx)=>boolean> = {
   "停止或變更線索": r => ["needs_review","amended_by_later"].includes(r.v) && !r.verified,
+  "列名停止": r => !!r.passages?.some(p=>p.scope==="named"),
+  "部分停止": r => !!r.passages?.some(p=>p.scope==="partial"),
+  "引述待辨": r => !!r.passages?.some(p=>p.scope==="context"||p.scope==="reported"),
   "修法影響": r => r.v==="possibly_affected",
   "日期衝突": r => !!r.dating?.conflict,
   "引文可查": r => !!r.dating && !r.dating.conflict,
@@ -29,7 +33,7 @@ export default function Quality(){
   const scope=rows.filter(r=>!core||r.priority);
   const hits=scope.filter(r=>queues[filter](r)&&contains([r.no,r.ag,r.s,r.c].join(" "),q));
   function download(){
-    const body=hits.map(({id,no,d,s,v,kind,dating,verified})=>({id,no,d,s,v,kind,dating,verified}));
+    const body=hits.map(({id,no,d,s,v,kind,dating,verified,passages})=>({id,no,d,s,v,kind,dating,verified,passages}));
     const a=document.createElement("a");
     a.download="查核清單-"+filter+".json";
     a.href=URL.createObjectURL(new Blob([JSON.stringify({built_at:man.built_at,items:body},null,2)],{type:"application/json"}));
@@ -51,6 +55,7 @@ export default function Quality(){
     {hits.slice((page-1)*15,page*15).map(r=><article className="card" key={r.id}>
       <div className="meta">{r.no} · {r.d||"日期待核"} · {sourceName(r)} <ValidityTag status={r.v} confirmed={r.verified}/></div>
       <Link to={"/interp/"+r.id}>{r.s||r.no}</Link>
+      {r.passages?.map(p=><div className="small" key={p.source}>{scopes[p.scope]} · <Link to={"/interp/"+p.source}>{p.docno}</Link></div>)}
       {r.dating && <div className="small">引文日期{r.dating.conflict?"相互矛盾或與推估年不符":"待核"} · {r.dating.evidence.map(e=>e.date).join("、")}</div>}
     </article>)}
     {!hits.length && <p>此分類目前沒有符合的項目。</p>}

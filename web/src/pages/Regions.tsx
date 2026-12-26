@@ -1,3 +1,4 @@
+import { LocalFinder, LocalRecord, scanStatus } from "../components/LocalTexts";
 import RegionalTable from "../components/RegionalTable";
 import { useShelf } from "../lib/library";
 import { hasPrivateData, privateWarning } from "../lib/privacy";
@@ -27,20 +28,27 @@ export default function Regions() {
     <h1>縣市法規與相關公文</h1>
     <p>按所在地查看本站已收錄的地方規定，或至政府網站查找最新公告。公文依機關名稱、主旨與內文比對，可能提到其他縣市，亦可能引用改制前資料。</p>
     <RegionalTable counties={counties} laws={laws} area={active}/>
+    <LocalFinder counties={counties} key={params.get("text")||""}/>
     <p className="small muted">標有圓點的縣市另附修正公告或待查核的目錄。</p>
     <div className="county-list">{counties.map(c => <button key={c.name} className={c.name===active?"btn":"btn ghost"} aria-pressed={c.name===active} onClick={()=>set({area:c.name,q})}>{c.name}{!!(c.announcements?.length || c.directory?.length) && <span aria-label="有公告或目錄" title="有公告或目錄"> •</span>}</button>)}</div>
     <section className="card research-head">
-      <h2>{active}　<span className="tag neutral">{county.checked ? "本站收錄 "+local.length+" 部" : "地方規定尚未查核"}</span></h2>
+      <h2>{active}　<span className="tag neutral">{county.checked ? "本站收錄 "+local.length+" 部" : "地方規定待人工查核"}</span></h2>
       <div className="chips">
         {county.law_system && <a className="chip" target="_blank" rel="noreferrer" href={county.law_system}>官方法規查詢 ↗</a>}
         {county.portal && <a className="chip" target="_blank" rel="noreferrer" href={county.portal}>縣市政府網站 ↗</a>}
         <Link className="chip" to="/sources#local">查核與收錄說明</Link>
       </div>
       <p className="small muted">依<a href="https://law.moj.gov.tw/RelatedWebsite.aspx" target="_blank" rel="noreferrer">法務部縣市法規連結</a>整理。
-        {county.portal_read ? "本站曾讀取此目錄，收錄範圍以本頁清單為準。" : "本站尚無法自動讀取此目錄，請點選官方法規查詢。如無法連線，可由縣市政府網站洽詢。"}
+        入口連線結果與全文查核分開列示。若無法連線，可由縣市政府網站洽詢。
       </p>
+      {county.scan && <p className="small">最近入口檢查　{county.scan.checked} · {scanStatus(county)}　<a href={"https://github.com/ottoted34/taiwan-agri-land-law/actions/runs/"+county.scan.run} target="_blank" rel="noreferrer">盤點紀錄 ↗</a></p>}
       {local.length>0 ? <ul>{local.map(l=><li key={l.id}><Link to={"/law/"+l.id}>{l.n}</Link></li>)}</ul> :
-        <p className="small">尚未收錄全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
+        <p className="small">尚無經管理者查核的地方全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
+      {!!county.previews?.length && <>
+        <h3>官方正文待核（{county.previews.length}）</h3>
+        <p className="callout small">擷取自地方主管法規系統，已檢查名稱及條次連續性。效力與附件內容仍待人工複核，不列入正式法規及案件審查。</p>
+        {county.previews.map(t=><LocalRecord key={t.id+"-"+params.get("text")} doc={t} selected={t.id===params.get("text")}/>)}
+      </>}
       {!!county.services?.length && <>
         <h3>農業局處申辦與問答</h3>
         <p className="small">可由申辦頁查閱流程、表單或附檔。請核對適用時間及地區，地方問答不能代替農糧署原函。</p>

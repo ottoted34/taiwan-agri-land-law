@@ -35,7 +35,7 @@ const VALIDITY_CLASS: Record<string, string> = {
   no_known_cessation: "neutral", ceased: "danger", revoked: "danger", amended_by_later: "warn", possibly_affected: "warn", needs_review: "warn",
 };
 export const VALIDITY_SHORT: Record<string, string> = {
-  no_known_cessation: "未查得停止適用", ceased: "官方停止適用", revoked: "官方廢止／撤回", amended_by_later: "後續函釋補充變更",
+  no_known_cessation: "未查得停止適用", ceased: "官方停止適用", revoked: "官方廢止／撤回", amended_by_later: "後續函釋關聯待核",
   possibly_affected: "可能受修法影響", needs_review: "效力待查核",
 };
 export function ValidityTag({ status, confirmed }: { status: string; confirmed?: boolean }) {

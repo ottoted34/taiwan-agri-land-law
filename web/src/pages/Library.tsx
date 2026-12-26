@@ -1,3 +1,4 @@
+import { evidenceLines } from "../components/Evidence";
 import { hasPrivateData, privateWarning } from "../lib/privacy";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -40,7 +41,7 @@ export default function Library() {
           const detail = await getInterp(id);
           entries.push({title:r.s || r.no, lines:[citation(r),sourceName(r)+" · "+(man.validity_labels[r.v] || r.v),
             ...r.rel.map(([law,key])=>(man.law_names[law] || law)+(key ? " "+articleName(key) : "")),
-            r.c || "未載內容", detail.memo || "", ...detail.sources.map(s=>s.url).filter(Boolean),
+            ...evidenceLines(r), r.c || "未載內容", detail.memo || "", ...detail.sources.map(s=>s.url).filter(Boolean),
             website+"#/interp/"+id]});
         } else if (item) {
           const {l,a} = item;

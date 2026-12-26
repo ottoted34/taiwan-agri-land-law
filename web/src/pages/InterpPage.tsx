@@ -1,3 +1,4 @@
+import Evidence from "../components/Evidence";
 import { Timeline } from "../components/Timeline";
 import { useEffect } from "react";
 import { visit } from "../lib/library";
@@ -50,7 +51,8 @@ export default function InterpPage() {
       {r.flags.includes(COURSE_FLAG) && <div className="callout danger" style={{ marginBottom: 12 }}><strong>本筆為課程摘錄，不是函釋原文。</strong>
         內容摘自農業部所屬機關教育訓練資料（見下方備註），可能是摘要或其他函釋之引述；本站尚未取得官方原文。請勿逕予引用，應先向發文機關取得原文核對字號、日期與全文。</div>}
       {r.source_missing_since && <div className="callout danger" style={{ marginBottom: 12 }}>官方來源自 {dt(r.source_missing_since)} 起已查無此筆，可能已下架、搬移或停止適用，請向主管機關確認。本站保留歷史紀錄供查考。</div>}
-      <ValidityBox v={v} man={man.validity_labels} lawNames={man.law_names} />
+      {indexed && <Evidence r={indexed} version={man.built_at}/>}
+      <ValidityBox v={{...v,basis:v.basis.filter(b=>!indexed?.passages?.some(p=>p.source===b.by_id))}} man={man.validity_labels} lawNames={man.law_names} />
       {indexed && all.data && <Timeline r={r} item={indexed} rows={all.data}/>}
       <Section title="內容">
         <div className="doc">{r.content || "（官方系統未提供內容）"}</div>
@@ -86,8 +88,8 @@ function ValidityBox({ v, man, lawNames }: { v: { status: string; confirmed: boo
     {v.status === "no_known_cessation" && <p className="small" style={{ margin: "4px 0 0" }}>僅表示本站已收錄之官方資料中，尚未查得停止適用或變更資訊；<strong>不代表本函釋目前仍有效</strong>，引用前請查證現行法規與後續函釋。</p>}
     {v.basis.length > 0 && <ul className="small" style={{ margin: "6px 0 0" }}>{v.basis.map((b, i) => <li key={i}>
       {b.type === "law_amendment" && <>所涉 <Link to={`/law/${b.law_id}${b.article ? "#" + articleAnchor(String(b.article)) : ""}`}>{lawNames[String(b.law_id)] || String(b.law_name)}{b.article ? " " + articleName(String(b.article)) : ""}</Link> 於 {roc(String(b.amended_on), true)} 修正（{String(b.history)}），晚於本函發文日，適用前請確認修正內容。 <Link to={`/law/${b.law_id}/compare`}>查看可比對版本</Link></>}
-      {b.type === "cessation_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 提及停止／不再適用本函：「{String(b.phrase).slice(0, 120)}」</>}
-      {b.type === "amend_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 可能補充或變更本函：「{String(b.phrase).slice(0, 120)}」</>}
+      {b.type === "cessation_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 同段出現停止適用等字樣，請確認指涉對象：「{String(b.phrase).slice(0, 120)}」</>}
+      {b.type === "amend_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 同段出現補充或變更字樣，請確認指涉對象：「{String(b.phrase).slice(0, 120)}」</>}
       {b.type === "manual" && <>初核 {String(b.by)}（{String(b.at)}）及複核 {String(b.reviewed_by)}（{String(b.reviewed_at)}） · {String(b.text || "")} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}
     </li>)}</ul>}
     {v.notes?.map((n) => <p key={n} className="small" style={{ margin: "4px 0 0" }}>{n}</p>)}

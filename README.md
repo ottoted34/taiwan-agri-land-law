@@ -16,6 +16,8 @@
 
 | 要做的事 | 從這裡開始 |
 |---|---|
+| 查後函是否只停止部分說明 | [函釋查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality) 選「部分停止」，核對原句、後函及官方來源 |
+| 比對地方規定 | [縣市法規](https://ottoted34.github.io/taiwan-agri-land-law/#/regions) 展開「跨縣市查待核正文」，可查條文並下載核對工作單 |
 | 查分管契約與違規切結 | [共有土地](https://ottoted34.github.io/taiwan-agri-land-law/#/land/shared) 的原函、官方下載頁及持分試算 |
 | 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
 | 辦新人訓練 | [一頁簡介](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
@@ -40,7 +42,7 @@
 
 This independent, unofficial project helps people research agricultural land use and facility permits in Taiwan. Search in Traditional Chinese across statutes, agency interpretations and agricultural publications. Compare amendments and follow links to official sources. The site labels official, automatically inferred and manually reviewed references separately.
 
-Municipal coverage currently includes Taichung. Check the original government documents before relying on a result. The [maintenance guide](docs/maintenance.md) explains how to check when each source last synced successfully.
+Reviewed municipal texts currently cover Taichung. The regional page labels other law texts and links pending review separately. Check the original government documents before relying on a result. The [maintenance guide](docs/maintenance.md) explains how to check when each source last synced successfully.
 
 ## 功能
 

@@ -31,6 +31,47 @@ def _join_lines(lines: list[str]) -> str:
     return "\n".join(out)
 
 
+def _div_articles(block) -> list[dict]:
+    """Some GLRS sites put all provisions in one div. Require consecutive headings."""
+    if block is None or block.select_one("table,script,style,img"):
+        return []
+    # Keep the complete rendered text apart from whitespace and heading labels.
+    squish = lambda text: re.sub(r"\s+", "", text)
+    source = squish(block.get_text())
+    for br in block.select("br"):
+        br.replace_with("\n")
+    for para in block.select("p"):
+        para.append("\n")
+    lines = [v.strip() for v in block.get_text().splitlines() if v.strip()]
+    if not lines:
+        return []
+    article_mode = bool(_LABEL.match(lines[0]))
+    pattern = _LABEL if article_mode else _POINT
+    out = []
+    pieces = []
+    for line in lines:
+        match = pattern.match(line)
+        # A numbered subitem inside an article must stay inside that article.
+        if match and article_mode and not match[0][-1].isspace():
+            match = None
+        if match:
+            number = article_key(match[1]) if article_mode else str(cn_to_int(match[1]))
+            if number != str(len(out) + 1) or (not article_mode and match[2]):
+                return []
+            pieces.append(match[0])
+            out.append(dict(key=number if article_mode else "P" + number,
+                            label=article_label(number) if article_mode else f"第 {number} 點",
+                            chapter=None, text=""))
+            line = line[match.end():]
+        if not out:
+            return []
+        pieces.append(line)
+        out[-1]["text"] = (out[-1]["text"] + "\n" + line).strip()
+    if any(not a["text"] for a in out) or squish("".join(pieces)) != source:
+        return []
+    return out
+
+
 def parse_glrs_law(html: str, url: str) -> dict | None:
     doc = soup(html)
     head: dict[str, str] = {}
@@ -85,6 +126,8 @@ def parse_glrs_law(html: str, url: str) -> dict | None:
             arts[-1]["text"] += "\n" + text
         else:
             preface.append(first if len(text) > 400 else text)
+    if table is None:
+        arts = _div_articles(doc.find(id=re.compile(r"_divLawContent08$")))
     abolished_mark = re.match(r"^\s*(廢\s*/\s*停|廢|停)[\s\u3000]+", name)  # 官方系統於名稱前加「廢/停」「廢」標示已廢止或停止適用
     if abolished_mark:
         name = name[abolished_mark.end():]

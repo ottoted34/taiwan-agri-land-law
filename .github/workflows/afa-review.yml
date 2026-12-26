@@ -2,6 +2,10 @@ name: afa-review
 on:
   workflow_dispatch:
     inputs:
+      inventory_only:
+        type: boolean
+        description: 只比對 22 縣市法規入口、已列管正文與公告
+        default: false
       leads_only:
         type: boolean
         description: 只追查地方公告、局處、公所及行政救濟入口的延伸資料
@@ -21,7 +25,7 @@ permissions:
 jobs:
   candidates:
     needs: inventory
-    if: ${{ !cancelled() && !inputs.leads_only && !inputs.links_only && !inputs.departments }}
+    if: ${{ !cancelled() && !inputs.inventory_only && !inputs.leads_only && !inputs.links_only && !inputs.departments }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -42,7 +46,7 @@ jobs:
         if: always() && hashFiles('afa-review.json') != ''
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from collections import Counter
           from pathlib import Path
           rows = json.loads(Path("afa-review.json").read_text())
@@ -60,7 +64,13 @@ jobs:
           for row in rows:
               if "error" in row:
                   detail = (row["source"] + " " + row["error"]).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                  print(f"::error::{detail}")
+                  print(f"::{row['level']}::{detail}")
+          warnings = sum(row.get("level") == "warning" for row in rows)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              print(f"已讀 HTML {counts['html']} 頁、PDF {counts['text']} 頁，另做 OCR {counts['ocr']} 頁。"
+                    f"找到 {len(candidates)} 組文號。", file=f)
+              print(f"地方目錄重試仍無法讀取 {warnings} 頁，其他錯誤 {counts['error']-warnings} 筆。"
+                    "未讀取的項目請見註記及附件，不能推論為沒有更新。", file=f)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
@@ -98,8 +108,46 @@ jobs:
             scripts/inventory.json
             scripts/central.json
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('scripts/regional-proposals.json') != ''
+        with:
+          name: regional-proposals
+          path: scripts/regional-proposals.json
+          retention-days: 30
+  publish-inventory:
+    needs: inventory
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !inputs.links_only && !inputs.departments && !inputs.leads_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: inventory
+          path: ${{ runner.temp }}/regional
+      - name: Publish status codes only, without document contents or raw errors
+        working-directory: scripts
+        run: python -m agrilaw.regional "$RUNNER_TEMP/regional/inventory.json"
+      - uses: ./.github/actions/commit-data
+        with:
+          message: "data: local portal and text comparisons [run ${{ github.run_id }}]"
+  deploy-inventory:
+    needs: publish-inventory
+    if: ${{ !cancelled() && needs.publish-inventory.result == 'success' }}
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
   departments:
-    if: ${{ !inputs.leads_only && (inputs.departments || !inputs.links_only) }}
+    if: ${{ !inputs.inventory_only && !inputs.leads_only && (inputs.departments || !inputs.links_only) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -122,7 +170,7 @@ jobs:
           path: scripts/departments.json
           retention-days: 30
   public-leads:
-    if: ${{ !inputs.links_only && !inputs.departments }}
+    if: ${{ !inputs.inventory_only && !inputs.links_only && !inputs.departments }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

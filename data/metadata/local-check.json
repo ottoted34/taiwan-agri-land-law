@@ -1,0 +1,115 @@
+{
+ "run": "51966944112",
+ "counties": {
+  "LIE": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "TTT": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "PEN": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "KIN": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "PIF": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "ILA": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "HUA": {
+   "checked": "2026-12-27",
+   "status": "timeout",
+   "texts": {}
+  },
+  "NAN": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "YUN": {
+   "checked": "2026-12-27",
+   "status": "forbidden",
+   "texts": {}
+  },
+  "CYQ": {
+   "checked": "2026-12-27",
+   "status": "timeout",
+   "texts": {}
+  },
+  "HSQ": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "MIA": {
+   "checked": "2026-12-27",
+   "status": "timeout",
+   "texts": {}
+  },
+  "CHA": {
+   "checked": "2026-12-27",
+   "status": "robots",
+   "texts": {}
+  },
+  "KEE": {
+   "checked": "2026-12-27",
+   "status": "certificate",
+   "texts": {}
+  },
+  "HSZ": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "CYI": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "TAO": {
+   "checked": "2026-12-27",
+   "status": "unavailable",
+   "texts": {}
+  },
+  "TNN": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "KHH": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "TXG": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "TPE": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  },
+  "NWT": {
+   "checked": "2026-12-27",
+   "status": "read",
+   "texts": {}
+  }
+ }
+}

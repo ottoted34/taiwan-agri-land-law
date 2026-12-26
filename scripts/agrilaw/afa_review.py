@@ -69,12 +69,16 @@ def links(html, url):
             yield dest, pdf
 
 
-def approved_pages():
+def supplemental_pages():
     # 另查核目錄中的官方附件，只回報文號候選，不寫入地方規定。
     portals = load_yaml(CONFIG / "local/portals.yaml")
     for code, items in load_yaml(CONFIG / "local/review.yaml").items():
         for gid in items:
             yield urljoin(portals[code], "LawContent.aspx?id=" + gid)
+
+
+def approved_pages():
+    yield from supplemental_pages()
     for county in load_yaml(CONFIG / "local/counties.yaml")["counties"]:
         if county.get("auto_sync"):
             for law in county["laws"]:
@@ -107,30 +111,52 @@ def scan(client, roots, local_files, report):
         report.append(dict(source=source, page=page, method=method, excluded_fee=excluded, candidates=[] if excluded else [
             dict(docno=no, indexed=no in known, cited=no in cited) for no in numbers(text)]))
 
+    # Only optional directory pages qualify for a late retry. Do not bypass robots,
+    # retry access denials or downgrade failures on primary sources or local files.
+    supplemental = set(supplemental_pages())
     seen = set()
+    delayed = []
+    primary_read = False
     queue = [(url, False, 0) for url in roots]
     queue.extend((str(path), True, -1) for path in local_files)
-    for url, pdf, depth in queue:
-        if url in seen:
-            continue
-        seen.add(url)
-        try:
-            if depth == -1:
-                raw = Path(url).read_bytes()
-            else:
-                response = client.get(url, expect_html=not pdf)
-                if not pdf:
-                    doc = soup(response.text)
-                    record(url, None, "html", doc.get_text())
-                    if depth == 0:
-                        queue.extend((link, kind, 1) for link, kind in
-                                     list(dict.fromkeys(links(response.text, url)))[:10])
+
+    def process(batch, client, retry):
+        nonlocal primary_read
+        for url, pdf, depth in batch:
+            if url in seen:
+                continue
+            seen.add(url)
+            try:
+                if depth == -1:
+                    raw = Path(url).read_bytes()
+                else:
+                    response = client.get(url, expect_html=not pdf)
+                    if not pdf:
+                        doc = soup(response.text)
+                        record(url, None, "html", doc.get_text())
+                        if depth == 0 and url not in supplemental:
+                            primary_read = True
+                        if depth == 0:
+                            batch.extend((link, kind, 1) for link, kind in
+                                         list(dict.fromkeys(links(response.text, url)))[:10])
+                        continue
+                    raw = response.content
+                for page, method, text in pdf_pages(raw):
+                    record(url, page, method, text)
+            except (OSError, SourceError, subprocess.SubprocessError, ValueError) as exc:
+                temporary = (depth == 0 and url in supplemental and isinstance(exc, SourceError)
+                             and re.fullmatch(r"robots\.txt unreachable for https://[^/ ]+: "
+                                              r"(ConnectionError|ConnectTimeout|ReadTimeout)", str(exc)))
+                if temporary and not retry:
+                    delayed.append((url, pdf, depth))
                     continue
-                raw = response.content
-            for page, method, text in pdf_pages(raw):
-                record(url, page, method, text)
-        except (OSError, SourceError, subprocess.SubprocessError, ValueError) as exc:
-            report.append(dict(source=url, error=str(exc)))
+                level = "warning" if temporary and primary_read else "error"
+                report.append(dict(source=url, error=str(exc), level=level))
+
+    process(queue, client, False)
+    if delayed:
+        seen.difference_update(url for url, _, _ in delayed)
+        process(delayed, Client(robots_timeout=15, robots_attempts=1), True)
 
 
 def main():
@@ -140,7 +166,7 @@ def main():
     report = []
     scan(Client(), [] if args.local else [*approved_pages(), *forest_pages()], args.local or [], report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return int(any("error" in row for row in report))
+    return int(any("error" in row and row.get("level") != "warning" for row in report))
 
 
 if __name__ == "__main__":
