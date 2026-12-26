@@ -16,14 +16,13 @@
   "last_changed": "2026-10-30T09:42:14+08:00"
  },
  "rmis-interpretations": {
-  "last_checked": "2026-12-26T12:32:08+08:00",
-  "last_status": "partial",
-  "last_errors": [
-   "detail 52: 官方導回列表（農輔字第0920050505號）"
-  ],
-  "last_success": "2026-12-26T12:32:08+08:00",
-  "last_full_compare": "2026-12-26T12:32:08+08:00",
-  "last_changed": "2026-12-03T01:09:11+08:00"
+  "last_checked": "2026-12-26T12:42:22+08:00",
+  "last_status": "ok",
+  "last_errors": [],
+  "last_success": "2026-12-26T12:42:22+08:00",
+  "last_full_compare": "2026-12-26T12:42:22+08:00",
+  "last_changed": "2026-12-26T12:42:22+08:00",
+  "last_full_listing": "2026-12-26T12:42:22+08:00"
  },
  "rmis-lawexp": {
   "last_checked": "2026-12-20T07:06:36+08:00",

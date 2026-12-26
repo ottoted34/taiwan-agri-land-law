@@ -2,17 +2,17 @@
  "id": "itp-e9b3749893",
  "doc_class": "interpretation",
  "docno": "農輔字第0920050505號",
- "date": null,
- "date_text": "",
+ "date": "2003-05-07",
+ "date_text": "92/5/7",
  "agency_text": "",
- "category": "",
+ "category": "解釋函",
  "subject": "有關「農業用地興建農舍辦法」第3條第1項第3款規定：「申請興建農舍之該宗農業用地面積不得小於0.25公頃」，其面積究係指有效面積抑或指土地登記簿謄本所載面積疑義案，復如說明，請查照。",
  "content": "一、依據貴府91年7月23日府建管字第0910081671號函副本辦理。\n二、依「土地法」第43條規定：「依本法所為之登記，有絕對效力。」，旨揭有關農業用地面積之疑義，係指依法辦理土地登記簿謄本所載面積為準。",
  "memo": "",
  "agency_id": null,
  "agency_name": null,
- "historical_name": null,
- "is_historical": false,
+ "historical_name": "（原文未載發文機關；改制前文件）",
+ "is_historical": true,
  "year_hint": null,
  "sources": [
   {
@@ -20,26 +20,67 @@
    "url": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2006",
    "fetched_at": "2026-10-30T11:57:10+08:00",
    "source_key": "rmis-lawexp:農輔字第0920050505號|有關農業用地興建農舍辦法第3條第1項第3款規定申請興建農舍之"
+  },
+  {
+   "source_id": "rmis-interpretations",
+   "url": "https://rmis.ardswc.gov.tw/Web/NewsList.aspx?page=164",
+   "verified_against": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2006",
+   "fetched_at": "2026-12-26T12:42:21+08:00",
+   "source_key": "rmis:52"
   }
  ],
  "first_seen": "2026-10-30T11:57:10+08:00",
- "last_synced": "2026-10-30T11:57:10+08:00",
- "version": 1,
+ "last_synced": "2026-12-26T12:42:22+08:00",
+ "version": 2,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": [],
-  "notes": [
-   "官方頁面未載發文日期，無法比對修法時序。"
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": null,
+    "amended_on": "2013-07-01",
+    "history": "中華民國一百零二年七月一日內政部台內營字第 1020805247 號令、行政院農業委員會農水保字第 1021865656 號令會銜修正發布全文 17 條；並自發布日施行",
+    "relation_kind": "official"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": null,
+    "amended_on": "2015-09-04",
+    "history": "中華民國104年09月04日內政部臺內營字第1040813558號令、行政院農業委員會農水保字第1041816006號令會銜修正發布全文 2條；並自發布日施行",
+    "relation_kind": "official"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "3",
+    "amended_on": "2013-07-01",
+    "history": "中華民國一百零二年七月一日內政部台內營字第 1020805247 號令、行政院農業委員會農水保字第 1021865656 號令會銜修正發布全文 17 條；並自發布日施行",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0110013",
+    "law_name": "農業用地興建農舍辦法",
+    "article": "3",
+    "amended_on": "2015-09-04",
+    "history": "中華民國104年09月04日內政部臺內營字第1040813558號令、行政院農業委員會農水保字第1041816006號令會銜修正發布全文 2條；並自發布日施行",
+    "relation_kind": "extracted"
+   }
   ]
  },
- "content_hash": "2de2e8ce46ee3c6a1c003add33bc27f89c1fd9ddde023670fad29cee213a80a5",
+ "content_hash": "3a120d6a9296d880be478945f77a6cab0bfb0fcdb8c629b88804d120ff159919",
  "topics": [
   "farmhouse"
  ],
  "flags": [
-  "date_unknown"
+  "historical_agency"
  ],
  "relations": [
   {
@@ -53,6 +94,20 @@
    "article": "3",
    "kind": "extracted",
    "snippet": "有關「農業用地興建農舍辦法」第3條第1項第3款規定:「申請興建農舍之該宗農業用地面積不得小於0.25公頃」,其面積"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-26T12:42:22+08:00",
+   "previous_hash": "2de2e8ce46ee3c6a1c003add33bc27f89c1fd9ddde023670fad29cee213a80a5",
+   "changed_fields": [
+    "category",
+    "date"
+   ],
+   "previous": {
+    "category": "",
+    "date": null
+   }
   }
  ]
 }
