@@ -19,7 +19,16 @@ jobs:
       - name: secret scan
         run: |
           detect-secrets scan --exclude-files '^(tests/fixtures|data|web/package-lock\.json)/' > .secrets.json
-          python -c "import json,sys;d=json.load(open('.secrets.json'));n=sum(len(v) for v in d['results'].values());print('findings',n);sys.exit(1 if n else 0)"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          findings = json.loads(Path(".secrets.json").read_text())["results"]
+          for path, items in findings.items():
+              for item in items:
+                  print(path, item["line_number"], item["type"])
+          if any(findings.values()):
+              raise SystemExit("Review the flagged lines. Values are never printed.")
+          PY
       - name: dependency audit
         run: pip-audit -r requirements.txt
   web:

@@ -9,8 +9,8 @@ import { citation } from "./library";
 import type { InterpIdx } from "./types";
 
 it("拒絕識別資訊、非官方及含憑證的連結，允許正式字號",()=>{
-  for(const value of ["申請人：王小明","測試段123-2地號","A123456789","０９１２３４５６７８"])expect(hasPrivateData(value)).toBe(true);
-  expect(hasPrivateData("農企字第0912345678號")).toBe(false);
+  for(const value of ["申請人：測試甲","測試段123-2地號","A100000000","０９００００００００"])expect(hasPrivateData(value)).toBe(true);
+  expect(hasPrivateData("農企字第0900000000號")).toBe(false);
   for(const url of ["https://a.gov.tw.evil.com","http://a.gov.tw","https://a.gov.tw/?token=x","https://a.gov.tw/?name=%ZZ"])expect(publicSource(url)).toBe(false);
   expect(publicSource("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022")).toBe(true);
 });
