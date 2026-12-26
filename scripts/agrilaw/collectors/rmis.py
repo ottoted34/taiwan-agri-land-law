@@ -14,6 +14,7 @@ from urllib.parse import urljoin
 from ..articles import article_key, article_label, split_fulltext_articles
 from ..html import by_id_suffix, soup, text_of
 from ..http import SourceError
+from ..scope import excluded
 from ..util import clean, nfkc, normalize_docno, now_iso, roc_to_iso, sha256
 from .base import CollectResult, Collector
 
@@ -209,72 +210,80 @@ class RmisInterpretations(Collector):
     source_id = "rmis-interpretations"
     kind = "interpretation"
 
+    def _listing(self, mode: str, res: CollectResult) -> list[dict]:
+        """Retry missing pages in rounds. Never spin through a whole offline archive."""
+        full = mode in ("weekly", "monthly", "full")
+        res.extra["full_crawl"] = full
+        recent = int(self.cfg.get("daily_pages", 3))
+        last = None
+        pending = [1]
+        accepted = {}
+        seen = set()
+        failures = {}
+        for delay in (0, 15, 45, 120):
+            if delay:
+                time.sleep(delay)
+            consecutive = 0
+            for page in pending:
+                url = BASE + "NewsList.aspx" + (f"?page={page}" if page > 1 else "")
+                try:
+                    batch, end = parse_news_list(self.client.get(url, expect_html=True).text)
+                    ids = {r["rmis_id"] for r in batch}
+                    if not batch:
+                        failures[page] = "空白頁"
+                    elif len(ids) != len(batch) or seen.intersection(ids):
+                        failures[page] = "重複資料"
+                    elif page < (last or end or 1) and len(batch) != 10:
+                        failures[page] = f"非末頁只有 {len(batch)} 筆"
+                    else:
+                        if page == 1:
+                            last = end or 1
+                            # Once the first page succeeds, enqueue its remaining pages for this pass.
+                            pending.extend(range(2, (last if full else min(recent, last)) + 1))
+                            if not full and last > recent:
+                                window = archive_window(last, recent, date.fromisoformat(now_iso()[:10]))
+                                pending.extend(window)
+                                res.notes.append(f"每日輪查歷史列表第 {window.start} 至 {window.stop - 1} 頁")
+                        accepted[page] = batch
+                        seen.update(ids)
+                        failures.pop(page, None)
+                        consecutive = 0
+                        continue
+                except SourceError as exc:
+                    failures[page] = str(exc)
+                    if exc.kind == "robots_disallowed":
+                        res.status, res.complete = exc.kind, False
+                        res.errors.append(str(exc))
+                        return []
+                consecutive += 1
+                if consecutive >= 3:
+                    res.notes.append(f"至第 {page} 頁連續 3 頁異常，暫停本輪")
+                    break
+            pending = [p for p in pending if p not in accepted]
+            if not pending:
+                break
+        res.complete = full and not pending
+        if pending:
+            res.status = "partial" if accepted else "failed"
+            sample = "、".join(str(p) for p in pending[:12])
+            res.notes.append(f"列表第 {sample} 頁重試後仍無資料或未通過檢查，共缺 {len(pending)} 頁")
+            res.errors.append(f"列表缺 {len(pending)} 頁，首筆第 {pending[0]} 頁：{failures[pending[0]]}")
+        if last:
+            res.notes.append(f"列表頁數：{last}，本次讀取 {len(accepted)} 頁、列表 {len(seen)} 筆（不重複）")
+        return [row for page in sorted(accepted) for row in accepted[page]]
+
     def collect(self, mode: str) -> CollectResult:
         res = CollectResult(self.source_id, self.kind)
-        known: dict = self.cfg.get("_known", {})  # source_key -> {"list_hash", "last_synced"}
-        daily_pages = int(self.cfg.get("daily_pages", 3))
-        rows: list[dict] = []
-        try:
-            first, last = parse_news_list(self.client.get(BASE + "NewsList.aspx", expect_html=True).text)
-        except SourceError as e:
-            res.status, res.errors = getattr(e, "kind", "failed"), [str(e)]
-            res.complete = False
+        known = self.cfg.get("_known", {})
+        rows = self._listing(mode, res)
+        res.extra["listed_keys"] = [f"rmis:{r['rmis_id']}" for r in rows]
+        if not rows or (res.extra["full_crawl"] and not res.complete):
+            # Keep the previous snapshot. A daily window may still import valid new rows.
             return res
-        if not first:
-            res.status, res.complete = "failed", False
-            res.errors.append("列表頁解析不到任何資料（版面可能已變更）")
-            return res
-        rows.extend(first)
-        pages = range(2, (last or 1) + 1) if mode in ("weekly", "monthly", "full") else range(2, daily_pages + 1)
-        res.complete = mode in ("weekly", "monthly", "full")
-        full_crawl = res.complete
-        if mode == "daily" and last and last > daily_pages:
-            window = archive_window(last, daily_pages, date.fromisoformat(now_iso()[:10]))
-            pages = [*pages, *window]
-            res.notes.append(f"每日輪查歷史列表第 {window.start} 至 {window.stop - 1} 頁")
-        empty_pages = []
-        for p in pages:
-            got = []
-            for attempt in range(3):
-                try:
-                    got, _ = parse_news_list(self.client.get(f"{BASE}NewsList.aspx?page={p}", expect_html=True).text)
-                except SourceError as e:
-                    res.errors.append(f"page {p}: {e}")
-                    break
-                if got:
-                    break
-                # the server intermittently answers「目前無資料可顯示」for valid pages: retry with a fresh session
-                self.client.s.cookies.clear()
-                time.sleep(5 * (attempt + 1))
-            if not got:
-                empty_pages.append(p)
-            rows.extend(got)
-        if empty_pages:  # second pass after a pause: the empty blocks are usually transient on the server
-            time.sleep(60)
-            still = []
-            for p in empty_pages:
-                self.client.s.cookies.clear()
-                try:
-                    got, _ = parse_news_list(self.client.get(f"{BASE}NewsList.aspx?page={p}", expect_html=True).text)
-                except SourceError:
-                    got = []
-                if got:
-                    rows.extend(got)
-                else:
-                    still.append(p)
-            res.notes.append(f"第二輪補抓空白頁：{len(empty_pages) - len(still)}／{len(empty_pages)} 頁成功")
-            empty_pages = still
-        if empty_pages:
-            res.complete = False
-            res.status = "partial"
-            res.notes.append(f"列表第 {', '.join(map(str, empty_pages[:20]))} 頁重試後仍無資料，本次不視為完整比對")
-        seen_ids, uniq_rows = set(), []
-        for r in rows:
-            if r["rmis_id"] not in seen_ids:
-                seen_ids.add(r["rmis_id"])
-                uniq_rows.append(r)
-        rows = uniq_rows
-        res.notes.append(f"列表頁數：{last}，本次讀取列表 {len(rows)} 筆（不重複）")
+        eligible = [r for r in rows if not excluded(self.kind, r)]
+        if len(rows) != len(eligible):
+            res.notes.append(f"列表先排除回饋金資料 {len(rows) - len(eligible)} 筆")
+        rows = eligible
         refetch_all = mode in ("monthly", "full")
         max_detail = int(self.cfg.get("max_detail_per_run", 2500))
         fetched = 0
@@ -286,22 +295,23 @@ class RmisInterpretations(Collector):
                 continue
             if fetched >= max_detail:
                 res.complete = False
-                res.notes.append("已達單次明細擷取上限，其餘於下次執行補足")
+                res.errors.append("已達單次明細擷取上限，其餘於下次執行補足")
                 break
             try:
-                d = parse_news_detail(self.client.get(f"{BASE}NewsDetail.aspx?id={row['rmis_id']}", expect_html=True).text)
+                response = self.client.get(f"{BASE}NewsDetail.aspx?id={row['rmis_id']}", expect_html=True)
+                d = parse_news_detail(response.text)
             except SourceError as e:
                 res.errors.append(f"detail {row['rmis_id']}: {e}")
                 continue
             fetched += 1
             if d is None:
-                res.errors.append(f"detail {row['rmis_id']}: 明細頁無資料")
+                reason = "官方導回列表" if "NewsList.aspx" in response.url else "明細頁無資料"
+                res.errors.append(f"detail {row['rmis_id']}: {reason}（{row['docno_text']}）")
                 continue
             rec = interp_record(row["rmis_id"], d, row)
             rec["list_hash"] = lh
             res.records.append(rec)
         res.notes.append(f"明細擷取 {fetched} 筆")
-        res.extra = {"listed_keys": [f"rmis:{r['rmis_id']}" for r in rows], "full_crawl": full_crawl}
         res.requests = self.client.requests_made
         if res.errors:
             res.status = "partial"

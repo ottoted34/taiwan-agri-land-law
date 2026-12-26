@@ -207,7 +207,8 @@ class Run:
         if sid == "datamoa-publications" and "catalog" in res.extra:
             write_json(paths.META / "datamoa-catalog.json", res.extra["catalog"])
         stats = Counter()
-        if res.status in ("failed", "robots_disallowed", "unavailable") or (not res.records and res.errors):
+        if res.status in ("failed", "robots_disallowed", "unavailable") or (
+                not res.records and res.errors and not res.extra.get("full_crawl")):
             self.record_source(sid, res, stats)
             return
         if sid == "rmis-interpretations":
@@ -265,6 +266,7 @@ class Run:
         known_keys = [k for k in self.index if k.startswith("rmis:")]
         listed = res.extra.get("listed_keys", [])
         if res.extra.get("full_crawl") and known_keys and len(listed) < SHRINK_RATIO * len(known_keys):
+            res.complete = False
             self.quarantine(res.source_id, res, f"完整列表僅 {len(listed)} 筆，少於既有 {len(known_keys)} 筆之 {int(SHRINK_RATIO*100)}%", stats)
             return
         for raw in res.records:

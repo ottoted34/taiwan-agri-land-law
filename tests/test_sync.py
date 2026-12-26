@@ -116,11 +116,11 @@ def test_malformed_moj_rejected(seeded):
 def test_mass_disappearance_quarantined(seeded):
     routes = default_routes()
     # weekly crawl: page 1 ok but every other page now returns an empty list
-    empty = default_routes()[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=5"]
+    empty = default_routes()[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=3"]
     import re
     empty = re.sub(r"<tr>\s*<td>\s*<span id=\"ContentPlaceHolder1_ucNewsListOut1_lvList_lblRowNum.*?</tr>", "", empty, flags=re.S)
     routes[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=\d+"] = empty
-    routes[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=5"] = empty
+    routes[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=3"] = empty
     n = len(Store(paths.INTERP).ids())
     log = run("weekly", FakeClient(routes=routes), only=["rmis-interpretations"])
     assert src(log, "rmis-interpretations")["status"] == "quarantined"
@@ -234,8 +234,8 @@ def test_intermittent_empty_page_not_complete(seeded):
     import re as _re
     routes = default_routes()
     empty = _re.sub(r"<tr>\s*<td>\s*<span id=\"ContentPlaceHolder1_ucNewsListOut1_lvList_lblRowNum.*?</tr>", "",
-                    routes[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=5"], flags=_re.S)
-    routes = {r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=3": empty, **routes}
+                    routes[r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=3"], flags=_re.S)
+    routes = {r"https://rmis\.ardswc\.gov\.tw/Web/NewsList\.aspx\?page=2": empty, **routes}
     log = run("weekly", FakeClient(routes=routes), only=["rmis-interpretations"])
     s = src(log, "rmis-interpretations")
     assert s["complete"] is False and s["missing_flagged"] == 0

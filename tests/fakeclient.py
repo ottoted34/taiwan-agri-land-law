@@ -58,7 +58,7 @@ def moj_zip(kind):
 
 def default_routes():
     B = r"https://rmis\.ardswc\.gov\.tw/Web/"
-    p1 = _read("live/rmis_newslist_p1.html").replace("page=172", "page=5")  # shrink the site to 5 pages
+    p1 = re.sub(r"page=\d+", "page=3", _read("live/rmis_newslist_p1.html"))  # three distinct pages
     pl = _read("live/rmis_newslist_p172.html")
     p50 = _read("live2/rmis_newslist_p50.html")
     det = {"6075": _read("live/rmis_newsdetail_6075.html"), "6069": _read("live2/rmis_newsdetail_6069.html")}
@@ -66,7 +66,7 @@ def default_routes():
         r"https://law\.moj\.gov\.tw/api/ch/law/json": moj_zip("law"),
         r"https://law\.moj\.gov\.tw/api/ch/order/json": moj_zip("order"),
         B + r"NewsList\.aspx": p1,
-        B + r"NewsList\.aspx\?page=5": pl,
+        B + r"NewsList\.aspx\?page=3": pl,
         B + r"NewsList\.aspx\?page=\d+": p50,
         B + r"NewsDetail\.aspx\?id=(\d+)": lambda u: det.get(u.rsplit("=", 1)[1], _synthetic_detail(u)),
         B + r"Directory\.aspx": _read("live/rmis_directory.html"),
