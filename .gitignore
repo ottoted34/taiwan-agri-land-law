@@ -13,7 +13,8 @@ sync-exit
 health.txt
 web/tsconfig.tsbuildinfo
 
-# Claude Code 壓縮前的完整對話備份（僅留本機，不上傳）
+# 壓縮前工作日誌及對話備份僅保留於本機
+docs/worklog/WORKLOG.md
 docs/worklog/transcripts/
 
 # 本機查核報告
