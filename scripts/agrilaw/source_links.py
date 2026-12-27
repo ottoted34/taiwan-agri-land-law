@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urljoin, urlsplit
@@ -78,6 +79,22 @@ def central(client, portals, max_pages=6):
     return result
 
 
+def check_central(portals, max_pages):
+    client = Client(timeout=25, retries=1, robots_timeout=25)
+    report = central(client, portals, max_pages)
+    if (not report["pages"] and not report["routes"] and report["errors"]
+            and all(re.fullmatch(r"robots\.txt unreachable for https://law\.moj\.gov\.tw: "
+                                r"(ConnectionError|ConnectTimeout|ReadTimeout)", e) for e in report["errors"])):
+        # The old client caches a failed robots lookup. Verify the rules again before any request.
+        notice("法務部入口及公告暫時無法連線，稍後再查一次")
+        time.sleep(20)
+        client = Client(timeout=25, retries=1, robots_timeout=25, robots_attempts=1)
+        retry = central(client, portals, max_pages)
+        retry["first_errors"] = report["errors"]
+        report = retry
+    return client, report
+
+
 def check_xml(client, kind):
     targets = {t["name"] for t in MojLawCollector({}, client).targets()}
     raw = client.get("https://law.moj.gov.tw/api/ch/" + kind + "/xml", timeout=120)
@@ -99,8 +116,7 @@ def main():
     parser.add_argument("--latest", action="store_true", help="每週僅讀取最新十頁地方公告")
     args = parser.parse_args()
     portals = load_yaml(CONFIG / "local/portals.yaml")
-    client = Client(timeout=25, retries=1, robots_timeout=25)
-    report = central(client, portals, 10 if args.latest else 80)
+    client, report = check_central(portals, 10 if args.latest else 80)
     notice(f"法務部入口 {len(report['routes'])} 公告頁 {report['pages']}/{report['last_page']} {report['errors']}")
     rows = list(report["news"].values())
     for start in range(0, min(40, len(rows)), 6):

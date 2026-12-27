@@ -83,3 +83,42 @@ def test_national_county_directory_and_news():
     assert report["pages"] == 2 and not report["errors"]
     assert list(report["news"]) == ["https://laws.gov.taipei/c"]
     assert report["news"]["https://laws.gov.taipei/c"]["date"] == "115-12-22"
+
+
+def test_only_retry_isolated_moj_transport_failure(data_dir, monkeypatch):
+    from agrilaw.cli import retry_moj_only
+    from agrilaw.sync import Run
+    source = dict(source_id="moj-law-api", status="failed", requests=0, rejected=0, failed=2, errors=[
+        "、".join(f"https://law.moj.gov.tw/api/ch/{level}/{fmt}: robots.txt unreachable for "
+                 "https://law.moj.gov.tw: ConnectionError" for fmt in ("json","xml"))
+        for level in ("law","order")])
+    assert retry_moj_only({"sources":[source]})
+    assert not retry_moj_only({"sources":[source], "postprocess":{"error":"index"}})
+    assert not retry_moj_only({"sources":[source,dict(source,source_id="rmis-laws")]})
+    for patch in (dict(rejected=1),dict(errors=["robots.txt rule"]),dict(errors=["HTTP 403"]),
+                  dict(errors=["SSLError"]),dict(requests=1),dict(status="partial")):
+        assert not retry_moj_only({"sources":[{**source,**patch}]})
+    monkeypatch.setenv("GITHUB_RUN_ID", "1234")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("GITHUB_JOB", "retry-moj")
+    assert Run("daily",only=["moj-law-api"]).run_id == "1234-moj-retry-1"
+    assert Run("daily").run_id == "1234"
+
+
+def test_central_rechecks_robots_only_for_network_outage(monkeypatch):
+    from agrilaw import source_links
+    calls = []
+    error = "robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"
+    initial = dict(routes={}, pages=0, errors=[error, error])
+    def check(client, portals, limit):
+        calls.append(client)
+        return initial if len(calls)==1 else dict(routes={}, pages=10, errors=[])
+    monkeypatch.setattr(source_links, "central", check)
+    monkeypatch.setattr(source_links.time, "sleep", lambda _: None)
+    client, result = source_links.check_central({}, 10)
+    assert calls[0] is not client and len(calls)==2 and result["pages"]==10
+    assert result["first_errors"] == initial["errors"]
+    calls.clear()
+    initial["errors"] = ["robots.txt rule: https://law.moj.gov.tw/"]
+    _, result = source_links.check_central({}, 10)
+    assert len(calls)==1 and result["errors"]

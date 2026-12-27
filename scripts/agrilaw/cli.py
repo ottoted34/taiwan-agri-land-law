@@ -8,7 +8,25 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+
+
+def retry_moj_only(log: dict) -> bool:
+    """Only a complete, transient MOJ robots outage may defer failure to a fresh runner."""
+    if log.get("postprocess", {}).get("error"):
+        return False
+    issues = [s for s in log["sources"] if s["status"] != "ok" or s["rejected"] or s["failed"]]
+    if len(issues) != 1:
+        return False
+    source = issues[0]
+    if (source["source_id"] != "moj-law-api" or source["status"] != "failed" or
+            source["rejected"] or source.get("requests") != 0 or not source.get("errors")):
+        return False
+    return all(re.fullmatch(
+        r"https://law\.moj\.gov\.tw/api/ch/(?:law|order)/(?:json|xml): "
+        r"robots\.txt unreachable for https://law\.moj\.gov\.tw: (?:ConnectionError|ConnectTimeout|ReadTimeout)",
+        message) for error in source["errors"] for message in error.split("、"))
 
 
 def report_sync(log: dict) -> int:
@@ -50,7 +68,7 @@ def main(argv=None) -> int:
     if a.cmd == "sync":
         from .sync import Run
         log = Run(a.mode, only=[x for x in a.only.split(",") if x] or None).execute()
-        print(json.dumps({"result": log["result"], "sources": [{k: x[k] for k in ("source_id", "status", "added", "modified",
+        print(json.dumps({"result": log["result"], "retry_moj": retry_moj_only(log), "sources": [{k: x[k] for k in ("source_id", "status", "added", "modified",
               "status_changed", "failed", "rejected")} for x in log["sources"]], "post": log.get("postprocess")},
               ensure_ascii=False, indent=1))
         if a.strict:

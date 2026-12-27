@@ -65,6 +65,8 @@ class Run:
         self._parallel = False
         self.started = now_iso()
         self.run_id = os.environ.get("GITHUB_RUN_ID") or self.started.replace(":", "").replace("+", "p")
+        if os.environ.get("GITHUB_JOB") == "retry-moj" and self.only == ["moj-law-api"]:
+            self.run_id += "-moj-retry-" + os.environ.get("GITHUB_RUN_ATTEMPT", "1")
         self.log: dict = {"run_id": self.run_id, "mode": mode, "started_at": self.started, "sources": [],
                           "events": [], "deploy": os.environ.get("DEPLOY_RESULT", "pending")}
         self.laws = Store(paths.LAWS, cache=True)
