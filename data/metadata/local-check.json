@@ -1,5 +1,5 @@
 {
- "run": "52027150008",
+ "run": "52120873254",
  "counties": {
   "TXG": {
    "checked": "2026-12-27",
@@ -119,7 +119,7 @@
   },
   "LIE": {
    "checked": "2026-12-27",
-   "status": "unavailable",
+   "status": "read",
    "texts": {}
   }
  }
