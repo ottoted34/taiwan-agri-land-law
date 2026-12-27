@@ -24,7 +24,11 @@ export default function Library() {
   const ids = view==="selected" ? selected : view==="history" ? history :
     Object.keys(saved).filter(id=>!folder || saved[id]===folder).reverse();
   const letters = new Map(rows.map(r=>[r.id,r]));
-  const articles = laws.flatMap(l=>l.a.map(a=>({id:articleId(l.id,a[0]), a, l}))).filter(a=>ids.includes(a.id));
+  const articles = new Map(laws.flatMap(l=>l.a.map(a=>[articleId(l.id,a[0]), {a,l}] as const)));
+  function selectedArticle(id:string) {
+    const [law,key] = id.split("#");
+    return articles.get(articleId(man.law_redirects?.[law] ?? law,key));
+  }
   function move(id:string) {
     const label = window.prompt("輸入資料夾名稱，可使用既有名稱",saved[id]);
     if(label && hasPrivateData(label)){show(privateWarning);return;}
@@ -36,7 +40,7 @@ export default function Library() {
       const entries: DocumentEntry[] = [];
       for (const id of ids) {
         const r = letters.get(id);
-        const item = articles.find(a=>a.id===id);
+        const item = selectedArticle(id);
         if (r) {
           const detail = await getInterp(id);
           entries.push({title:r.s || r.no, lines:[citation(r),sourceName(r)+" · "+(man.validity_labels[r.v] || r.v),
@@ -73,7 +77,7 @@ export default function Library() {
     <div className={view==="selected" && ids.length>1 ? "compare-shelf" : "grid"}>
       {ids.map(id=>{
         const r=letters.get(id);
-        const item=articles.find(a=>a.id===id);
+        const item=selectedArticle(id);
         if (item) return <section className="card" key={id}>
           <h2><Link to={"/law/"+item.l.id+"#"+articleAnchor(item.a[0])}>{item.l.n} {item.a[1] || articleName(item.a[0])}</Link></h2>
           <p>修正 {roc(item.l.md)}</p><Choose id={id}/><p className="doc">{item.a[3]}</p></section>;

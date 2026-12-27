@@ -12,7 +12,8 @@ export const scopes = {
 export function evidenceLines(r:InterpIdx){
   return (r.passages||[]).flatMap(p=>[scopes[p.scope]+"（引文定位，待查核）",
     p.docno+" · "+roc(p.date), "「"+p.quote+"」",p.note,p.url,
-    ...p.missing.map(n=>"另列原函待查　"+n)]);
+    ...p.missing.flatMap(n=>["另列原函待查　"+n,
+      ...(p.leads?.[n]?["政府網站附件線索（全文待核）　"+p.leads[n]]:[])])]);
 }
 
 export default function Evidence({r,version}:{r:InterpIdx;version:string}){
@@ -26,7 +27,9 @@ export default function Evidence({r,version}:{r:InterpIdx;version:string}){
         <a href={p.url} target="_blank" rel="noreferrer">查官方來源 ↗</a></div>
       <blockquote className="callout">{p.quote}</blockquote>
       <p>{p.note}</p>
-      {!!p.missing.length && <p className="small">同段另列未收錄原函　{p.missing.join("、")}</p>}
+      {p.missing.map(no=><p className="small" key={no}>同段另列未收錄原函　{no}{" "}
+        {p.leads?.[no] && <a href={p.leads[no]} target="_blank" rel="noreferrer">政府網站附件線索（全文待核） ↗</a>}
+      </p>)}
     </div>)}
     <Exports name="函釋查核工作單" version={version} entries={[{title:r.no+" · "+roc(r.d), lines:[
       r.s,website+"#/interp/"+r.id,...evidenceLines(r),

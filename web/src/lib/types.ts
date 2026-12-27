@@ -2,7 +2,7 @@ export type Article = [key: string, label: string | null, chapter: string | null
 export interface LawIdx { id: string; n: string; lv: string; st: string; md: string | null; tp: string[]; core: boolean; src: string; a: Article[]; h?: [string, string][]; u?: string | null; cty?: string | null; scn?: string[] }
 export interface InterpIdx {
   passages?: {source:string;docno:string;date:string|null;scope:"named"|"partial"|"context"|"reported";
-    quote:string;note:string;url:string;missing:string[]}[];
+    quote:string;note:string;url:string;missing:string[];leads?:Record<string,string>}[];
   priority?:boolean; verified?:boolean; dating?: { conflict:boolean; evidence:{date:string;sources:string[]}[] };
   seen?: string; refs?: string[]; afa_refs?: string[];
   kind?: "official" | "published" | "excerpt" | "number" | "unknown";
@@ -22,6 +22,7 @@ export interface Manifest {
   last_success_any: string | null;
   law_names: Record<string, string>;
   law_aliases?: Record<string, string>;
+  law_redirects?: Record<string, string>;
   agency_names: Record<string, string>;
   topics: { legal_topics: Record<string, { label: string; keywords: string[] }>; technical_topics: Record<string, { group: string; label: string; keywords: string[] }> };
   synonyms: string[][];

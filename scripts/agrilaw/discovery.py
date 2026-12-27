@@ -32,14 +32,57 @@ def menu(html, url):
     return title, links
 
 
+def check_listed(client, row, entries):
+    verified = []
+    snapshots = saved().get(row["code"], {})
+    # Check the two priority topics first if the host becomes unavailable mid-run.
+    def priority(item):
+        return not re.search("農業使用證明|農業設施容許", item[1]["name"])
+
+    for gid, previous in sorted(entries.items(), key=priority):
+        url = previous["url"]
+        try:
+            page = client.get(url, expect_html=True)
+            law = parse_glrs_law(page.text, url)
+            if law and not has_fee(law["name"]):
+                changed = law["name"] != previous["name"] or (
+                    "docno" in previous and (law["modified_date"], law["docno_text"]) !=
+                    (previous["date"], previous["docno"]))
+                body_check = None
+                try:
+                    body = snapshot(page.text, page.url, previous)
+                except ValueError:
+                    body = None
+                    row.setdefault("unparsed", []).append(gid)
+                if gid in snapshots and body is not None:
+                    body_check = "same" if body == snapshots[gid]["body"] else "changed"
+                    changed |= body_check == "changed"
+                # Capture infrequently reachable text for maintainers in the read-only
+                # job. Keep it out of inventory.json and the publishing job.
+                if body and body_check != "same":
+                    row.setdefault("proposals", {})[gid] = {
+                        "captured": now_iso()[:10], "run": os.getenv("GITHUB_RUN_ID"), "body": body}
+                verified.append(dict(id=gid, name=law["name"], date=law["modified_date"],
+                                     status=law["status"], docno=law["docno_text"], changed=changed, body_check=body_check))
+            else:
+                row.setdefault("missed", []).append(gid)
+        except SourceError:
+            row.setdefault("missed", []).append(gid)
+    row["verified"] = verified
+
+
 def probe(pair):
     code, root = pair
-    client = Client(timeout=12, retries=0, robots_timeout=12, robots_attempts=1)
+    entries = catalog().get(code, {})
+    client = Client(timeout=12, retries=0, robots_timeout=12, robots_attempts=2 if entries else 1)
     row = dict(code=code, url=root, checked=now_iso(), pages=0)
     try:
         home = client.get(root, expect_html=True)
         title, links = menu(home.text, home.url)
         row.update(title=title[:80], pages=1, final=home.url)
+        # A broken category page must not suppress checks of known official URLs.
+        if entries:
+            check_listed(client, row, entries)
         cats = [u for u, label in links.items() if "LawCategoryMain" in u or "法規類別" in label]
         if cats and code not in OTHER:
             cat = client.get(cats[0], expect_html=True)
@@ -68,41 +111,12 @@ def probe(pair):
                 if ("LawCategoryContentList" in dest and "media=" not in dest and
                         (label in ("下一頁","自治條例","自治規則","行政規則") or "page=" in dest) and dest not in todo):
                     todo.append(dest)
-        verified = []
-        snapshots = saved().get(code, {})
-        for gid, previous in catalog().get(code, {}).items():
-            url = urljoin(root, "LawContent.aspx?id=" + gid)
-            try:
-                page = client.get(url, expect_html=True)
-                law = parse_glrs_law(page.text, url)
-                if law and not has_fee(law["name"]):
-                    changed = law["name"] != previous["name"] or (
-                        "docno" in previous and (law["modified_date"], law["docno_text"]) !=
-                        (previous["date"], previous["docno"]))
-                    body_check = None
-                    try:
-                        body = snapshot(page.text, page.url, previous)
-                    except ValueError:
-                        body = None
-                    if gid in snapshots:
-                        body_check = "same" if body == snapshots[gid]["body"] else "changed"
-                        changed |= body_check == "changed"
-                    # Capture infrequently reachable text for maintainers in the read-only
-                    # job. Keep it out of inventory.json and the publishing job.
-                    if body and body_check != "same":
-                        row.setdefault("proposals", {})[gid] = {
-                            "captured": now_iso()[:10], "run": os.getenv("GITHUB_RUN_ID"), "body": body}
-                    verified.append(dict(id=gid, name=law["name"], date=law["modified_date"],
-                                         status=law["status"], docno=law["docno_text"], changed=changed, body_check=body_check))
-                else:
-                    row.setdefault("missed", []).append(gid)
-            except SourceError:
-                row.setdefault("missed",[]).append(gid)
-        row["verified"] = verified
         if code in ("appeal","su"):
             row["related"] = [(k,v) for k,v in links.items() if re.search("訴願|決定|查詢|行政救濟",v)][:18]
     except SourceError as exc:
         row["error"] = str(exc)
+        if entries and "verified" not in row:
+            row["missed"] = list(entries)
     return row
 
 
@@ -120,7 +134,7 @@ def main():
             new = sorted(set(row.get("candidates", {})) - set(directories.get(code, {}))
                          - set(abolished.get(code, [])))
             lines.append(f"{code} {row.get('title', '')} pages={row['pages']} new={new} "
-                         f"changed={changes} missed={row.get('missed', [])} {row.get('error', '')}")
+                         f"changed={changes} missed={row.get('missed', [])} unparsed={row.get('unparsed', [])} {row.get('error', '')}")
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))
     if not any(r["pages"] for r in rows if r["code"] in portals):
         raise RuntimeError("無法讀取任何地方目錄")

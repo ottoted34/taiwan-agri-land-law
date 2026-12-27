@@ -84,3 +84,43 @@ def test_discovery_compares_body_and_separates_proposals(tmp_path, monkeypatch):
     assert discovery.probe(("KHH", root))["verified"][0]["body_check"] == "same"
     saved["KHH"]["GL000416"]["body"]["articles"][0][1] = "乙"
     assert discovery.probe(("KHH", root))["verified"][0]["body_check"] == "changed"
+
+
+def test_priority_pages_checked_before_broken_category(monkeypatch):
+    import re
+    from agrilaw import discovery
+    from fakeclient import FakeClient
+
+    root = "https://glrs.nantou.gov.tw/"
+    entries = catalog()["NAN"]
+    routes = {re.escape(root): '<html><a href="LawCategoryMain.aspx">法規類別</a></html>'}
+    for gid in ("GL000127", "FL053974"):
+        # Missing article bodies cannot establish a change or agreement.
+        routes[re.escape(entries[gid]["url"])] = "<html>" + html("").replace("測試自治條例", entries[gid]["name"]) + "</html>"
+    client = FakeClient(routes)
+    monkeypatch.setattr(discovery, "Client", lambda **kw: client)
+    monkeypatch.setattr(discovery, "saved", lambda: {"NAN": {"FL053974": {"body": {}}}})
+    result = discovery.probe(("NAN", root))
+    assert set(client.calls[1:3]) == {entries[key]["url"] for key in ("GL000127", "FL053974")}
+    assert "LawCategoryMain" in result["error"]
+    assert len(result["missed"]) == 6 and set(result["unparsed"]) == {"GL000127", "FL053974"}
+    assert all(r["body_check"] is None for r in result["verified"])
+    assert "proposals" not in result
+
+
+def test_unavailable_portal_lists_all_missed_without_bypassing_rules(monkeypatch):
+    from agrilaw import discovery
+    from agrilaw.http import SourceUnavailable
+    from fakeclient import FakeClient
+
+    client = FakeClient({})
+    def blocked(url, **kwargs):
+        client.calls.append(url)
+        raise SourceUnavailable("robots.txt unreachable")
+    monkeypatch.setattr(client, "get", blocked)
+    monkeypatch.setattr(discovery, "Client", lambda **kw: client)
+    root = "https://glrs.nantou.gov.tw/"
+    result = discovery.probe(("NAN", root))
+    assert client.calls == [root]
+    assert set(result["missed"]) == set(catalog()["NAN"])
+    assert not result.get("verified") and "proposals" not in result

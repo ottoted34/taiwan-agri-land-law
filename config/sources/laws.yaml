@@ -1,4 +1,4 @@
-# 收錄法規清單。name 必須與全國法規資料庫名稱完全一致；查無者會在同步紀錄列為「未查得」，不會自行產生。
+# 收錄法規清單。以全國法規資料庫名稱比對，指定 pcode 時須同時相符；查無者會在同步紀錄列為「未查得」，不會自行產生。
 # topics: farm_use(農地農用認定) facility(農業設施容許使用) land_control(土地使用管制)
 #         farmhouse(農舍) soil_water(水土保持/水利) tax(稅務) procedure(行政程序) building(建築)
 laws:
@@ -15,7 +15,7 @@ laws:
   - {name: 區域計畫法施行細則, topics: [land_control]}
   - {name: 國土計畫法, topics: [land_control]}
   - {name: 都市計畫法, topics: [land_control]}
-  - {name: 都市計畫法臺灣省施行細則, topics: [land_control]}
+  - {name: 都市計畫法臺灣省施行細則（89.12.29 訂定）, pcode: D0070012, topics: [land_control]}
   - {name: 水土保持法, topics: [soil_water]}
   - {name: 水土保持法施行細則, topics: [soil_water]}
   - {name: 山坡地保育利用條例, topics: [soil_water]}
@@ -28,7 +28,11 @@ laws:
   - {name: 行政程序法, topics: [procedure]}
   - {name: 行政罰法, topics: [procedure]}
   - {name: 集村興建農舍獎勵及協助辦法, topics: [farmhouse]}
-  - {name: 農業技術密集或資本密集類目標準, topics: [land_control]}
-  - {name: 農業動力用電範圍及標準, topics: [facility]}
+  # 農業部公告 FL030080 已由 RMIS-2004 收錄，仍監看法務部資料集。
+  - {name: 農業技術密集或資本密集類目標準, topics: [land_control], watch: RMIS-2004}
+  - name: 農業動力用電範圍標準
+    pcode: M0030068
+    topics: [facility]
+    rmis: {id: 2007, name: 農業動力用電範圍及標準}
   - {name: 農民團體農業企業機構及農業試驗研究機構申請承受耕地移轉許可準則, topics: [land_control]}
   - {name: 擴大家庭農場經營規模協助農民購買耕地貸款辦法, topics: [farm_use]}

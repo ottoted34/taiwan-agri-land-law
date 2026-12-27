@@ -48,3 +48,20 @@ def test_passage_uses_exact_quote_and_avoids_ambiguous_numbers():
     for patch in (dict(content="原文已異動"), dict(flags=["course_summary"]), dict(source_missing_since="2026-02-01"),
                   dict(sources=[dict(url="https://www.moa.gov.tw.evil.org/")])):
         assert not passages_for([{**source, **patch}, record], [entry])
+
+
+def test_pending_attachment_requires_matching_government_lead():
+    from agrilaw.verification import passages_for
+    no, other = "農企字第0970123121號", "農企字第1030207404號"
+    url = "https://ws.hl.gov.tw/Download.ashx?file=3"
+    source = dict(id="new", docno="農企字第1110013125號", content=f"{no}書函、{other}函，自即日停止適用",
+                  sources=[dict(url="https://rmis.ardswc.gov.tw/")])
+    entry = dict(source="new", docno=source["docno"], targets=[other], missing=[no], leads={no: url},
+                 scope="named", quote=source["content"], note="測試")
+    records = [source, dict(id="old", docno=other)]
+    assert passages_for(records, [entry])["old"][0]["leads"] == {no: url}
+    updated = passages_for(records + [dict(id="found", docno=no)], [entry])["old"][0]
+    assert updated["missing"] == [] and not updated["leads"]
+    for invalid in [{other: url}, {no: "https://ws.hl.gov.tw.example.org/"}]:
+        with pytest.raises(ValueError):
+            passages_for(records, [dict(entry, leads=invalid)])

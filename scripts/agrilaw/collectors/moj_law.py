@@ -63,6 +63,15 @@ def _roc_cn_date(s: str) -> str | None:
     return roc_to_iso(f"{y}/{mo}/{d}")
 
 
+def name_key(name):
+    # The dataset and website can differ in spacing around the enactment date.
+    return re.sub(r"(?<=\d) +(?=訂定\))", "", nfkc(name))
+
+
+def targets():
+    return load_yaml(CONFIG / "sources" / "laws.yaml")["laws"]
+
+
 def normalize_law(raw: dict, level_hint: str) -> dict:
     pcode = None
     m = re.search(r"pcode=([A-Za-z0-9]+)", raw.get("LawURL") or "", re.I)
@@ -114,7 +123,7 @@ def xml_dataset(stream, wanted):
     parser = etree.iterparse(stream, events=("end",), tag="Law", resolve_entities=False, no_network=True)
     for _, law in parser:
         count += 1
-        if nfkc(law.findtext("LawName")) in wanted:
+        if name_key(law.findtext("LawName")) in wanted:
             raw = _element_fields(law)
             raw["LawAttachements"] = [_element_fields(f) for f in law.findall("LawAttachements/File")]
             raw["LawArticles"] = []
@@ -157,11 +166,11 @@ class MojLawCollector(Collector):
     kind = "law"
 
     def targets(self) -> list[dict]:
-        return load_yaml(CONFIG / "sources" / "laws.yaml")["laws"]
+        return targets()
 
     def collect(self, mode: str) -> CollectResult:
         res = CollectResult(self.source_id, self.kind)
-        want = {t["name"]: t for t in self.targets()}
+        want = {name_key(t["name"]): t for t in self.targets()}
         found: set[str] = set()
         update_dates = {}
         for level, primary in ENDPOINTS.items():
@@ -185,16 +194,24 @@ class MojLawCollector(Collector):
             laws = data["Laws"]
             update_dates[level] = data.get("UpdateDate")
             for raw in laws:
-                nm = nfkc(raw.get("LawName"))
+                nm = name_key(raw.get("LawName"))
                 if nm in want and nm not in found:
                     rec = normalize_law(raw, "法律" if level == "law" else "命令")
+                    if want[nm].get("pcode") and rec["id"] != want[nm]["pcode"]:
+                        continue
                     rec["topics"] = want[nm].get("topics", [])
                     rec["core"] = bool(want[nm].get("core"))
                     rec["source"] = {"source_id": self.source_id, "url": url, "dataset_update": data.get("UpdateDate"),
                                      "fetched_at": now_iso()}
                     res.records.append(rec)
                     found.add(nm)
-        missing = sorted(set(want) - found)
+        missing = []
+        for key in sorted(set(want) - found):
+            target = want[key]
+            if target.get("watch") and not res.errors:
+                res.notes.append(f"本次資料集未列《{target['name']}》，另查 {target['watch']} 及農業部公告")
+            else:
+                missing.append(target["name"])
         if missing:
             reason = "資料集未完整取得，以下法規待核對" if res.errors else "本次資料集未比對到以下名稱，請核對官方資料"
             res.notes.append(reason + "：" + "、".join(missing))

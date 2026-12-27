@@ -29,9 +29,13 @@ export const getManifest = () => load<Manifest>("manifest.json");
 export const getLaws = () => load<LawIdx[]>("search-laws.json");
 export const getInterps = () => load<InterpIdx[]>("search-interps.json");
 export const getTech = () => load<TechIdx[]>("search-tech.json");
-export const getLaw = (id: string) => load<LawDetail>(`laws/${encodeURIComponent(id)}.json`);
+async function lawId(id: string) {
+  if (!id.startsWith("RMIS-")) return id;
+  return (await getManifest()).law_redirects?.[id] ?? id;
+}
+export const getLaw = async (id: string) => load<LawDetail>(`laws/${encodeURIComponent(await lawId(id))}.json`);
 export const getInterp = (id: string) => load<InterpDetail>(`interps/${encodeURIComponent(id)}.json`);
-export const getVersion = (law: string, v: string) => load<LawVersion>(`versions/${encodeURIComponent(law)}/${encodeURIComponent(v)}.json`);
+export const getVersion = async (law: string, v: string) => load<LawVersion>(`versions/${encodeURIComponent(await lawId(law))}/${encodeURIComponent(v)}.json`);
 export const getSources = () => load<SourcesData>("sources.json");
 
 export interface SourcesData {

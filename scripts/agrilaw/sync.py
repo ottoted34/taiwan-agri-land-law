@@ -22,7 +22,7 @@ from .collectors.audit import SourceAudit
 from .collectors.base import CollectResult, Collector
 from .collectors.datamoa import DataMoaPublications
 from .collectors.local_glrs import GlrsLocalLaws
-from .collectors.moj_law import MojLawCollector
+from .collectors.moj_law import MojLawCollector, targets as moj_targets
 from .collectors.rmis import RmisInterpretations, RmisLawExp, RmisLaws
 from .http import Client
 from .postprocess import postprocess
@@ -457,12 +457,22 @@ class Run:
         self.event("law_id_migrated", old_id=old_id, new_id=new_id, name=old.get("name"))
 
     def apply_laws_moj(self, res: CollectResult, stats: Counter) -> None:
+        paired = {t["pcode"]: t["rmis"] for t in moj_targets() if "rmis" in t}
         provisional = {l["name"]: l for l in self.laws.all() if l.get("primary_source") == "rmis-laws" and l["id"].startswith("RMIS-")}
         for raw in res.records:
-            if raw["source"]["url"].endswith("/xml"):
+            prov = provisional.get(raw["name"])
+            pair = paired.get(raw.get("id"))
+            if pair:
+                candidate = self.laws.get(f"RMIS-{pair['id']}")
+                if candidate and candidate.get("primary_source") == "rmis-laws" and candidate["name"] in (raw["name"], pair["name"]):
+                    prov = candidate
+                else:
+                    prov = None
+            if raw["source"]["url"].endswith("/xml") or pair:
                 current = self.laws.get(raw["id"]) if raw.get("id") else None
-                if current and (current.get("modified_date") or "") > (raw.get("modified_date") or ""):
-                    res.errors.append(f"{raw['name']} XML 備援修正日期較舊或缺漏，保留站內版本")
+                if any(item and (item.get("modified_date") or "") > (raw.get("modified_date") or "")
+                       for item in (current, prov)):
+                    res.errors.append(f"{raw['name']} 修正日期較舊或缺漏，保留站內版本")
                     res.status, res.complete = "partial", False
                     stats["rejected"] += 1
                     continue
@@ -474,17 +484,27 @@ class Run:
             rec = {**raw, "doc_class": "law", "sources": [raw.pop("source")]}
             rec["primary_source"] = "moj-law-api"
             rec["former_names"] = sorted(set(re.findall(r"原名稱[：:]\s*([^；;，,）)]+)", " ".join(h["text"] for h in rec["histories"]))))
-            prov = provisional.get(rec["name"])
+            if pair:
+                rec["former_names"] = sorted(set(rec["former_names"]) | {pair["name"]})
             if prov and prov["id"] != rec["id"]:
                 rec["rmis"] = prov.get("rmis")
                 self.migrate_law_id(prov["id"], rec["id"])
             self._save_law(rec, stats, "全國法規資料庫")
 
     def apply_laws_rmis(self, res: CollectResult, stats: Counter) -> None:
+        paired = {t["rmis"]["id"]: t for t in moj_targets() if "rmis" in t}
         by_name = {l["name"]: l for l in self.laws.all()}
         for raw in res.records:
             name = raw["name"]
             moj = by_name.get(name)
+            target = paired.get(raw["rmis_law_id"])
+            if target and name not in (target["name"], target["rmis"]["name"]):
+                res.errors.append(f"RMIS-{raw['rmis_law_id']} 名稱不符，保留站內版本")
+                res.status, res.complete = "partial", False
+                stats["rejected"] += 1
+                continue
+            if target:
+                moj = self.laws.get(target["pcode"]) or self.laws.get(f"RMIS-{raw['rmis_law_id']}")
             rmis_meta = {"rmis_law_id": raw["rmis_law_id"], "url": raw["source"]["url"], "lawexp_url": raw["lawexp_url"],
                          "histories": raw["histories"], "attachments": raw["attachments"],
                          "modified_date": raw["modified_date"], "fetched_at": raw["source"]["fetched_at"]}

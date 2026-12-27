@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from .collectors.moj_law import targets as moj_targets
 from .paths import CONFIG
 from .util import cn_to_int, load_yaml, nfkc
 
@@ -22,6 +23,16 @@ def _norm_tai(s: str) -> str:
 
 def law_name_map(laws: list[dict]) -> dict[str, str]:
     names = {l["name"]: l["id"] for l in laws}
+    ids = {l["id"] for l in laws}
+    for t in moj_targets():
+        if "rmis" in t:
+            # Allow the current name while only the old RMIS title is available.
+            legacy = t["rmis"]
+            lid = f"RMIS-{legacy['id']}"
+            if names.get(legacy["name"]) == lid:
+                names.setdefault(t["name"], lid)
+        if t.get("pcode") in ids:
+            names.setdefault(t["name"], t["pcode"])
     for alias, full in (load_yaml(CONFIG / "synonyms" / "law_aliases.yaml").get("aliases") or {}).items():
         if full in names:
             names[alias] = names[full]

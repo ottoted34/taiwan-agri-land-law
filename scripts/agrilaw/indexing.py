@@ -146,6 +146,9 @@ def build() -> dict:
         "last_success_any": max([v for v in last_success.values() if v] or [None], key=lambda x: x or ""),
         "law_names": law_names,
         "law_aliases": law_aliases,
+        "law_redirects": {f"RMIS-{l['rmis']['rmis_law_id']}": l["id"] for l in laws
+                          if l.get("primary_source") == "moj-law-api" and (l.get("rmis") or {}).get("rmis_law_id")
+                          and f"RMIS-{l['rmis']['rmis_law_id']}" not in law_names},
         "agency_names": {k: v.get("short") or v["name"] for k, v in agencies.items()},
         "topics": load_yaml(paths.CONFIG / "topics" / "topics.yaml"),
         "synonyms": load_yaml(paths.CONFIG / "synonyms" / "search_synonyms.yaml")["groups"],

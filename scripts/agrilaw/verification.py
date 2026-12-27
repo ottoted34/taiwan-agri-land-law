@@ -105,6 +105,11 @@ def passages_for(documents, passages):
             if normalize_docno(no) not in re.sub(r"\s+", "", normalize("NFKC", quote)):
                 raise ValueError(f"引文未列 {no}")
         missing = [no for no in entry.get("missing", []) if not by_number.get(normalize_docno(no))]
+        leads = entry.get("leads", {})
+        for no, url in leads.items():
+            if no not in entry.get("missing", []) or not public_url(url):
+                raise ValueError("附件線索須對應待查文號及政府網址")
+        pending = {no: leads[no] for no in missing if no in leads}
         for no in entry["targets"]:
             key = normalize_docno(no)
             options = by_number.get(key, [])
@@ -117,5 +122,5 @@ def passages_for(documents, passages):
                 options = [o for o in options if o.get("date") in dates] if len(dates) == 1 else []
             if len(options) == 1:
                 result[options[0]["id"]].append(dict(source=source["id"], docno=source["docno"], date=source.get("date"),
-                                        url=urls[-1], quote=quote, note=entry["note"], scope=scope, missing=missing))
+                                        url=urls[-1], quote=quote, note=entry["note"], scope=scope, missing=missing, leads=pending))
     return result

@@ -19,11 +19,11 @@ export default function LawPage() {
   }, [d.data, loc.hash]);
   const related = useMemo(() => {
     if (!d.data) return null;
-    const [, its] = d.data;
+    const [current, its] = d.data;
     const byArt = new Map<string, typeof its>();
     const lawLevel: typeof its = [];
     for (const r of its) for (const [l, a, k] of r.rel) {
-      if (l !== id) continue;
+      if (l !== current.id) continue;
       if (a) { if (!byArt.has(a)) byArt.set(a, []); if (!byArt.get(a)!.includes(r)) byArt.get(a)!.push(r); }
       else if (k === "official" && !lawLevel.includes(r)) lawLevel.push(r);
     }
