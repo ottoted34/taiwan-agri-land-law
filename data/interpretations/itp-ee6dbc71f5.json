@@ -39,20 +39,38 @@
   "basis": [
    {
     "type": "law_amendment",
-    "law_id": "RMIS-2007",
-    "law_name": "農業動力用電範圍及標準",
+    "law_id": "M0030068",
+    "law_name": "農業動力用電範圍標準",
     "article": "2",
     "amended_on": "2002-06-12",
-    "history": "中華民國91年06月12日行政院院臺農字第 0910027683 號令修正發布第 2 條條文",
+    "history": "中華民國九十一年六月十二日行政院院臺農字第 0910027683 號令修正發布第 2 條條文",
     "relation_kind": "extracted"
    },
    {
     "type": "law_amendment",
-    "law_id": "RMIS-2007",
-    "law_name": "農業動力用電範圍及標準",
+    "law_id": "M0030068",
+    "law_name": "農業動力用電範圍標準",
+    "article": "2",
+    "amended_on": "2004-10-21",
+    "history": "中華民國九十三年十月二十一日行政院農業委員會農糧署農糧資字第 0931077408 號函修正第 2 條條文之附件；並自即日生效",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0030068",
+    "law_name": "農業動力用電範圍標準",
     "article": "2",
     "amended_on": "2020-08-19",
-    "history": "中華民國109年08月19日行政院院臺農字第 1090024797 號令修 正發布名稱及全文 7 條；並自發布日施行。（原名稱：農業動力用電範圍及標準；新名稱：農業動力用電範圍標準 ）",
+    "history": "中華民國一百零九年八月十九日行政院院臺農字第 1090024797 號令修正發布名稱及全文 7 條；並自發布日施行（原名稱：農業動力用電範圍及標準；新名稱：農業動力用電範圍標準）",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "M0030068",
+    "law_name": "農業動力用電範圍標準",
+    "article": "2",
+    "amended_on": "2020-12-15",
+    "history": "中華民國一百零九年十二月十五日行政院院臺農字第 1090032698 號令修正發布第 2 條條文",
     "relation_kind": "extracted"
    }
   ]
@@ -72,7 +90,7 @@
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=1001"
   },
   {
-   "law_id": "RMIS-2007",
+   "law_id": "M0030068",
    "article": "2",
    "kind": "extracted",
    "snippet": "部能源委員會略以:仍應依照行政院八十九年十一月廿二日令:修正「農業動力用電範圍及標準」第二條之規定,由主管機關核發相關文件。\n二、水利法第四十二條免為水權之規定,其第二項規"

@@ -39,11 +39,11 @@
   "basis": [
    {
     "type": "law_amendment",
-    "law_id": "RMIS-2007",
-    "law_name": "農業動力用電範圍及標準",
+    "law_id": "M0030068",
+    "law_name": "農業動力用電範圍標準",
     "article": null,
     "amended_on": "2020-08-19",
-    "history": "中華民國109年08月19日行政院院臺農字第 1090024797 號令修 正發布名稱及全文 7 條；並自發布日施行。（原名稱：農業動力用電範圍及標準；新名稱：農業動力用電範圍標準 ）",
+    "history": "中華民國一百零九年八月十九日行政院院臺農字第 1090024797 號令修正發布名稱及全文 7 條；並自發布日施行（原名稱：農業動力用電範圍及標準；新名稱：農業動力用電範圍標準）",
     "relation_kind": "official"
    }
   ]
@@ -55,7 +55,7 @@
  ],
  "relations": [
   {
-   "law_id": "RMIS-2007",
+   "law_id": "M0030068",
    "article": null,
    "kind": "official",
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2007"

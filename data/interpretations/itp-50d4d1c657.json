@@ -49,6 +49,12 @@
    "article": null,
    "kind": "official",
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2006"
+  },
+  {
+   "law_id": "RMIS-2004",
+   "article": null,
+   "kind": "extracted",
+   "snippet": "稅等之優惠。本案外國人若基於「住宅」之目的購買土地,因與上開農業技術密集與資本密集類目及標準不符,故僅得購買興建一般住宅之土地,不得購買農地申請興建農舍。"
   }
  ]
 }

@@ -27,9 +27,37 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0070012",
+    "law_name": "都市計畫法臺灣省施行細則（89.12.29 訂定）",
+    "article": "27",
+    "amended_on": "2012-11-12",
+    "history": "中華民國一百零一年十一月十二日內政部台內營字第 1010337209 號令修正發布第 15～18、27、29、29-1、30-1、35、40 條條文；並增訂第 34-1、34-2 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0070012",
+    "law_name": "都市計畫法臺灣省施行細則（89.12.29 訂定）",
+    "article": "27",
+    "amended_on": "2016-04-25",
+    "history": "中華民國一百零五年四月二十五日內政部台內營字第 1050410137 號令修正發布第 6、10、15、18、20、22、25、27、29、29-1、30-1、32 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0070012",
+    "law_name": "都市計畫法臺灣省施行細則（89.12.29 訂定）",
+    "article": "27",
+    "amended_on": "2018-06-26",
+    "history": "中華民國一百零七年六月二十六日內政部台內營字第 1070810753 號令修正發布第 15、25～27、29-1、31、34-3 條條文；並增訂第 32-2、34-4、34-5 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "4a8df4eff5a17fc6d60a38de8dc72dd7b169019565ede457d10947a53a18ea02",
  "topics": [],
@@ -38,10 +66,10 @@
  ],
  "relations": [
   {
-   "law_id": "D0070001",
-   "article": null,
+   "law_id": "D0070012",
+   "article": "27",
    "kind": "extracted",
-   "snippet": "之對象。先行敘明。\n三、有關得否核准造林1節,仍請貴府應依據「都市計畫法臺灣省施行細則」第27條第1項及同項第9款規定,由貴府確認該申請區域位屬保護區,"
+   "snippet": "之對象。先行敘明。\n三、有關得否核准造林1節,仍請貴府應依據「都市計畫法臺灣省施行細則」第27條第1項及同項第9款規定,由貴府確認該申請區域位屬保護區,且審查核准該保護區得為造"
   }
  ]
 }

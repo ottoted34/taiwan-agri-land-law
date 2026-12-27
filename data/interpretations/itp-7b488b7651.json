@@ -45,13 +45,13 @@
  ],
  "relations": [
   {
-   "law_id": "RMIS-2007",
+   "law_id": "M0030068",
    "article": null,
    "kind": "official",
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2007"
   },
   {
-   "law_id": "RMIS-2007",
+   "law_id": "M0030068",
    "article": null,
    "kind": "extracted",
    "snippet": "銷班擬申請核發農產品冷藏設施用電證明以憑辦農業動力用電案\n依「農業動力用電範圍及標準」第一項第三款規定農產品冷藏及糧食倉儲用電,其適用對象係指農民團體及農產品批發市場"

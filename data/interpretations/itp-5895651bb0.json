@@ -32,9 +32,28 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "no_known_cessation",
+  "status": "possibly_affected",
   "confirmed": false,
-  "basis": []
+  "basis": [
+   {
+    "type": "law_amendment",
+    "law_id": "D0070012",
+    "law_name": "都市計畫法臺灣省施行細則（89.12.29 訂定）",
+    "article": "27",
+    "amended_on": "2016-04-25",
+    "history": "中華民國一百零五年四月二十五日內政部台內營字第 1050410137 號令修正發布第 6、10、15、18、20、22、25、27、29、29-1、30-1、32 條條文",
+    "relation_kind": "extracted"
+   },
+   {
+    "type": "law_amendment",
+    "law_id": "D0070012",
+    "law_name": "都市計畫法臺灣省施行細則（89.12.29 訂定）",
+    "article": "27",
+    "amended_on": "2018-06-26",
+    "history": "中華民國一百零七年六月二十六日內政部台內營字第 1070810753 號令修正發布第 15、25～27、29-1、31、34-3 條條文；並增訂第 32-2、34-4、34-5 條條文",
+    "relation_kind": "extracted"
+   }
+  ]
  },
  "content_hash": "ee8488041772d8dc1982a7087de3bc6a9bf67a13c190e60b1f17f104a372c574",
  "topics": [
@@ -54,10 +73,10 @@
    "evidence": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2012"
   },
   {
-   "law_id": "D0070001",
-   "article": null,
+   "law_id": "D0070012",
+   "article": "27",
    "kind": "extracted",
-   "snippet": "3年7月10日府建農字第1030058571號函。\n二、參照都市計畫法臺灣省施行細則第27條第1項規定略以,保護區為國土保安、水土保\n持、維護天然資源"
+   "snippet": "3年7月10日府建農字第1030058571號函。\n二、參照都市計畫法臺灣省施行細則第27條第1項規定略以,保護區為國土保安、水土保\n持、維護天然資源與保護環境及生態功能而"
   },
   {
    "law_id": "M0020001",
