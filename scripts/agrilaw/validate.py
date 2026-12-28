@@ -2,8 +2,19 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 ISO = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")
+
+
+def _calendar_date(value: str) -> bool:
+    if not ISO.fullmatch(value):
+        return False
+    try:
+        date.fromisoformat(value if len(value) == 10 else value + "-01")
+    except ValueError:
+        return False
+    return True
 
 
 def validate_interpretation(r: dict) -> list[str]:
@@ -14,7 +25,7 @@ def validate_interpretation(r: dict) -> list[str]:
     if not r.get("date"):
         if not date_optional:
             errs.append(f"發文日期無法辨識：{r.get('date_text')}")
-    elif not ISO.match(r["date"]):
+    elif not _calendar_date(r["date"]):
         errs.append(f"發文日期格式錯誤：{r.get('date')}")
     elif not ("1945-01-01" <= r["date"] <= "2100-01-01"):
         errs.append("發文日期超出合理範圍")
@@ -33,7 +44,7 @@ def validate_law(r: dict) -> list[str]:
         errs.append("法規名稱缺漏")
     if not r.get("articles"):
         errs.append("無任何條文")
-    if r.get("modified_date") and not ISO.match(r["modified_date"]):
+    if r.get("modified_date") and not _calendar_date(r["modified_date"]):
         errs.append("修正日期格式錯誤")
     articles = r.get("articles") or []
     keys = [a.get("key") or "" for a in articles]
@@ -59,7 +70,7 @@ def validate_technical(r: dict) -> list[str]:
     errs = []
     if not r.get("title"):
         errs.append("標題缺漏")
-    if r.get("date") and not ISO.match(r["date"]):
+    if r.get("date") and not _calendar_date(r["date"]):
         errs.append("日期格式錯誤")
     if r.get("url") and not str(r["url"]).startswith(("http://", "https://")):
         errs.append("連結不是網址")

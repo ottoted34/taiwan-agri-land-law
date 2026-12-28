@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from . import paths
 from .agencies import resolve
+from .quality import inspect_records
 from .relations import extract_refs, law_name_map, manual_entries
 from .store import Store
 from .util import load_yaml, normalize_docno, now_iso, read_json, sha256, write_json
@@ -154,5 +155,10 @@ def postprocess() -> dict:
             t["topics"] = tp
             tech_store.put(t)
             tchanged += 1
-    return {"interpretations_updated": changed, "technical_updated": tchanged, "validity_counts": status_counts,
+    audit = read_json(paths.META / "source-audit-latest.json", {}) or {}
+    quality = inspect_records(interps, audit)
+    report = paths.META / "quality-latest.json"
+    if quality != read_json(report):
+        write_json(report, quality)
+    return {"quality": quality["counts"], "interpretations_updated": changed, "technical_updated": tchanged, "validity_counts": status_counts,
             "relations_extracted": len(extracted_all), "relations_official": len(official)}
