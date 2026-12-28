@@ -136,3 +136,41 @@ def test_redirect_requires_live_law_copy_and_matching_text(data_dir):
         else:
             assert report["status"] == "partial" and report["failed"] == 1
             assert job.interps.get(old["id"]) == old
+
+
+def test_failed_historical_detail_retried_despite_unchanged_list(data_dir, monkeypatch):
+    from agrilaw.sync import Run
+    from agrilaw.collectors import rmis
+    sid = "rmis-interpretations"
+    def pages(url):
+        page = int(url.split("=")[-1]) if "=" in url else 1
+        if page == 8:
+            return '<html><a id="lvList_hlkEdit_0" href="NewsDetail.aspx?id=6075">農地</a></html>'
+        return page_html(page, 8)
+
+    client = FakeClient()
+    client.routes = {BASE + r"NewsList.aspx.*": pages, **client.routes}
+    Run("weekly", client=client, only=[sid]).execute()
+    client.down.add("NewsDetail")
+    failed = Run("monthly", client=client, only=[sid])
+    failed.execute()
+    assert failed.status[sid]["detail_retry"] == {"rmis:6075": 8}
+    monkeypatch.setattr(rmis, "archive_window", lambda *a: range(4, 5))
+    client.down.clear()
+    client.calls.clear()
+    daily = Run("daily", client=client, only=[sid])
+    daily.execute()
+    assert BASE + "NewsList.aspx?page=8" in client.calls
+    assert client.calls.count(BASE + "NewsDetail.aspx?id=6075") == 1
+    assert "detail_retry" not in daily.status[sid]
+    client.calls.clear()
+    Run("daily", client=client, only=[sid]).execute()
+    assert BASE + "NewsList.aspx?page=8" not in client.calls
+
+
+def test_detail_budget_counts_failed_requests_and_queues_rest(data_dir):
+    client = FakeClient(down=["NewsDetail"])
+    res = RmisInterpretations({"max_detail_per_run": 2}, client).collect("weekly")
+    assert sum("NewsDetail" in url for url in client.calls) == 2
+    assert len(res.extra["detail_retry"]) > 2 and not res.complete
+    assert sum("上限" in e for e in res.errors) == 1

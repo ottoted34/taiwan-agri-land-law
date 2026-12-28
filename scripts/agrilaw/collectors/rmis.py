@@ -252,7 +252,18 @@ class RmisInterpretations(Collector):
                                 window = archive_window(last, recent, date.fromisoformat(now_iso()[:10]))
                                 pending.extend(window)
                                 res.notes.append(f"每日輪查歷史列表第 {window.start} 至 {window.stop - 1} 頁")
+                                # Re-read the official page before retrying any detail. Limit extra daily traffic.
+                                extra = []
+                                for number in self.cfg.get("_detail_retry", {}).values():
+                                    if (isinstance(number, int) and recent < number <= last
+                                            and number not in pending and number not in extra):
+                                        extra.append(number)
+                                        if len(extra) == 3:
+                                            break
+                                pending.extend(extra)
+                                res.extra["retry_pages"] = extra
                         for row in batch:
+                            row["page"] = page
                             row["listing_url"] = url
                         accepted[page] = batch
                         seen.update(ids)
@@ -330,6 +341,18 @@ class RmisInterpretations(Collector):
         eligible = [r for r in rows if not excluded(self.kind, r)]
         if len(rows) != len(eligible):
             res.notes.append(f"列表先排除回饋金資料 {len(rows) - len(eligible)} 筆")
+        retry = dict(self.cfg.get("_detail_retry", {}))
+        pages = {f"rmis:{r['rmis_id']}": r["page"] for r in eligible}
+        if res.complete:
+            retry = {k: pages[k] for k in retry if k in pages}
+        else:
+            # Rotate pages even if the listing shifted or a page is temporarily down.
+            for key, page in list(retry.items()):
+                if page in res.extra.get("retry_pages", []):
+                    retry[key] = retry.pop(key)
+            for key in set(res.extra["listed_keys"]) - pages.keys():
+                retry.pop(key, None)
+        res.extra["detail_retry"] = retry
         rows = eligible
         refetch_all = mode in ("monthly", "full")
         max_detail = int(self.cfg.get("max_detail_per_run", 2500))
@@ -339,12 +362,17 @@ class RmisInterpretations(Collector):
             key = f"rmis:{row['rmis_id']}"
             lh = sha256([row["date_text"], row["docno_text"], row["subject"], row["category"]])
             k = known.get(key)
-            if k and k.get("list_hash") == lh and not refetch_all:
+            if key not in retry and k and k.get("list_hash") == lh and not refetch_all:
                 continue
+            # Count failed attempts against the budget too. Retain the key until validation succeeds.
+            retry[key] = row["page"]
             if fetched >= max_detail:
+                if not res.extra.get("detail_limit"):
+                    res.errors.append("已達單次明細擷取上限，其餘於下次執行補足")
+                    res.extra["detail_limit"] = True
                 res.complete = False
-                res.errors.append("已達單次明細擷取上限，其餘於下次執行補足")
-                break
+                continue
+            fetched += 1
             try:
                 response = self.client.get(f"{BASE}NewsDetail.aspx?id={row['rmis_id']}", expect_html=True)
                 d = parse_news_detail(response.text)
@@ -357,7 +385,6 @@ class RmisInterpretations(Collector):
             except SourceError as e:
                 res.errors.append(f"detail {row['rmis_id']}: {e}")
                 continue
-            fetched += 1
             if d is None:
                 reason = "官方導回列表" if "NewsList.aspx" in response.url else "明細頁無資料"
                 res.errors.append(f"detail {row['rmis_id']}: {reason}（{row['docno_text']}，{row['date_text']}，"

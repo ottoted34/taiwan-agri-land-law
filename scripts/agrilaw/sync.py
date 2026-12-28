@@ -88,6 +88,7 @@ class Run:
 
             cfg["_lawexp_lookup"] = lawexp_lookup
             cfg["daily_pages"] = 3
+            cfg["_detail_retry"] = self.status.get(sid, {}).get("detail_retry", {})
             return RmisInterpretations(cfg, self.client)
         if sid == "moj-law-api":
             return MojLawCollector(cfg, self.client)
@@ -133,7 +134,13 @@ class Run:
         if mode != self.mode:
             res.notes.insert(0, "前次全列表未完成，本次改查全部分頁")
         original_count = len(res.records)
-        res.records = [r for r in res.records if not excluded(res.kind, r)]
+        eligible = []
+        for record in res.records:
+            if not excluded(res.kind, record):
+                eligible.append(record)
+            elif "detail_retry" in res.extra:
+                res.extra["detail_retry"].pop(record["source_key"], None)
+        res.records = eligible
         if original_count != len(res.records):
             res.notes.append(f"排除回饋金資料 {original_count - len(res.records)} 筆")
         after = self.client.thread_requests() if self._parallel else self.client.requests_made
@@ -253,6 +260,14 @@ class Run:
             status = "partial"
         if stats.get("quarantined"):
             status = "quarantined"
+        if sid == "rmis-interpretations" and "detail_retry" in res.extra and not stats["quarantined"]:
+            st = self.status.setdefault(sid, {})
+            pending = res.extra["detail_retry"]
+            if pending:
+                st["detail_retry"] = pending
+                res.notes.insert(0, f"待補查明細 {len(pending)} 筆")
+            else:
+                st.pop("detail_retry", None)
         entry = {"source_id": sid, "status": status, "complete": res.complete, "added": stats["added"],
                  "modified": stats["modified"], "status_changed": stats["status_changed"],
                  "unchanged": stats["unchanged"], "rejected": stats["rejected"], "failed": len(res.errors),
@@ -310,7 +325,10 @@ class Run:
                 stats["rejected"] += 1
                 res.errors.append(f"{raw['source_key']} 驗證失敗：{'；'.join(errs)}")
                 continue
+            rejected = stats["rejected"]
             self.upsert_interpretation(raw, stats)
+            if stats["rejected"] == rejected:
+                res.extra.get("detail_retry", {}).pop(raw["source_key"], None)
         if res.complete and listed:
             for sk in sorted(known_keys):
                 if sk not in listed:
