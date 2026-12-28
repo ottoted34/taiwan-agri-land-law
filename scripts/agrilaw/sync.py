@@ -288,12 +288,18 @@ class Run:
         self.event("quarantine", source=sid, reason=reason)
 
     # ------------------------------------------------------------------ interpretations
+    def _listing_shrank(self, res: CollectResult, stats: Counter, known: set, listed: set) -> bool:
+        retained = len(known & listed)
+        if retained >= SHRINK_RATIO * len(known):
+            return False
+        res.complete = False
+        self.quarantine(res.source_id, res, f"完整列表僅保留 {retained} 筆，少於既有 {len(known)} 筆之 {int(SHRINK_RATIO*100)}%", stats)
+        return True
+
     def apply_interpretations(self, res: CollectResult, stats: Counter) -> None:
-        known_keys = [k for k in self.index if k.startswith("rmis:")]
-        listed = res.extra.get("listed_keys", [])
-        if res.extra.get("full_crawl") and known_keys and len(listed) < SHRINK_RATIO * len(known_keys):
-            res.complete = False
-            self.quarantine(res.source_id, res, f"完整列表僅 {len(listed)} 筆，少於既有 {len(known_keys)} 筆之 {int(SHRINK_RATIO*100)}%", stats)
+        known_keys = {k for k in self.index if k.startswith("rmis:")}
+        listed = set(res.extra.get("listed_keys", []))
+        if res.extra.get("full_crawl") and self._listing_shrank(res, stats, known_keys, listed):
             return
         for raw in res.records:
             if not raw.get("docno") or "字第" not in raw["docno"]:
@@ -306,9 +312,8 @@ class Run:
                 continue
             self.upsert_interpretation(raw, stats)
         if res.complete and listed:
-            listed_set = set(listed)
-            for sk in known_keys:
-                if sk not in listed_set:
+            for sk in sorted(known_keys):
+                if sk not in listed:
                     rid = self.index[sk]["id"]
                     r = self.interps.get(rid)
                     if r and not r.get("source_missing_since"):
@@ -456,6 +461,25 @@ class Run:
             write_json(paths.RELATIONS / "official.json", off)
         self.event("law_id_migrated", old_id=old_id, new_id=new_id, name=old.get("name"))
 
+    def _accept_law(self, raw: dict, res: CollectResult, stats: Counter, *previous: dict | None) -> bool:
+        errs = VALIDATORS["law"](raw)
+        if not errs:
+            keys = {a["key"] for a in raw["articles"]}
+            for old in previous:
+                if not old or not old.get("articles"):
+                    continue
+                prior = {a["key"] for a in old["articles"]}
+                if len(keys) < SHRINK_RATIO * len(prior):
+                    errs.append(f"條文從 {len(prior)} 筆減為 {len(keys)} 筆")
+                elif prior - keys and old.get("modified_date") == raw.get("modified_date"):
+                    errs.append(f"修正日期未變但缺少 {len(prior - keys)} 條")
+        if not errs:
+            return True
+        stats["rejected"] += 1
+        res.status, res.complete = "partial", False
+        res.errors.append(f"{raw.get('name')} 驗證失敗：{'；'.join(errs)}")
+        return False
+
     def apply_laws_moj(self, res: CollectResult, stats: Counter) -> None:
         paired = {t["pcode"]: t["rmis"] for t in moj_targets() if "rmis" in t}
         provisional = {l["name"]: l for l in self.laws.all() if l.get("primary_source") == "rmis-laws" and l["id"].startswith("RMIS-")}
@@ -468,18 +492,15 @@ class Run:
                     prov = candidate
                 else:
                     prov = None
+            current = self.laws.get(raw["id"]) if raw.get("id") else None
             if raw["source"]["url"].endswith("/xml") or pair:
-                current = self.laws.get(raw["id"]) if raw.get("id") else None
                 if any(item and (item.get("modified_date") or "") > (raw.get("modified_date") or "")
                        for item in (current, prov)):
                     res.errors.append(f"{raw['name']} 修正日期較舊或缺漏，保留站內版本")
                     res.status, res.complete = "partial", False
                     stats["rejected"] += 1
                     continue
-            errs = VALIDATORS["law"](raw)
-            if errs:
-                stats["rejected"] += 1
-                res.errors.append(f"{raw.get('name')} 驗證失敗：{'；'.join(errs)}")
+            if not self._accept_law(raw, res, stats, current, prov):
                 continue
             rec = {**raw, "doc_class": "law", "sources": [raw.pop("source")]}
             rec["primary_source"] = "moj-law-api"
@@ -524,12 +545,9 @@ class Run:
                 law_id = moj["id"]
                 stats["unchanged"] += 1
             else:
-                errs = VALIDATORS["law"]({**raw, "source": raw["source"]})
-                if errs:
-                    stats["rejected"] += 1
-                    res.errors.append(f"{name} 驗證失敗：{'；'.join(errs)}")
-                    continue
                 law_id = moj["id"] if moj else f"RMIS-{raw['rmis_law_id']}"
+                if not self._accept_law(raw, res, stats, moj or self.laws.get(law_id)):
+                    continue
                 rec = {"id": law_id, "name": name, "level": raw["level"], "category": "農業部農村發展及水土保持署（RMIS）",
                        "official_url": raw["source"]["url"], "modified_date": raw["modified_date"], "effective_date": None,
                        "effective_note": "", "abandon_note": "", "status": "current",
@@ -617,6 +635,10 @@ class Run:
         """同一函釋已由其他來源（多為 RMIS）收錄時（字號＋日期相同），只加註來源，不覆寫內容；
         否則以本來源為主新增。完整列表中消失者標示 source_missing，不刪除。"""
         prefix = res.source_id.split("-")[0] + ":"
+        known = {k for k in self.index if k.startswith(prefix)}
+        listed = set(res.extra.get("listed_keys", []))
+        if res.complete and self._listing_shrank(res, stats, known, listed):
+            return
         by_key: dict[tuple, list[dict]] = {}
         for r in self.interps.all():
             by_key.setdefault((r["docno"], r.get("date")), []).append(r)
@@ -651,20 +673,13 @@ class Run:
             rid = self.upsert_interpretation(raw, stats)
             rec = self.interps.get(rid)
             by_key.setdefault((rec["docno"], rec.get("date")), []).append(rec)
-        listed = res.extra.get("listed_keys", [])
-        if res.complete and listed:
-            known = [k for k in self.index if k.startswith(prefix)]
-            if len(listed) < SHRINK_RATIO * len(known):
-                self.quarantine(res.source_id, res, f"完整列表僅 {len(listed)} 筆，少於既有 {len(known)} 筆之 {int(SHRINK_RATIO*100)}%", stats)
-                return
-            ls = set(listed)
-            for sk in known:
-                if sk not in ls:
-                    r = self.interps.get(self.index[sk]["id"])
-                    if r and r["sources"][0].get("source_key") == sk and not r.get("source_missing_since"):
-                        r["source_missing_since"] = now_iso()
-                        self.interps.put(r)
-                        stats["missing"] += 1
+        if res.complete:
+            for sk in sorted(known - listed):
+                r = self.interps.get(self.index[sk]["id"])
+                if r and r["sources"][0].get("source_key") == sk and not r.get("source_missing_since"):
+                    r["source_missing_since"] = now_iso()
+                    self.interps.put(r)
+                    stats["missing"] += 1
         res.notes.append(f"與既有函釋（字號＋日期相同）合併為同一筆並加註來源：{merged} 筆")
 
     # ------------------------------------------------------------------ course summaries
@@ -724,13 +739,11 @@ class Run:
     def apply_local_laws(self, res: CollectResult, stats: Counter, county: dict) -> None:
         """地方規定只收錄 counties.yaml 審核列入者；官方頁面解析結果經驗證才寫入，失敗時保留舊資料。"""
         for raw in res.records:
-            errs = VALIDATORS["law"](raw)
-            if errs:
-                stats["rejected"] += 1
-                res.errors.append(f"{raw.get('name')} 驗證失敗：{'；'.join(errs)}")
+            law_id = f"{county['code']}-{raw['law_system_id']}"
+            if not self._accept_law(raw, res, stats, self.laws.get(law_id)):
                 continue
             item = raw["config"]
-            rec = {"id": f"{county['code']}-{raw['law_system_id']}", "name": raw["name"], "level": raw["level"],
+            rec = {"id": law_id, "name": raw["name"], "level": raw["level"],
                    "category": f"{county['name']}／{raw['system_path']}", "official_url": raw["source"]["url"],
                    "modified_date": raw["modified_date"], "published_date": raw["published_date"], "effective_date": None,
                    "effective_note": "地方法規系統未提供施行日期欄位，施行日期以發布令或條文所定為準",

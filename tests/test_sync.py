@@ -280,3 +280,15 @@ def test_collect_in_parallel_apply_in_order(data_dir, monkeypatch):
     assert [s["source_id"] for s in log["sources"]] == plan
     assert [s["status"] for s in log["sources"]] == ["ok", "failed", "ok"]
     assert applied == [(plan[0], main), (plan[2], main)]
+
+
+def test_new_rows_cannot_mask_mass_disappearance(seeded):
+    from collections import Counter
+    from agrilaw.collectors.base import CollectResult
+    sync = Run("weekly")
+    known = [k for k in sync.index if k.startswith("rmis:")]
+    res = CollectResult("rmis-interpretations", "interpretation", complete=True)
+    res.extra.update(full_crawl=True, listed_keys=known[:1] + [f"rmis:new{i}" for i in range(len(known))])
+    stats = Counter()
+    sync.apply_interpretations(res, stats)
+    assert stats["quarantined"] and not res.complete and not stats["missing"]

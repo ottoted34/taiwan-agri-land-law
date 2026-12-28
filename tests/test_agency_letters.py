@@ -69,3 +69,17 @@ def test_forest_filter_is_narrow():
     assert forest_relevant({"law": "森林法", "subject": "林業用地作林業設施容許使用疑義"})
     assert not forest_relevant({"law": "森林法", "subject": "國有林產物處分疑義"})
     assert not forest_relevant({"law": "野生動物保育法", "subject": "保育類野生動物飼養疑義"})
+
+
+def test_quarantine_before_any_agency_updates(data_dir):
+    from collections import Counter
+    from agrilaw.collectors.base import CollectResult
+    from agrilaw.sync import Run
+    run = Run("weekly")
+    run.index = {"forest:1": {"id": "original"}}
+    res = CollectResult("forest-interpretations", "interpretation", records=[{"source_key": "forest:2"}],
+                        extra={"listed_keys": ["forest:2", "forest:2"]})
+    stats = Counter()
+    run.apply_agency_letters(res, stats)
+    assert stats == {"quarantined": 1} and not res.complete
+    assert run.index == {"forest:1": {"id": "original"}}

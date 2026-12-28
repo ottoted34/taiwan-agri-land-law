@@ -35,7 +35,19 @@ def validate_law(r: dict) -> list[str]:
         errs.append("無任何條文")
     if r.get("modified_date") and not ISO.match(r["modified_date"]):
         errs.append("修正日期格式錯誤")
-    keys = [a["key"] for a in r.get("articles", [])]
+    articles = r.get("articles") or []
+    keys = [a.get("key") or "" for a in articles]
+    if any(not key.strip() for key in keys):
+        errs.append("缺少條號")
+    if any(not (a.get("text") or "").strip() for a in articles):
+        errs.append("條文內容空白")
+    # 主條號與要點分開檢查。增訂的之條不影響主條號連續性。
+    for prefix in ("", "P"):
+        numbers = sorted(int(key[len(prefix):]) for key in keys if re.fullmatch(prefix + "[0-9]+", key))
+        for expected, number in enumerate(numbers, 1):
+            if expected != number:
+                errs.append(f"條號不連續，請核對 {prefix}{expected}")
+                break
     if len(keys) != len(set(keys)):
         errs.append("條號重複")
     if not (r.get("source") or {}).get("url"):

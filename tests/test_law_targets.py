@@ -72,3 +72,29 @@ def test_renamed_power_order_migrates_once(data_dir):
     build()
     assert read_json(paths.WEB_DATA / "manifest.json")["law_redirects"] == {"RMIS-2007": "M0030068"}
     assert read_json(paths.WEB_DATA / "versions/M0030068/v.json")["law_id"] == "M0030068"
+
+
+@pytest.mark.parametrize("keys", [["1", "3"], ["1", "2"], ["1", "2", "3", "4"]])
+def test_partial_law_cannot_replace_provisional_id(data_dir, keys):
+    run = Run("daily")
+    def articles(numbers):
+        return [dict(key=k, text="（刪除）") for k in numbers]
+    old = dict(id="RMIS-2007", name=OLD, primary_source="rmis-laws", modified_date="2020-12-15",
+               articles=articles("12345"))
+    run.laws.put(old)
+    raw = dict(id="M0030068", name=POWER, modified_date=old["modified_date"], articles=articles(keys),
+               source={"url": ENDPOINTS["order"]})
+    res = CollectResult("moj-law-api", "law", records=[raw])
+    run.apply_laws_moj(res, Counter())
+    assert not res.complete and res.status == "partial" and res.errors
+    assert run.laws.ids() == [old["id"]] and run.laws.get(old["id"]) == old
+
+
+def test_article_gaps_and_blank_text():
+    from agrilaw.validate import validate_law
+    def check(keys):
+        return validate_law(dict(name=POWER, source={"url": ENDPOINTS["order"]},
+                                 articles=[dict(key=k, text=t) for k, t in keys]))
+    assert not check([("1", "（刪除）"), ("1-2", "增訂"), ("2", "原文")])
+    assert check([("P1", "原文"), ("P3", "原文")])
+    assert check([("1", "  ")])
