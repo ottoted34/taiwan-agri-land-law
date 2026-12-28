@@ -97,3 +97,29 @@ def test_cached_records_isolate_unsaved_edits(tmp_path):
     st.put({"id": "b"})
     st.delete("a")
     assert st.ids() == ["b"]
+
+
+def test_shared_article_suffix_and_cross_law_boundaries():
+    names = {"農業發展條例": "ag", "土地稅法": "tax"}
+    refs = extract_refs("農業發展條例第八、十八及三十七條之一、土地稅法第２９之１、３０條第2項", names)
+    assert [(r["law_id"], r["article"]) for r in refs] == [
+        ("ag", "8"), ("ag", "18"), ("ag", "37-1"), ("tax", "29-1"), ("tax", "30")]
+
+
+def test_ambiguous_old_names_do_not_override_current_laws():
+    from agrilaw.relations import law_name_map
+    laws = [dict(name="農業發展條例", id="ag", former_names=["台灣舊法", "農發條例", "原法"]),
+            dict(name="農發條例", id="other", former_names=["臺灣舊法"])]
+    for order in (laws, laws[::-1]):
+        names = law_name_map(order)
+        assert not extract_refs("臺灣舊法第5條", names)
+        assert names["農發條例"] == "other" and names["原法"] == "ag"
+
+
+def test_cessation_ignores_negative_question_and_unrelated_letter():
+    rec = dict(docno="農保規字第1150000001號", category="解釋函", subject="")
+    for phrase in ("尚未停止適用", "是否已停止適用？", "不宜停止適用", "擬予停止適用", "並非不再適用"):
+        assert not cessation_signals(dict(rec, content="農企字第1100000001號函" + phrase))
+    rec["content"] = "農企字第1100000001號函停止適用，另依農企字第1090000001號函辦理。"
+    assert [s["target"] for s in cessation_signals(rec)] == ["農企字第1100000001號"]
+    assert not cessation_signals(dict(rec, flags_in=["course_summary"]))

@@ -17,6 +17,7 @@ STATUS_LABELS = {
 }
 
 CEASE_RE = re.compile(r"(停止適用|不再適用|不再援用|停止援用|廢止|撤銷|撤回|不再引用|免再適用)")
+_UNCERTAIN = re.compile(r"(?:是否|有無|可否|得否|能否|擬予?|建議|研議|考量|尚未|未曾|並非|無須|不予|不得|不宜|未|不)\s*(?:予以|應予|已|曾|經|再)?\s*$")
 AMEND_RE = re.compile(r"(補充|修正|變更|更正)")
 
 
@@ -25,16 +26,30 @@ def cessation_signals(rec: dict) -> list[dict]:
     text = nfkc(rec.get("subject", "") + "。" + rec.get("content", ""))
     own = rec.get("docno")
     out = []
-    for sent in re.split(r"[。；\n]", text):
+    if "course_summary" in rec.get("flags_in", []):
+        return []
+    for sent in re.split(r"[。;\n]", text):
+        if CEASE_RE.search(sent):
+            for clause in re.split(r",\s*(?=另依|另查|惟|但)", sent):
+                out.extend(_cessation_clause(clause, own, rec.get("category")))
+            continue
         nos = [d for d in find_docnos(sent) if d != own]
         if not nos:
             continue
-        m = CEASE_RE.search(sent)
-        if m and ("停止適用" in sent or "不再" in sent or rec.get("category") == "停止適用"):
-            out += [{"target": d, "kind": "cease", "phrase": sent[:200]} for d in nos]
-        elif re.search(r"(前開|上開|前揭).{0,30}(函|號).{0,20}(補充|修正|變更)", sent) or (AMEND_RE.search(sent) and "函釋" in sent and "說明" not in sent[:4]):
+        if re.search(r"(前開|上開|前揭).{0,30}(函|號).{0,20}(補充|修正|變更)", sent) or (AMEND_RE.search(sent) and "函釋" in sent and "說明" not in sent[:4]):
             out += [{"target": d, "kind": "amend", "phrase": sent[:200]} for d in nos]
     return out
+
+
+def _cessation_clause(sent: str, own: str | None, category: str | None) -> list[dict]:
+    if re.search(r"是否|有無|可否|得否|能否|疑義|[?]", sent):
+        return []
+    for match in CEASE_RE.finditer(sent):
+        if _UNCERTAIN.search(sent[:match.start()]):
+            continue
+        if match[0] == "停止適用" or match[0].startswith("不再") or category == "停止適用":
+            return [{"target": d, "kind": "cease", "phrase": sent[:200]} for d in find_docnos(sent) if d != own]
+    return []
 
 
 def history_articles(entry_text: str) -> set[str] | str:
