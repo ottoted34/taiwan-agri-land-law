@@ -11,6 +11,7 @@ import re
 import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timedelta
 
 from . import paths
@@ -27,6 +28,7 @@ from .collectors.rmis import RmisInterpretations, RmisLawExp, RmisLaws
 from .http import Client
 from .postprocess import postprocess
 from .store import Store, content_hash
+from .transaction import RecoveryError, delete_json, transaction
 from .util import clean, date_in_text, interp_id, load_yaml, nfkc, normalize_docno, now_iso, read_json, sha256, subject_key, write_json, year_hint_from_docno
 from .validate import VALIDATORS
 
@@ -166,28 +168,66 @@ class Run:
                 for sid, fut in futs.items():
                     prefetched[sid] = fut.result()
 
-        for sid in plan:
-            try:
-                self.run_source(sid, prefetched.get(sid))
-            except Exception as e:  # noqa: BLE001 - isolate any source failure
-                self.record_source(sid, CollectResult(sid, "?", status="failed", complete=False,
-                                                      errors=[f"{type(e).__name__}: {e}", traceback.format_exc()[-1500:]]),
-                                   Counter())
+        original_index, original_status = deepcopy(self.index), deepcopy(self.status)
+        broken = self._broken_references()
         try:
-            # postprocess reads and updates disk records through its own stores.
-            for store in (self.laws, self.interps, self.tech):
-                store.clear_cache()
-            post = postprocess()
-            self.log["postprocess"] = post
-        except Exception as e:  # noqa: BLE001
-            self.log["postprocess"] = {"error": f"{type(e).__name__}: {e}"}
+            with transaction():
+                for sid in plan:
+                    self._apply_source(sid, prefetched.get(sid))
+                self._clear_caches()
+                self.log["postprocess"] = postprocess()
+                new_broken = self._broken_references() - broken
+                if new_broken:
+                    raise ValueError(f"新增 {len(new_broken)} 筆失聯索引或官方關聯：{min(new_broken)}")
+                write_json(paths.META / "source-index.json", self.index)
+                write_json(paths.META / "source-status.json", self.status)
+        except RecoveryError:
+            raise
+        except Exception as e:  # Preserve the failure report, never publish partially derived records.
+            self.index, self.status = original_index, original_status
+            self._clear_caches()
+            self.log["postprocess"] = {"error": f"{type(e).__name__}: {e}", "rolled_back": True}
+            self.log["events"] = [{"kind": "run_rolled_back"}]
+            for entry in self.log["sources"]:
+                entry.update(status="rolled_back", complete=False, added=0, modified=0,
+                             status_changed=0, missing_flagged=0)
         self.log["finished_at"] = now_iso()
         self.log["result"] = self.overall()
-        write_json(paths.META / "source-index.json", self.index)
-        write_json(paths.META / "source-status.json", self.status)
         write_json(paths.UPDATES / "runs" / f"{self.log['started_at'][:10]}_{self.run_id}.json", self.log)
         self.append_summary()
         return self.log
+
+    def _clear_caches(self) -> None:
+        for store in (self.laws, self.interps, self.tech):
+            store.clear_cache()
+
+    def _broken_references(self) -> set[tuple[str, str]]:
+        # Compare against the pre-run set so legacy issues do not prevent repairs.
+        ids = set(Store(paths.INTERP, cache=False).ids())
+        laws = set(Store(paths.LAWS, cache=False).ids())
+        official = read_json(paths.RELATIONS / "official.json", {}) or {}
+        missing = {(key, v["id"]) for key, v in self.index.items() if v["id"] not in ids}
+        for row in official.get("relations", []):
+            if row["interp_id"] not in ids or row["law_id"] not in laws:
+                missing.add((row["law_id"], row["interp_id"]))
+        return missing
+
+    def _apply_source(self, sid: str, pre) -> None:
+        index, status = deepcopy(self.index), deepcopy(self.status)
+        events, sources = len(self.log["events"]), len(self.log["sources"])
+        try:
+            with transaction():
+                self.run_source(sid, pre)
+        except RecoveryError:
+            raise
+        except Exception as e:  # An unexpected write/parse error is isolated to this source.
+            self.index, self.status = index, status
+            self._clear_caches()
+            del self.log["events"][events:]
+            del self.log["sources"][sources:]
+            self.record_source(sid, CollectResult(sid, "?", status="failed", complete=False,
+                                                  errors=[f"{type(e).__name__}: {e}", traceback.format_exc()[-1500:]]),
+                               Counter())
 
     def overall(self) -> str:
         sts = [s["status"] for s in self.log["sources"]]
@@ -457,7 +497,6 @@ class Run:
 
     def migrate_law_id(self, old_id: str, new_id: str) -> None:
         """A law first stored from RMIS (e.g. MOJ was down) gets its national PCode once MOJ data arrives."""
-        import shutil
         old = self.laws.get(old_id)
         if not old:
             return
@@ -469,7 +508,9 @@ class Run:
                 d["law_id"] = new_id
                 if not (dst_dir / f.name).exists():
                     write_json(dst_dir / f.name, d)
-            shutil.rmtree(src_dir)
+                delete_json(f)
+            if not any(src_dir.iterdir()):
+                src_dir.rmdir()
         self.laws.delete(old_id)
         off = read_json(paths.RELATIONS / "official.json", None)
         if off:

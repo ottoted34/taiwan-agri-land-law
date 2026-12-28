@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import tempfile
 import unicodedata
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from .transaction import atomic_output, remember
 
 TW = timezone(timedelta(hours=8))
 FW_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
@@ -144,15 +144,13 @@ def read_json(path: Path, default: Any = None) -> Any:
 
 def write_json(path: Path, data: Any, compact: bool = False) -> None:
     """Atomic write: never leaves a half-written file behind."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-", suffix=".json")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+    remember(path)
+    with atomic_output(path) as f:
         if compact:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
         else:
             json.dump(data, f, ensure_ascii=False, indent=1, sort_keys=False)
             f.write("\n")
-    os.replace(tmp, path)
 
 
 class _StrDateLoader(yaml.SafeLoader):

@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Iterator
 
+from .transaction import delete_json
 from .util import read_json, sha256, write_json
 
 
@@ -40,7 +41,7 @@ class Store:
             self._cache[rec["id"]] = deepcopy(rec)
 
     def delete(self, rid: str) -> None:
-        self.path(rid).unlink(missing_ok=True)
+        delete_json(self.path(rid))
         if self._use_cache:
             self._cache.pop(rid, None)
 
