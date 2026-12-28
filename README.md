@@ -1,6 +1,6 @@
-# 臺灣農地農用認定與農業設施容許使用法規函釋知識庫
+# 農地法規函釋資料庫
 
-**Taiwan Agricultural Land Law & Knowledge Hub**
+**Taiwan Agricultural Land Law and Interpretation Database**
 
 🌐 網站：https://ottoted34.github.io/taiwan-agri-land-law/
 

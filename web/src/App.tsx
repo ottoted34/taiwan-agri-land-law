@@ -43,7 +43,7 @@ export default function App() {
     <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
     <header className="site">
       <div className="site-inner">
-        <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋知識庫<small>Taiwan Agricultural Land Law &amp; Knowledge Hub</small></span></Link>
+        <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋資料庫<small>Taiwan Agricultural Land Law and Interpretation Database</small></span></Link>
         <button className="menu-btn" aria-expanded={open} aria-controls="mainnav" onClick={() => setOpen(!open)}>選單</button>
         <nav id="mainnav" className={`main ${open ? "open" : ""}`} aria-label="主選單">
           {NAV.map(([to, label]) => {

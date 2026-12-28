@@ -26,7 +26,7 @@ export default function Home() {
         <Link to="/quality">查核清單</Link>
         {county&&<Link to="/regions">{county}規定</Link>}
       </div>
-      <h1>農地農用認定與農業設施容許使用</h1>
+      <h1>農地法規函釋資料庫</h1>
       <p className="muted" style={{ marginTop: 0 }}>用白話提問，或按發文字號、法規條號及日期查詢。</p>
       <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(q))return; go(q); }}>
         <label htmlFor="q" className="sr-only">搜尋</label>

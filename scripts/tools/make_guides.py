@@ -58,7 +58,7 @@ lesson_b = [
     ("講師核對 · 2 分鐘", "合計 200 平方公尺，占假設基地 10%。這是算術結果，仍須核實法定計算範圍與標準。未查明期限依據前應保留待填。", "permit/size"),
 ]
 GUIDES = {
-    "overview": ("功能簡介", [("農地法規函釋知識庫", "從受理疑義到查核原函，提供農業、地政及公所承辦同仁使用。", overview)]),
+    "overview": ("功能簡介", [("農地法規函釋資料庫", "從受理疑義到查核原函，提供農業、地政及公所承辦同仁使用。", overview)]),
     "manual": ("承辦操作手冊", [("搜尋與查證", "第一次使用，先熟悉選擇來源和核對時點的順序。", manual),
                           ("比較與匯出", "先檢查引用依據，再整理可供同仁複核的案件資料。", draft)]),
     "training": ("新人實作教材", [("演練一　共有土地農用證明", "15 分鐘分組練習　｜　繳交持分計算、查核清單及引文紀錄。", lesson_a),
@@ -74,9 +74,9 @@ def build():
         browser = engine.chromium.launch(executable_path=which("chromium"))
         page = browser.new_page()
         for slug, (label, items) in GUIDES.items():
-            html = f'<html lang="zh-Hant-TW"><title>農地法規函釋知識庫｜{label}</title><style>{CSS}</style>'
+            html = f'<html lang="zh-Hant-TW"><title>農地法規函釋資料庫｜{label}</title><style>{CSS}</style>'
             for i, (title, sub, fields) in enumerate(items, 1):
-                html += f'<section><header>農地法規函釋知識庫<span>{label}</span></header><h1>{title}</h1><p class="sub">{sub}</p>'
+                html += f'<section><header>農地法規函釋資料庫<span>{label}</span></header><h1>{title}</h1><p class="sub">{sub}</p>'
                 for j, (heading, text, path) in enumerate(fields, 1):
                     html += f'<article><b>0{j}</b><div><h2><a href="{SITE}#/{escape(path)}">{heading}</a></h2><p>{text}</p></div></article>'
                 html += f'''<aside><img alt="承辦專區" src="data:image/svg+xml;base64,{code}"><div>

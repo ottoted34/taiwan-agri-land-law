@@ -44,6 +44,6 @@ jobs:
           cd release
           sha256sum -c SHA256SUMS
           gh release create "$tag" --target "$GITHUB_SHA" --latest \
-            --title "農地法規函釋知識庫 · $day" \
+            --title "農地法規函釋資料庫 · $day" \
             --notes "離線版請完整解壓 agri-offline.zip 後開啟 offline.html。資料交換請取 agri-json.zip。SHA256SUMS 供核對下載完整性。此為非官方快照，引用前請向原機關查證。" \
             agri-offline.zip agri-json.zip SHA256SUMS
