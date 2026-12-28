@@ -166,14 +166,22 @@ def parse_law_exp(html: str) -> dict | None:
     name = by_id_suffix(doc, "ucLawExpOut1_lblLawName")
     if name is None:
         return None
+    # Index the three fields once, even for pages with thousands of letters.
+    fields = {}
+    pattern = re.compile(r"dl4_lbl_exp_(wprd|title|content)_(\d+)$")
+    for node in doc.find_all(id=pattern):
+        kind, idx = pattern.search(node["id"]).groups()
+        fields.setdefault(idx, {})[kind] = node
     items = []
-    for w in doc.find_all(id=re.compile(r"dl4_lbl_exp_wprd_\d+$")):
-        idx = re.search(r"_(\d+)$", w["id"]).group(1)
+    for row in fields.values():
+        if "wprd" not in row:
+            return None
+        number = row["wprd"].get_text()
         items.append({
-            "docno_text": clean(w.get_text()),
-            "docno": normalize_docno(w.get_text()),
-            "title": clean(text_of(doc.find(id=re.compile(rf"dl4_lbl_exp_title_{idx}$")), False)),
-            "content": text_of(doc.find(id=re.compile(rf"dl4_lbl_exp_content_{idx}$"))),
+            "docno_text": clean(number),
+            "docno": normalize_docno(number),
+            "title": clean(text_of(row.get("title"), False)),
+            "content": text_of(row.get("content")),
         })
     return {"name": clean(name.get_text()), "items": items}
 
@@ -440,12 +448,14 @@ class RmisLawExp(Collector):
             except SourceError as ex:
                 res.errors.append(f"{law['law_id']}: {ex}")
                 continue
-            if not d:
+            if not d or not d["name"]:
+                res.errors.append(f"{law['law_id']}: 無法辨識法規對應函釋頁")
                 continue
             for it in d["items"]:
                 res.records.append({"law_id": law["law_id"], "docno": it["docno"], "docno_text": it["docno_text"], "title": it["title"],
                                     "content": it["content"], "evidence_url": law["lawexp_url"]})
         res.requests = self.client.requests_made
         if res.errors:
+            res.complete = False
             res.status = "partial" if res.records else "failed"
         return res

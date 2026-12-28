@@ -556,6 +556,9 @@ class Run:
         by_docno: dict[str, list[dict]] = {}
         for r in self.interps.all():
             by_docno.setdefault(r["docno"], []).append(r)
+        target = paths.RELATIONS / "official.json"
+        previous = read_json(target, {}).get("relations", [])
+        counts = Counter(r["law_id"] for r in previous)
         rels, created = [], 0
         for it in res.records:
             docno = it["docno"]
@@ -591,10 +594,22 @@ class Run:
             rels.append({"interp_id": rid, "law_id": it["law_id"], "article": None, "kind": "official", "evidence": it["evidence_url"]})
         uniq = {(r["interp_id"], r["law_id"]): r for r in rels}
         rels = list(uniq.values())
-        old = read_json(paths.RELATIONS / "official.json", {}) or {}
-        if sha256(sorted((r["interp_id"], r["law_id"]) for r in rels)) != sha256(sorted((r["interp_id"], r["law_id"]) for r in old.get("relations", []))):
-            stats["status_changed"] += 0
-        write_json(paths.RELATIONS / "official.json", {"generated_at": now_iso(), "relations": rels})
+        # Compare distinct associations per law. Successful pages cannot
+        # compensate for a failed or truncated page from another law.
+        current = Counter(r["law_id"] for r in rels)
+        keep = {lid for lid, n in counts.items() if current[lid] < n * SHRINK_RATIO}
+        if keep:
+            res.status, res.complete = "partial", False
+            for lid in sorted(keep):
+                res.errors.append(f"{lid} 官方關聯由 {counts[lid]} 降至 {current[lid]}，保留上次結果")
+            rels = [r for r in rels if r["law_id"] not in keep]
+            rels.extend(r for r in previous if r["law_id"] in keep)
+        def associations(rows):
+            return {(r["interp_id"], r["law_id"]): r for r in rows}
+
+        if associations(rels) != associations(previous):
+            stats["status_changed"] += 1
+            write_json(target, {"generated_at": now_iso(), "relations": rels})
         res.notes.append(f"官方列示關聯 {len(rels)} 筆；本次新收錄僅見於法規對應頁之函釋 {created} 筆（官方頁面未載發文日期）")
 
     # ------------------------------------------------------------------ other agencies' letter pages
