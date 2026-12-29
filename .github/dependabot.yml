@@ -1,15 +1,15 @@
+# 只設定例行版本更新。跨大版本須人工評估（React 與 react-dom 應一起升級）。
+# requirements.txt 只列最低版本，安裝時即取得新版，不需例行更新。
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /web
     schedule: {interval: monthly}
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
-      web: {patterns: ["*"], update-types: [minor, patch]}
-  - package-ecosystem: pip
-    directory: /
-    schedule: {interval: monthly}
-    groups:
-      python: {patterns: ["*"], update-types: [minor, patch]}
+      web: {patterns: ["*"]}
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: monthly}
