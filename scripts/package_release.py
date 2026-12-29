@@ -28,7 +28,7 @@ def package(out):
     data = {}
     for path in sorted((DIST / "data").rglob("*.json")):
         key = path.relative_to(DIST / "data").as_posix()
-        if not re.fullmatch(r"(?:manifest|sources|search-(?:interps|laws|tech)|api/v1/(?:index|letters.schema)|"
+        if not re.fullmatch(r"(?:manifest|sources|list-interps|search-(?:interps|laws|tech)|api/v1/(?:index|letters.schema)|"
                             r"(?:laws|interps)/[^/]+|versions/[^/]+/[^/]+)\.json", key):
             raise ValueError(f"Unknown public data type {key}")
         data[key] = json.loads(path.read_text())
@@ -60,7 +60,7 @@ def package(out):
                 z.writestr("offline.html", offline)
                 z.writestr("THIRD-PARTY.txt", licenses())
                 z.writestr("snapshot.js", "window.agriOffline=" +
-                           json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
+                           json.dumps({k: v for k, v in data.items() if k != "list-interps.json"}, ensure_ascii=False, separators=(",", ":")) + ";")
                 for pattern in ("assets/*.css", "assets/*.js", "forms/shared-*.docx", "forms/shared-*.pdf", "guides/*.pdf"):
                     files = sorted(DIST.glob(pattern))
                     if not files:

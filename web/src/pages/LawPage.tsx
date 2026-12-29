@@ -1,9 +1,10 @@
+import { useTitle } from "../lib/title";
 import { Choose } from "../components/LibraryTools";
 import { articleId } from "../lib/library";
 import { LocalTag } from "../components/county";
 import { useEffect, useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { getInterps, getLaw } from "../lib/data";
+import { getInterpList, getLaw } from "../lib/data";
 import { articleAnchor, articleName, dt, letterDate, roc } from "../lib/text";
 import { CopyButton, CourseTag, ErrorBox, ExtLink, Loading, Section, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
@@ -13,7 +14,8 @@ const SRC: Record<string, string> = { "moj-law-api": "全國法規資料庫開�
 export default function LawPage() {
   const { id = "" } = useParams();
   const loc = useLocation();
-  const d = useAsync(() => Promise.all([getLaw(id), getInterps()]), [id]);
+  const d = useAsync(() => Promise.all([getLaw(id), getInterpList()]), [id]);
+  useTitle(d.data?.[0].name || "法規");
   useEffect(() => {
     if (d.data && loc.hash) document.getElementById(loc.hash.slice(1))?.scrollIntoView();
   }, [d.data, loc.hash]);

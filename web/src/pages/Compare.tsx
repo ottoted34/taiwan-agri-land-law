@@ -1,3 +1,4 @@
+import { useTitle } from "../lib/title";
 import { diffChars } from "diff";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -10,6 +11,7 @@ export default function Compare() {
   const { id = "" } = useParams();
   const [sp, setSp] = useSearchParams();
   const law = useAsync(() => getLaw(id), [id]);
+  useTitle(law.data ? law.data.name + " 版本比較" : "版本比較");
   const full = law.data?.versions.filter((v) => v.full) || [];
   const a = sp.get("a") || full[full.length - 2]?.id;
   const b = sp.get("b") || full[full.length - 1]?.id;

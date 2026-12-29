@@ -1,5 +1,5 @@
 # 監控：每天 12:10（臺灣時間）檢查每日同步與農村水保署完整列表是否逾時；逾時即開立 Issue（GitHub 會寄通知給 Repository 擁有者），
-# 並嘗試重新啟用被停用的排程。注意：GitHub 不保證排程永久執行，請參考 docs/maintenance.md。
+# 每週地方盤點、每月來源盤點及發行若最近一次執行失敗，另開 Issue 提醒，並嘗試重新啟用被停用的排程。注意：GitHub 不保證排程永久執行，請參考 docs/maintenance.md。
 name: watchdog
 on:
   schedule:
@@ -20,12 +20,16 @@ jobs:
       - name: re-enable scheduled workflows if GitHub disabled them
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          for w in update-laws.yml source-audit.yml afa-review.yml; do
+          for w in update-laws.yml source-audit.yml afa-review.yml release.yml; do
             state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w" --jq .state)
             echo "$w: $state"
             if [ "$state" = "disabled_inactivity" ]; then gh workflow enable "$w" && echo "re-enabled $w"; fi
           done
+      - name: report failed periodic workflows
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: bash scripts/tools/report_failed_runs.sh afa-review source-audit release
       - name: health
+        if: ${{ !cancelled() }}
         id: h
         working-directory: scripts
         run: |
@@ -34,7 +38,7 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat ../health.txt
       - name: open or update issue
-        if: steps.h.outputs.code != '0'
+        if: ${{ !cancelled() && steps.h.outputs.code != '0' }}
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           title="資料同步逾時警示"
@@ -42,6 +46,6 @@ jobs:
           body="$(cat health.txt)
 
           檢查時間：$(TZ=Asia/Taipei date '+%F %T')（臺灣時間）
-          處理方式見 docs/maintenance.md「更新失敗怎麼辦」。"
+          處理方式見 docs/maintenance.md「如何查看更新失敗原因」。"
           if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
           exit 1

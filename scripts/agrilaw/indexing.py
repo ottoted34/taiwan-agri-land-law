@@ -19,6 +19,9 @@ from .util import TW, load_yaml, normalize_docno, now_iso, read_json, write_json
 from .validity import STATUS_LABELS
 
 
+LIST_FIELDS = ("id", "no", "d", "s", "v", "rel", "fl", "yh", "kind", "seen")
+
+
 def build() -> dict:
     out = paths.WEB_DATA
     if out.exists():
@@ -102,6 +105,8 @@ def build() -> dict:
     annotate(it_index)
     add_links(it_index)
     write_json(out / "search-interps.json", it_index, compact=True)
+    # 首頁與法規頁只列標題，不必下載全部內文
+    write_json(out / "list-interps.json", [{k: r[k] for k in LIST_FIELDS} for r in it_index], compact=True)
 
     # ---- technical
     tech_index = [{"id": t["id"], "t": t["title"], "se": t.get("series"), "is": t.get("issue"), "ag": t.get("agency_id"),

@@ -10,6 +10,8 @@ export interface InterpIdx {
   id: string; no: string; d: string | null; ag: string; agid: string | null; h: boolean; cat: string; s: string; c: string;
   tp: string[]; v: string; rel: [lawId: string, article: string | null, kind: string][]; fl: string[]; yh?: number | null;
 }
+/** 不含內文的函釋清單，供只列標題的頁面使用。 */
+export type InterpRow = Pick<InterpIdx, "id" | "no" | "d" | "s" | "v" | "rel" | "fl" | "yh" | "kind" | "seen">;
 export interface TechIdx {
   id: string; t: string; se: string; is: string; ag: string; au: string; d: string | null; u: string | null; tp: string[];
   isbn?: string | null; gpn?: string | null; pg?: string | null; ds?: string; dsu?: string; lic?: string; ls?: string; miss?: string | null; ab?: string | null;

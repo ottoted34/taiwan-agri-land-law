@@ -1,4 +1,4 @@
-import type { InterpDetail, InterpIdx, LawDetail, LawIdx, LawVersion, Manifest, TechIdx } from "./types";
+import type { InterpDetail, InterpIdx, InterpRow, LawDetail, LawIdx, LawVersion, Manifest, TechIdx } from "./types";
 
 declare global {
   interface Window { agriOffline?: Record<string,unknown> }
@@ -28,6 +28,8 @@ export function load<T>(path: string): Promise<T> {
 export const getManifest = () => load<Manifest>("manifest.json");
 export const getLaws = () => load<LawIdx[]>("search-laws.json");
 export const getInterps = () => load<InterpIdx[]>("search-interps.json");
+/** 輕量清單約為完整索引的五分之一。離線包只附完整索引，欄位相容。 */
+export const getInterpList = () => window.agriOffline ? getInterps() as Promise<InterpRow[]> : load<InterpRow[]>("list-interps.json");
 export const getTech = () => load<TechIdx[]>("search-tech.json");
 async function lawId(id: string) {
   if (!id.startsWith("RMIS-")) return id;
