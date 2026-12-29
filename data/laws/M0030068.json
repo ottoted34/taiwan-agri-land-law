@@ -219,15 +219,15 @@
    }
   ],
   "modified_date": "2020-12-15",
-  "fetched_at": "2026-12-28T07:02:58+08:00"
+  "fetched_at": "2026-12-29T10:33:24+08:00"
  },
  "content_hash": "8c4483effb2f5b7e0d7ac5a30ab83fb8f96d5204b3aef5bf3f73a6829a40dc46",
- "last_checked": "2026-12-28T07:02:40+08:00",
+ "last_checked": "2026-12-29T10:33:06+08:00",
  "first_seen": "2026-12-28T07:02:40+08:00",
  "last_changed": "2026-12-28T07:02:40+08:00",
  "cross_check": {
   "source": "rmis-laws",
-  "at": "2026-12-28T07:03:16+08:00",
+  "at": "2026-12-29T10:33:42+08:00",
   "rmis_modified": "2020-12-15",
   "moj_modified": "2020-12-15",
   "article_count_rmis": 7,
