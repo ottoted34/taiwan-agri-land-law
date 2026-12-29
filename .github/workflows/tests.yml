@@ -38,4 +38,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json}
       - working-directory: web
-        run: npm ci && npm run typecheck && npm test && npm audit --omit=dev --audit-level=high
+        run: npm ci && npm run typecheck && npm test && npm audit --audit-level=high

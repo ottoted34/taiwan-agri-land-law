@@ -2,7 +2,7 @@ import { recent, useShelf, sourceName } from "../lib/library";
 import { issues, titles } from "../lib/review";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getInterps, getLaws, getManifest } from "../lib/data";
+import { getInterpList, getInterps, getLaws, getManifest } from "../lib/data";
 import { dt, roc, letterDate } from "../lib/text";
 import { DISCLAIMER, ErrorBox, Loading, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
@@ -16,7 +16,7 @@ export default function Home() {
   const {saved,county} = useShelf();
   const [q, setQ] = useState("");
   const m = useAsync(getManifest, []);
-  const extra = useAsync(() => Promise.all([getInterps(), getLaws()]), []);
+  const extra = useAsync(() => Promise.all([getInterpList(), getLaws()]), []);
   const go = (s: string) => nav(`/search?${/[嗎？?]|怎麼|能不能|一小塊/.test(s) ? "type=interp&" : ""}q=${encodeURIComponent(s)}`);
   const man = m.data;
   return <>
@@ -31,7 +31,7 @@ export default function Home() {
       <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(q))return; go(q); }}>
         <label htmlFor="q" className="sr-only">搜尋</label>
         <div className="searchbox">
-          <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="輸入問題、關鍵字或函釋文號" autoFocus />
+          <input id="q" value={q} onChange={(e) => { setQ(e.target.value); getInterps().catch(() => {}); /* 開始輸入時才預載全文索引 */ }} placeholder="輸入問題、關鍵字或函釋文號" autoFocus />
           <button className="btn" type="submit">搜尋</button>
         </div>
       </form>

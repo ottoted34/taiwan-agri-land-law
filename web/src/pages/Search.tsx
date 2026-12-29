@@ -94,7 +94,7 @@ export default function SearchPage() {
 
   return <>
     {showTech ? <><h1>技術書目備查</h1><p>此處僅查詢手動更新的出版品書目。<Link to="/search">返回法規與函釋搜尋</Link></p></> :
-      <p className="row"><Link to="/land">農地農用認定</Link> · <Link to="/permit">農業設施容許使用</Link> · <Link to="/facilities">按設施分類查詢</Link></p>}
+      <><h1 className="sr-only">搜尋法規與函釋</h1><p className="row"><Link to="/land">農地農用認定</Link> · <Link to="/permit">農業設施容許使用</Link> · <Link to="/facilities">按設施分類查詢</Link></p></>}
     <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(input))return; set("q", input.trim() || null); }} style={{ marginBottom: 12 }}>
       <div className="searchbox">
         <label htmlFor="sq" className="sr-only">搜尋</label>

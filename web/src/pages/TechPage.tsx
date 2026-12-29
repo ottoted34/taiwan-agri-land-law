@@ -1,3 +1,4 @@
+import { useTitle } from "../lib/title";
 import { Link, useParams } from "react-router-dom";
 import { getManifest, getTech } from "../lib/data";
 import { dt, roc } from "../lib/text";
@@ -6,6 +7,7 @@ import { ErrorBox, ExtLink, Loading, TypeTag, useAsync } from "../components/ui"
 export default function TechPage() {
   const { id = "" } = useParams();
   const d = useAsync(() => Promise.all([getTech(), getManifest()]), [id]);
+  useTitle(d.data?.[0].find(x => x.id === id)?.t.slice(0, 60) || "技術書目");
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading />;
   const [all, man] = d.data;

@@ -1,5 +1,6 @@
 import Evidence from "../components/Evidence";
 import { Timeline } from "../components/Timeline";
+import { useTitle } from "../lib/title";
 import { useEffect } from "react";
 import { visit } from "../lib/library";
 import { LetterTools } from "../components/LibraryTools";
@@ -21,6 +22,7 @@ export default function InterpPage() {
   const { id = "" } = useParams();
   const d = useAsync(() => Promise.all([getInterp(id), getManifest()]), [id]);
   const all = useAsync(getInterps, []);
+  useTitle(d.data ? [d.data[0].docno, d.data[0].subject.slice(0, 40)].filter(Boolean).join(" ") : "函釋");
   useEffect(()=>{ if (d.data?.[0].id === id) visit(id); },[id,d.data]);
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading what="函釋" />;

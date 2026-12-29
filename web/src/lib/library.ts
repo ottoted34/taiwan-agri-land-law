@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
 import { roc } from "./text";
-import type { InterpIdx } from "./types";
+import type { InterpIdx, InterpRow } from "./types";
 
 export const sourceNames = {
   official: "官方發布", published: "官方系統轉載", excerpt: "部分摘錄",
   number: "僅見文號與主旨", unknown: "來源待核",
 };
-export const sourceName = (r: InterpIdx) => sourceNames[r.kind || (r.fl.includes("course_summary") ? "excerpt" : "unknown")];
+export const sourceName = (r: Pick<InterpRow, "kind" | "fl">) => sourceNames[r.kind || (r.fl.includes("course_summary") ? "excerpt" : "unknown")];
 
 export function citation(r: InterpIdx) {
   const date = r.d ? roc(r.d, true).replace("/", "年").replace("/", "月")+"日" : "【日期待核】";
@@ -15,7 +15,7 @@ export function citation(r: InterpIdx) {
   return caution + (r.ag && !r.ag.includes("推定") ? r.ag : "【機關待核】") + date + (r.no || "【字號待核】") + (r.cat === "解釋令" ? "令" : r.cat === "解釋函" ? "函" : "");
 }
 
-export const recent = (rows: InterpIdx[]) => rows.filter(r => r.seen && r.kind !== "excerpt")
+export const recent = <T extends Pick<InterpRow, "seen" | "kind">>(rows: T[]) => rows.filter(r => r.seen && r.kind !== "excerpt")
   .sort((a,b) => b.seen!.localeCompare(a.seen!));
 
 export type Shelf = { saved: Record<string,string>; history: string[]; selected: string[]; paused: boolean; county?:string };

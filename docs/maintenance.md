@@ -7,6 +7,8 @@
 - 打開網站首頁，看「最後成功同步」時間；正常情況應在 1 天內。
 - 更新紀錄**不公開在網站**（2026-10-30 擁有者決定），只在 GitHub 查看：Actions 頁面列出每次執行結果；Repository 的 `data/updates/runs/` 有每次作業完整紀錄（各來源新增、異動、失敗數與錯誤訊息），`data/metadata/source-status.json` 有各來源最近成功時間。
 - 若任一每日連線來源超過 50 小時未成功，或農村水保署函釋超過 8 天未取得完整列表，watchdog 會在 GitHub 開一個標題為「資料同步逾時警示」的 Issue，GitHub 會寄 Email 通知 Repository 擁有者。
+- watchdog 也會查看 `afa-review`、`source-audit`、`release` 最近一次執行。失敗時開立「排程工作失敗警示」Issue，同一次執行只通知一次。處理完請自行關閉 Issue。
+- Dependabot 每月檢查網站、Python 與 Actions 套件並開 PR，測試通過後再合併。
 
 ## 2. 如何查看更新失敗原因
 
