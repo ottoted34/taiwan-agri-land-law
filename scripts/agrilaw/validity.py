@@ -42,8 +42,9 @@ def cessation_signals(rec: dict) -> list[dict]:
 
 
 # 文號前的機關與日期，例如「內政部105年4月27日」
-_LEAD = r"[一-龥]{0,12}?(?:\d{2,3}年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
+_LEAD = r"[一-龥]{0,24}?(?:\d{2,3}年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
 _OBJECT = rf"(?![^\d]*[後改依請另應以並]){_LEAD}"      # 排除「停止適用後改依某號函」
+_LIST = rf"(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:暨其?附件)?,?(?:、|及|與|和|以及|暨){_OBJECT}"
 _BY = re.compile(rf"以{_LEAD}$")                       # 「以某號函…」是停止或通知的依據
 _DIRECT = re.compile(r"^(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:業|已|並|同時|予以)*$")
 _NOTICE = re.compile(r"^(?:書函|函|令)(?:釋)?(?:致|請|知|送|確定|核釋|頒)")
@@ -87,7 +88,7 @@ def _targets(text: str, verb: re.Match, nos: list[tuple], previous: int) -> list
         if start < at:
             continue
         gap = text[at:start]
-        if not re.fullmatch(_OBJECT if not out else rf"(?:書函|函釋|函|令)?(?:、|及|與|和|以及){_OBJECT}", gap):
+        if not re.fullmatch(_LIST if out else rf"(?:下列[^,:]{{0,8}}:)?{_OBJECT}", gap):
             break
         out.append(no)
         at = end
