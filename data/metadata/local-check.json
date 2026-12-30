@@ -1,30 +1,30 @@
 {
- "run": "52120873254",
+ "run": "52658217144",
  "counties": {
   "TXG": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {
     "GL003675": "same"
    }
   },
   "TPE": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   },
   "NWT": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   },
   "TAO": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "TNN": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {
     "GL000883": "same",
@@ -33,92 +33,87 @@
    }
   },
   "KHH": {
-   "checked": "2026-12-27",
-   "status": "read",
-   "texts": {
-    "GL000416": "same",
-    "GL002111": "same",
-    "GL000979": "same",
-    "GL000454": "same"
-   }
+   "checked": "2026-12-30",
+   "status": "timeout",
+   "texts": {}
   },
   "KEE": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "certificate",
    "texts": {}
   },
   "HSZ": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   },
   "CYI": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   },
   "HSQ": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "MIA": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "timeout",
    "texts": {}
   },
   "CHA": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "robots",
    "texts": {}
   },
   "NAN": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "YUN": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "forbidden",
    "texts": {}
   },
   "CYQ": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "timeout",
    "texts": {}
   },
   "PIF": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "ILA": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "HUA": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "timeout",
    "texts": {}
   },
   "TTT": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "PEN": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "unavailable",
    "texts": {}
   },
   "KIN": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   },
   "LIE": {
-   "checked": "2026-12-27",
+   "checked": "2026-12-30",
    "status": "read",
    "texts": {}
   }
