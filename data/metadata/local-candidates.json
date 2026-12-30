@@ -1,16 +1,16 @@
 {
  "臺中市": {
-  "checked_at": "2026-12-30T08:52:53+08:00",
+  "checked_at": "2026-12-30T14:13:20+08:00",
   "source_id": "local-taichung",
   "candidates": []
  },
  "臺南市": {
-  "checked_at": "2026-12-30T13:54:13+08:00",
+  "checked_at": "2026-12-30T14:13:20+08:00",
   "source_id": "local-tainan",
   "candidates": []
  },
  "高雄市": {
-  "checked_at": "2026-12-30T14:03:41+08:00",
+  "checked_at": "2026-12-30T14:13:20+08:00",
   "source_id": "local-kaohsiung",
   "candidates": []
  }
