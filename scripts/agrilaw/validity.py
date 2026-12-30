@@ -43,11 +43,16 @@ def cessation_signals(rec: dict) -> list[dict]:
 
 # 文號前的機關與日期，例如「內政部105年4月27日」
 _LEAD = r"[一-龥]{0,12}?(?:\d{2,3}年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
+_OBJECT = rf"(?![^\d]*[後改依請另應以並]){_LEAD}"      # 排除「停止適用後改依某號函」
 _BY = re.compile(rf"以{_LEAD}$")                       # 「以某號函…」是停止或通知的依據
 _DIRECT = re.compile(r"^(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:業|已|並|同時|予以)*$")
 _NOTICE = re.compile(r"^(?:書函|函|令)(?:釋)?(?:致|請|知|送|確定|核釋|頒)")
-_ONE_POINT = re.compile(r"[乙一1]節|部分")
-_OTHER_SUBJECT = re.compile(r"旨揭各?函|注意事項|要點|須知|(?<!及)與(?:前開|上開)意旨(?:未符|不符)之相關函釋")
+_LATER_LETTER = re.compile(r",[^,]*第\d{6,}號")
+# 動詞前另有主詞時，先前的文號只是依據。並列的「以及與前開意旨未符之函釋」不算另一主詞。
+_END = r"(?:均|皆|業|已|應|,|溯?自[^,]{0,14}起?)*$"
+_OTHER_SUBJECT = re.compile(
+    rf",旨揭各?函.*$|,與(?:前開|上開)意旨(?:未符|不符)之相關函釋{_END}"
+    rf"|^(?:函|令)(?:釋)?示?[,:]?「[^」]*(?:注意事項|要點|須知)」{_END}")
 _ONE_CASE = re.compile(r"(?:該筆|本案|旨案|個案)[^。;]{0,40}$")
 
 
@@ -82,7 +87,7 @@ def _targets(text: str, verb: re.Match, nos: list[tuple], previous: int) -> list
         if start < at:
             continue
         gap = text[at:start]
-        if not re.fullmatch(_LEAD if not out else rf"(?:書函|函釋|函|令)?(?:、|及|與|和|以及){_LEAD}", gap):
+        if not re.fullmatch(_OBJECT if not out else rf"(?:書函|函釋|函|令)?(?:、|及|與|和|以及){_OBJECT}", gap):
             break
         out.append(no)
         at = end
@@ -96,7 +101,8 @@ def _targets(text: str, verb: re.Match, nos: list[tuple], previous: int) -> list
             continue
         between = text[end:verb.start()]
         issued_by = _BY.search(text[:start])
-        if issued_by and (_DIRECT.match(between) or (_NOTICE.match(between) and not _ONE_POINT.search(between))):
+        if issued_by and (_DIRECT.match(between) or (
+                _NOTICE.match(between) and _LATER_LETTER.search(between) and not re.search("均|皆", between))):
             continue
         if _OTHER_SUBJECT.search(between):
             continue
