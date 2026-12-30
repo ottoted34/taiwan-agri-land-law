@@ -34,8 +34,13 @@
   },
   "KHH": {
    "checked": "2026-12-30",
-   "status": "timeout",
-   "texts": {}
+   "status": "read",
+   "texts": {
+    "GL000979": "same",
+    "GL000416": "same",
+    "GL002111": "same",
+    "GL000454": "same"
+   }
   },
   "KEE": {
    "checked": "2026-12-30",
