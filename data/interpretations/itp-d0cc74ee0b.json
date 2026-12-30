@@ -34,11 +34,19 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "amended_by_later",
+  "status": "needs_review",
   "confirmed": false,
   "basis": [
    {
-    "type": "amend_signal",
+    "type": "cessation_signal",
+    "by_id": "itp-bdb53f2bb2",
+    "by_docno": "農授水保字第0971843534號",
+    "by_date": null,
+    "kind": "cease",
+    "phrase": "該筆土地既是同一所有權人之農業用地,自不再適用本會96年3月14日農授水保字第0961848173號函之「共有農業用地申請興建農舍處理原則」(正本諒達)"
+   },
+   {
+    "type": "cessation_signal",
     "by_id": "itp-fce40ee180",
     "by_docno": "農授水保字第1000104530號",
     "by_date": null,
