@@ -42,9 +42,11 @@ def cessation_signals(rec: dict) -> list[dict]:
 
 
 # 文號前的機關與日期，例如「內政部105年4月27日」
-_LEAD = r"[一-龥]{0,24}?(?:\d{2,3}年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
-_OBJECT = rf"(?![^\d]*[後改依請另應以並]){_LEAD}"      # 排除「停止適用後改依某號函」
-_LIST = rf"(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:暨其?附件)?,?(?:、|及|與|和|以及|暨){_OBJECT}"
+_LEAD = r"[一-龥]{0,24}?(?:(?:\d{2,3}|同)年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
+# 停止清單預設延續。僅在出現轉折、理由，或逗號後另起新句時結束，避免因寫法不同漏掉停止對象。
+_LIST_END = re.compile(r"[後改依請另應爰惟查並]|理由|以(?!及)|,(?!、|及|與|和|以及|暨|\d|同年)")
+# 文號前沒有日期時，擷取的字頭可能連著動詞或機關自稱
+_JOINED = re.compile(r"^.*(?:適用|援用|引用|本會|本部|本署|本局|該會|該部|該署|貴會|貴部|貴署)(?=[一-龥]{1,8}字第)")
 _BY = re.compile(rf"以{_LEAD}$")                       # 「以某號函…」是停止或通知的依據
 _DIRECT = re.compile(r"^(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:業|已|並|同時|予以)*$")
 _NOTICE = re.compile(r"^(?:書函|函|令)(?:釋)?(?:致|請|知|送|確定|核釋|頒)")
@@ -62,7 +64,7 @@ def _cessation_clause(sent: str, own: str | None, category: str | None) -> list[
     if re.search(r"是否|有無|可否|得否|能否|疑義|[?]", sent):
         return []
     text = re.sub(r"\s+", "", sent)
-    nos = [(m.start(), m.end(), normalize_docno(m[0])) for m in DOCNO_RE.finditer(text)]
+    nos = [(m.start(), m.end(), _JOINED.sub("", normalize_docno(m[0]))) for m in DOCNO_RE.finditer(text)]
     # DOCNO_RE 會把日期尾字併入字頭，起點改取實際字頭
     nos = [(end - len(raw) if (raw := _raw_docno(text[start:end], no)) else start, end, no) for start, end, no in nos]
     found, previous = [], 0
@@ -88,7 +90,7 @@ def _targets(text: str, verb: re.Match, nos: list[tuple], previous: int) -> list
         if start < at:
             continue
         gap = text[at:start]
-        if not re.fullmatch(_LIST if out else rf"(?:下列[^,:]{{0,8}}:)?{_OBJECT}", gap):
+        if _LIST_END.search(gap):
             break
         out.append(no)
         at = end
