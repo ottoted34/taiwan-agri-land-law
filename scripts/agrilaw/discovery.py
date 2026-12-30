@@ -7,7 +7,7 @@ from urllib.parse import urljoin, urlsplit
 
 from .html import soup
 from .collectors.local_glrs import parse_glrs_category, parse_glrs_law
-from .regional import catalog, saved, snapshot
+from .regional import catalog, saved, settled, snapshot
 from .scope import has_fee
 from .http import Client, SourceError
 from .paths import CONFIG
@@ -125,6 +125,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(probe, {**portals, **OTHER}.items()))
     directories = load_yaml(CONFIG / "local/review.yaml")
+    done = settled()
     abolished = load_yaml(CONFIG / "local/inventory.yaml")["abolished"]
     for i in range(0, len(rows), 3):
         lines = []
@@ -132,7 +133,7 @@ def main():
             code = row["code"]
             changes = [v["id"] for v in row.get("verified", []) if v["changed"] or v["status"] != "current"]
             new = sorted(set(row.get("candidates", {})) - set(directories.get(code, {}))
-                         - set(abolished.get(code, [])))
+                         - set(abolished.get(code, [])) - done.get(code, set()))
             lines.append(f"{code} {row.get('title', '')} pages={row['pages']} new={new} "
                          f"changed={changes} missed={row.get('missed', [])} unparsed={row.get('unparsed', [])} {row.get('error', '')}")
         print("::notice::" + " | ".join(lines).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D"))

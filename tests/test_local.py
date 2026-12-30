@@ -93,3 +93,16 @@ def test_abolished_mark_in_name(fixtures):
     assert r["status"] == "abolished" and r["name"] == "臺中市都市計畫保護區農業區土地使用審查辦法"
     r = parse_glrs_law(html.replace("廢/停 臺中市", "廢 臺中市"), URL + "GL002048")
     assert r["status"] == "abolished" and r["name"] == "臺中市都市計畫保護區農業區土地使用審查辦法"
+
+
+def test_local_outage_warns_but_other_failures_still_fail():
+    from agrilaw.cli import local_outage, report_sync, retry_moj_only
+    s = dict(source_id="local-kaohsiung", status="failed", rejected=0, failed=0,
+             errors=["GL000416: robots.txt unreachable for https://outlaw.kcg.gov.tw: ConnectionError"])
+    assert local_outage(s) and report_sync({"sources": [s]}) == 0
+    for patch in [dict(status="partial"), dict(rejected=1), dict(errors=[]), dict(errors=["GL000416 解析失敗"]),
+                  dict(errors=s["errors"] + ["GL000454: HTTP 403"]), dict(source_id="rmis-laws")]:
+        assert report_sync({"sources": [{**s, **patch}]}) == 1
+    moj = dict(source_id="moj-law-api", status="failed", rejected=0, failed=0, requests=0, errors=[
+        "https://law.moj.gov.tw/api/ch/law/json: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"])
+    assert retry_moj_only({"sources": [moj, s]})

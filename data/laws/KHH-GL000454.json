@@ -1,0 +1,97 @@
+{
+ "id": "KHH-GL000454",
+ "name": "高雄市政府執行農業用地申請賦稅減免案件定期抽查作業要點",
+ "level": "農業局",
+ "category": "高雄市／農業局",
+ "official_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000454",
+ "modified_date": "2012-06-11",
+ "published_date": "2012-06-11",
+ "effective_date": null,
+ "effective_note": "地方法規系統未提供施行日期欄位，施行日期以發布令或條文所定為準",
+ "abandon_note": "",
+ "status": "current",
+ "docno_text": "高市府農務字第10131380900號 函",
+ "system_path": "農業局",
+ "county": "高雄市",
+ "histories": [
+  {
+   "seq": 1,
+   "text": "中華民國101年6月11日高市府農務字第10131380900號函訂定高雄市政府執行農業用地申請賦稅減免案件定期抽查作業要點並自函頒下達日施行",
+   "date": "2012-06-11"
+  }
+ ],
+ "articles": [
+  {
+   "key": "P1",
+   "label": "第 1 點",
+   "chapter": null,
+   "text": "為執行本市農業用地申請賦稅減免案件之定期抽查作業，並依農業發展\n條例施行細則第十六條規定，訂定本要點。"
+  },
+  {
+   "key": "P2",
+   "label": "第 2 點",
+   "chapter": null,
+   "text": "本府農業局應於每年二月底前，邀集財政部高雄市國稅局（以下簡稱國\n稅局）及本市各稅捐稽徵處（以下簡稱稅捐處）會商確定當年度抽查案件之\n數量及範圍，並由國稅局及稅捐處提供查核清冊。"
+  },
+  {
+   "key": "P3",
+   "label": "第 3 點",
+   "chapter": null,
+   "text": "本府農業局應邀集國稅局、稅捐處、本府都市發展局、地政局、查核對\n象所在地之區公所及地政事務所組成抽查小組，並於每年三月至十月間辦理\n定期抽查。"
+  },
+  {
+   "key": "P4",
+   "label": "第 4 點",
+   "chapter": null,
+   "text": "抽查小組應以實地勘查方式按查核清冊逐一辦理檢查，並將土地使用現\n況拍照存證。\n前項檢查結果，本府農業局應以書面通知查核對象。"
+  },
+  {
+   "key": "P5",
+   "label": "第 5 點",
+   "chapter": null,
+   "text": "農業用地經檢查認定未作農業使用者，本府農業局應予造冊專案列管，\n並通知土地所有權人於三個月內恢復作農業使用。\n前項情形，本府農業局應邀集抽查小組辦理複查，追蹤農業用地恢復作農業\n使用之情形，並於專案列管資料內註記。"
+  },
+  {
+   "key": "P6",
+   "label": "第 6 點",
+   "chapter": null,
+   "text": "土地所有權人未依期限恢復作農業使用，或再有未作農業使用情事者，\n本府農業局應於專案列管資料內註記，並依下列規定處理：\n（一）通知該管國稅局或稅捐處追繳其應納之遺產稅、贈與稅、田賦，或於\n土地移轉時課徵土地增值稅。\n（二）通知該管區公所於該農業用地再移轉核發農業用地作農業使用證明書\n時，註記其有未作農業使用之情事。\n（三）違反都市計畫法或區域計畫法土地使用管制規定者，應通知相關主管\n機關依規定處理。"
+  }
+ ],
+ "attachments": [
+  {
+   "name": "雄市政府執行農業用地申請賦稅減免案件定期抽查作業要點.doc",
+   "url": "https://outlaw.kcg.gov.tw/Download.ashx?FileID=580&id=GL000454&type=LAW"
+  }
+ ],
+ "foreword": "",
+ "doc_class": "law",
+ "sources": [
+  {
+   "source_id": "local-kaohsiung",
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000454",
+   "fetched_at": "2026-12-30T13:54:13+08:00"
+  }
+ ],
+ "primary_source": "local-kaohsiung",
+ "topics": [
+  "tax",
+  "farm_use_cert"
+ ],
+ "scenarios": [
+  "farm_cert",
+  "partial",
+  "local"
+ ],
+ "core": false,
+ "review": {
+  "reviewed_by": "Repository 擁有者（依複核建議收錄）",
+  "reviewed_at": "2026-12-30",
+  "basis": "重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符",
+  "note": "訂定於2012年，早於農業發展條例施行細則最近修正，實務流程請向高雄市政府農業局確認。"
+ },
+ "content_hash": "5d94c7862e117631a91c71cf5a19416a02b3026be02ed79649925c370dcfa92b",
+ "last_checked": "2026-12-30T13:54:13+08:00",
+ "first_seen": "2026-12-30T13:54:13+08:00",
+ "last_changed": "2026-12-30T13:54:13+08:00"
+}

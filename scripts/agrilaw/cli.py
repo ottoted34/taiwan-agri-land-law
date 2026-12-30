@@ -16,7 +16,7 @@ def retry_moj_only(log: dict) -> bool:
     """Only a complete, transient MOJ robots outage may defer failure to a fresh runner."""
     if log.get("postprocess", {}).get("error"):
         return False
-    issues = [s for s in log["sources"] if s["status"] != "ok" or s["rejected"] or s["failed"]]
+    issues = [s for s in log["sources"] if (s["status"] != "ok" or s["rejected"] or s["failed"]) and not local_outage(s)]
     if len(issues) != 1:
         return False
     source = issues[0]
@@ -29,11 +29,21 @@ def retry_moj_only(log: dict) -> bool:
         message) for error in source["errors"] for message in error.split("、"))
 
 
+def local_outage(source: dict) -> bool:
+    """縣市法規站整站暫時連不上時保留舊資料並警告。逾 50 小時未成功由 watchdog 開 Issue。"""
+    return (source["source_id"].startswith("local-") and source["status"] == "failed" and
+            not source["rejected"] and not source["failed"] and bool(source.get("errors")) and
+            all(re.search(r"unreachable|ConnectionError|ConnectTimeout|ReadTimeout", e) and not re.search(r"HTTP \d{3}|SSLError", e)
+                for e in source["errors"]))
+
+
 def report_sync(log: dict) -> int:
     """Signal a failed source after persisting its log, even if other sources worked."""
     issues = []
     for source in log["sources"]:
-        if source["status"] != "ok" or source["rejected"] or source["failed"]:
+        if local_outage(source):
+            print(f"::warning::{source['source_id']} 暫時無法連線，沿用先前資料", file=sys.stderr)
+        elif source["status"] != "ok" or source["rejected"] or source["failed"]:
             reason = next(iter(source["errors"]), "請查核來源紀錄")
             issues.append(f"{source['source_id']} {source['status']}，失敗 {source['failed']} 筆、"
                           f"拒收 {source['rejected']} 筆。{reason}")

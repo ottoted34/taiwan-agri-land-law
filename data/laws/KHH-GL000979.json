@@ -1,0 +1,83 @@
+{
+ "id": "KHH-GL000979",
+ "name": "高雄市政府辦理農業用地作農業使用證明核發作業要點",
+ "level": "農業局",
+ "category": "高雄市／農業局",
+ "official_url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000979",
+ "modified_date": "2015-02-16",
+ "published_date": "2015-02-16",
+ "effective_date": null,
+ "effective_note": "地方法規系統未提供施行日期欄位，施行日期以發布令或條文所定為準",
+ "abandon_note": "",
+ "status": "current",
+ "docno_text": "高市府農務字第10430482300號 函",
+ "system_path": "農業局",
+ "county": "高雄市",
+ "histories": [
+  {
+   "seq": 1,
+   "text": "104年2月16日高市府農務字第10430482300號修正高雄市政府辦理農業用地作農業使用證明核發作業要點部分規定並自函頒下達日施行",
+   "date": "2015-02-16"
+  }
+ ],
+ "articles": [
+  {
+   "key": "P1",
+   "label": "第 1 點",
+   "chapter": null,
+   "text": "為辦理本市農業用地作農業使用之認定及證明書之核發，並依農 業用地作\n農業使用認定及核發證明辦法（以下簡稱本辦法）第十五條規定訂定本要點。"
+  },
+  {
+   "key": "P2",
+   "label": "第 2 點",
+   "chapter": null,
+   "text": "申請農業用地作農業使用證明書之案件，由農業用地所在地之區公所受理、審查及核發。\n區公所受理前項案件時，應依本辦法第十三條規定收取相關費用。"
+  },
+  {
+   "key": "P3",
+   "label": "第 3 點",
+   "chapter": null,
+   "text": "為辦理農業用地作農業使用之認定及證明書核發作業，區公所得組成審查\n小組，其成員由農業、地政、建設（工務）、環境保護等業務相關單位派員組\n成。"
+  },
+  {
+   "key": "P4",
+   "label": "第 4 點",
+   "chapter": null,
+   "text": "區公所於核發農業用地作農業使用證明書後，應予以建檔列管。\n前項區公所建檔列管資料須每三個月造冊送本府農業局備查。"
+  }
+ ],
+ "attachments": [
+  {
+   "name": "修正1高雄市政府辦理農業用地作農業使用證明核發作業要點.doc",
+   "url": "https://outlaw.kcg.gov.tw/Download.ashx?FileID=1303&id=GL000979&type=LAW"
+  }
+ ],
+ "foreword": "",
+ "doc_class": "law",
+ "sources": [
+  {
+   "source_id": "local-kaohsiung",
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000979",
+   "fetched_at": "2026-12-30T13:54:08+08:00"
+  }
+ ],
+ "primary_source": "local-kaohsiung",
+ "topics": [
+  "farm_use_cert"
+ ],
+ "scenarios": [
+  "farm_cert",
+  "local"
+ ],
+ "core": false,
+ "review": {
+  "reviewed_by": "Repository 擁有者（依複核建議收錄）",
+  "reviewed_at": "2026-12-30",
+  "basis": "重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符",
+  "note": "訂定於2015年，規費請依中央現行收費標準核對。"
+ },
+ "content_hash": "3c70a5a27c4dcbf6b0603a1bcfaddb664ca2e505650e20d573a5e9142296bd4c",
+ "last_checked": "2026-12-30T13:54:13+08:00",
+ "first_seen": "2026-12-30T13:54:13+08:00",
+ "last_changed": "2026-12-30T13:54:13+08:00"
+}
