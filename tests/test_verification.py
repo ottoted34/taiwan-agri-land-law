@@ -65,3 +65,41 @@ def test_pending_attachment_requires_matching_government_lead():
     for invalid in [{other: url}, {no: "https://ws.hl.gov.tw.example.org/"}]:
         with pytest.raises(ValueError):
             passages_for(records, [dict(entry, leads=invalid)])
+
+
+def test_undated_letter_needs_verified_original_date():
+    from agrilaw.verification import assign_reviews
+    v = dict(docno="農企字第1100000001號", date="2021-03-02", status="ceased", basis="測試",
+             evidence="https://www.moa.gov.tw/", confirmed_at="2026-01-01", reviewed_at="2026-02-01",
+             confirmed_by="a", reviewed_by="b")
+    letter = dict(id="x", docno=v["docno"], date=None, year_hint=2021)
+    dated = {**v, "date_basis": "核對原函影本"}
+    assert set(assign_reviews(reviews([dated]), [letter])) == {"x"}
+    basis = assign_reviews(reviews([dated]), [letter])["x"]["basis"][0]
+    assert basis["original_date"] == "2021-03-02" and basis["date_basis"] == "核對原函影本"
+    assert set(assign_reviews(reviews([v]), [dict(letter, date="2021-03-02")])) == {"x"}
+    with pytest.raises(ValueError):               # 同一無日期函釋不可有兩筆不同日期的判定
+        assign_reviews(reviews([dated, {**dated, "date": "2021-04-02", "status": "no_known_cessation"}]), [letter])
+    for entry, letters in [(v, [letter]), (dated, [dict(letter, year_hint=2020)]), (dated, [letter, dict(letter, id="y")]),
+                           (dated, [dict(letter, date="2021-03-03")]), (dated, [])]:
+        with pytest.raises(ValueError):
+            assign_reviews(reviews([entry]), letters)
+
+
+def test_undated_review_survives_postprocess_and_build(data_dir, monkeypatch):
+    from agrilaw import indexing, paths, postprocess
+    from agrilaw.store import Store
+    from agrilaw.util import read_json
+    v = dict(docno="農企字第1100000001號", date="2021-03-02", date_basis="核對原函影本", status="ceased", basis="測試",
+             evidence="https://www.moa.gov.tw/", confirmed_at="2026-01-01", reviewed_at="2026-02-01",
+             confirmed_by="a", reviewed_by="b")
+    Store(paths.INTERP).put(dict(id="itp-x", docno=v["docno"], date=None, year_hint=2021, subject="測試", content="內容",
+                                 sources=[], flags_in=[], agency_text="農業部", first_seen="2026-01-01", last_synced="2026-01-01", version=1))
+    for module in (postprocess, indexing):
+        monkeypatch.setattr(module, "manual_entries", lambda: {"validity": [v]})
+    postprocess.postprocess()
+    record = Store(paths.INTERP).get("itp-x")
+    assert record["validity"]["confirmed"] and record["validity"]["status"] == "ceased" and record["date"] is None
+    indexing.build()
+    row = read_json(paths.WEB_DATA / "search-interps.json")[0]
+    assert row["verified"] and row["v"] == "ceased" and row["d"] is None

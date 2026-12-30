@@ -7,4 +7,5 @@ relations: []
 #   - {docno: ..., date: YYYY-MM-DD, status: ceased, basis: 農業部XXX字第XXX號函, evidence: URL, confirmed_by: ..., confirmed_at: ...}
 validity: []
 # 效力判讀須兩人複核，上述格式另須 reviewed_by、reviewed_at，證據限 HTTPS 政府網域。
+# 官方頁面未載發文日期者，date 填核對後的原函日期，另加 date_basis 說明日期出處。
 # 請採用已同意公開的維護帳號，日期填 YYYY-MM-DD。見 CONTRIBUTING.md。

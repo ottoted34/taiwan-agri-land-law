@@ -75,8 +75,76 @@ counties:
   - {name: 臺北市, code: TPE, checked: false}
   - {name: 新北市, code: NWT, checked: false}
   - {name: 桃園市, code: TAO, checked: false}
-  - {name: 臺南市, code: TNN, checked: false}
-  - {name: 高雄市, code: KHH, checked: false}
+  - name: 臺南市
+    code: TNN
+    checked: true
+    source_id: local-tainan
+    law_system: https://law01.tainan.gov.tw/glrsnewsout/
+    auto_sync: true
+    audit: >-
+      2026-12-30 查核：robots 規則未限制擷取；法規內容為臺南市政府發布之行政規則，依著作權法第9條第1項第1款不得為著作權之標的。
+      本站僅擷取管理者審核列入之法規，每次擷取前重新檢查擷取規則。其他農業法規尚未全面盤點。
+    laws:
+      - law_system_id: GL000883
+        name: 臺南市興建農舍資格審查小組設置及作業要點
+        topics: [farmhouse]
+        scenarios: [farmhouse, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 本要點規範審查程序與應備文件，農舍申請資格仍依農業用地興建農舍辦法第2條、第3條。
+      - law_system_id: FL061559
+        name: 臺南市農業用地申請賦稅減免優惠案件抽查作業要點
+        topics: [tax, farm_use_cert]
+        scenarios: [farm_cert, partial, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 抽查比例與程序僅適用臺南市，不可套用於其他縣市。
+    rejected:
+      - GL000748  # 農路修繕審查作業要點：規範政府修繕程序，非農用認定或容許使用依據，擁有者複核後不收錄（2026-12-30）
+  - name: 高雄市
+    code: KHH
+    checked: true
+    source_id: local-kaohsiung
+    law_system: https://outlaw.kcg.gov.tw/
+    auto_sync: true
+    audit: >-
+      2026-12-30 查核：robots.txt 不存在（HTTP 404，未限制擷取）；法規內容為高雄市政府發布之自治法規及行政規則，
+      依著作權法第9條第1項第1款不得為著作權之標的。本站僅擷取管理者審核列入之法規，每次擷取前重新檢查 robots.txt。其他農業法規尚未全面盤點。
+    laws:
+      - law_system_id: GL000416
+        name: 高雄市申請農業設施興建高度及樓層審查自治條例
+        topics: [material_room, machinery_room, greenhouse, aquaculture, facility_use]
+        scenarios: [material, machinery, greenhouse, aquaculture, orchard, facility_change, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 中央容許辦法附表在本條例最近修正後另有修正，設施名稱請逐項對照現行附表。
+      - law_system_id: GL002111
+        name: 高雄市申請農業用地整地審查作業要點
+        topics: [landfill, paving]
+        scenarios: [landfill, paving, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 第2點排除山坡地範圍，第4、6、11點另有山坡地整地程序。山坡地案件請先向高雄市政府農業局確認適用方式。
+      - law_system_id: GL000979
+        name: 高雄市政府辦理農業用地作農業使用證明核發作業要點
+        topics: [farm_use_cert]
+        scenarios: [farm_cert, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 訂定於2015年，規費請依中央現行收費標準核對。
+      - law_system_id: GL000454
+        name: 高雄市政府執行農業用地申請賦稅減免案件定期抽查作業要點
+        topics: [tax, farm_use_cert]
+        scenarios: [farm_cert, partial, local]
+        reviewed_by: Repository 擁有者（依複核建議收錄）
+        reviewed_at: 2026-12-30
+        basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符
+        note: 訂定於2012年，早於農業發展條例施行細則最近修正，實務流程請向高雄市政府農業局確認。
   - {name: 基隆市, code: KEE, checked: false}
   - {name: 新竹市, code: HSZ, checked: false}
   - {name: 嘉義市, code: CYI, checked: false}

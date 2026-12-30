@@ -11,6 +11,12 @@ from .scope import has_fee
 from .util import load_yaml, read_json, write_json
 
 
+def settled():
+    """已收錄或決定不收錄的法規，不再列為待核或新線索。"""
+    counties = load_yaml(paths.CONFIG / "local/counties.yaml")["counties"]
+    return {c["code"]: {law["law_system_id"] for law in c.get("laws", [])} | set(c.get("rejected") or []) for c in counties}
+
+
 def catalog():
     local = paths.CONFIG / "local"
     portals = load_yaml(local / "portals.yaml")
@@ -19,8 +25,9 @@ def catalog():
         for row in rows:
             if match := re.fullmatch(r"LawContent\.aspx\?id=((?:GL|FL)\d{6})", row["url"].removeprefix(portals[code])):
                 inventory.setdefault(code, {}).setdefault(match[1], {"name": row["title"]})
+    done = settled()
     return {code: {key: {**rec, "url": urljoin(portals[code], "LawContent.aspx?id=" + key)}
-                   for key, rec in entries.items()} for code, entries in inventory.items()}
+                   for key, rec in entries.items() if key not in done.get(code, ())} for code, entries in inventory.items()}
 
 
 def snapshot(html, final_url, expected):

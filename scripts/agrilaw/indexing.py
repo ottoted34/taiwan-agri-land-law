@@ -9,13 +9,13 @@ from urllib.parse import urljoin
 from datetime import datetime, timedelta
 
 from . import paths
-from .verification import annotate, reviews, passages_for
+from .verification import annotate, reviews, passages_for, assign_reviews
 from .citation_index import add_links, source_kind
 from .agencies import registry
 from .regional import saved
 from .relations import law_name_map, manual_entries
 from .store import Store
-from .util import TW, load_yaml, normalize_docno, now_iso, read_json, write_json
+from .util import TW, load_yaml, now_iso, read_json, write_json
 from .validity import STATUS_LABELS
 
 
@@ -70,21 +70,16 @@ def build() -> dict:
     lectures = {(r["docno"], r.get("date")): r["course"]
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
     passages = passages_for(interps, load_yaml(paths.CONFIG / "relations/passages.yaml"))
-    checked = reviews(manual_entries().get("validity"))
-    pending = set(checked)
+    checked = assign_reviews(reviews(manual_entries().get("validity")), interps)
     for r in interps:
-        key = (normalize_docno(r["docno"]), r.get("date"))
-        if key in checked:
-            if key not in pending:
-                raise ValueError("複核文號與日期對應多筆公文")
-            r["validity"] = checked[key]
-            pending.remove(key)
+        if r["id"] in checked:
+            r["validity"] = checked[r["id"]]
         elif (r.get("validity") or {}).get("confirmed"):
             raise ValueError("人工查核紀錄已移除，請重算衍生資料")
         rel = [[x["law_id"], x.get("article"), x["kind"]] for x in r.get("relations", [])]
         it_index.append({"id": r["id"], "no": r["docno"], "d": r.get("date"), "ag": r.get("agency_text") or r.get("historical_name") or "",
                          "agid": r.get("agency_id"), "h": bool(r.get("is_historical")), "cat": r.get("category"),
-                         "verified": key in checked, "seen": r.get("first_seen"), "kind": source_kind(r),
+                         "verified": r["id"] in checked, "seen": r.get("first_seen"), "kind": source_kind(r),
                          "s": r.get("subject") or "", "c": r.get("content") or "", "tp": r.get("topics", []),
                          "v": (r.get("validity") or {}).get("status"), "rel": rel, "fl": r.get("flags", []), "yh": r.get("year_hint")})
         if r["id"] in passages:
@@ -100,8 +95,6 @@ def build() -> dict:
             "id", "docno", "date", "date_text", "agency_text", "agency_id", "agency_name", "historical_name", "is_historical",
             "category", "subject", "content", "memo", "sources", "validity", "topics", "flags", "relations", "first_seen",
             "last_synced", "version", "history", "source_missing_since", "year_hint")}, compact=True)
-    if pending:
-        raise ValueError(f"複核資料無法對應原函 {pending}")
     annotate(it_index)
     add_links(it_index)
     write_json(out / "search-interps.json", it_index, compact=True)

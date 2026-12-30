@@ -480,7 +480,8 @@ class Run:
                        modified_date=merged.get("modified_date"))
         else:
             existing["last_checked"] = now_iso()
-            for k in ("rmis", "moj"):
+            # 地方規定的主題、情境與審核紀錄來自設定檔，正文未變也要更新
+            for k in ("rmis", "moj", *(("topics", "scenarios", "review") if rec.get("county") else ())):
                 if k in rec:
                     existing[k] = rec[k]
             self.laws.put(existing)
@@ -812,7 +813,7 @@ class Run:
                    "articles": raw["articles"], "attachments": raw["attachments"], "foreword": raw.get("foreword", ""),
                    "doc_class": "law", "sources": [raw["source"]], "primary_source": res.source_id,
                    "topics": item.get("topics", []), "scenarios": item.get("scenarios", []), "core": False,
-                   "review": {k: item.get(k) for k in ("reviewed_by", "reviewed_at", "basis", "issue") if item.get(k)}}
+                   "review": {k: item.get(k) for k in ("reviewed_by", "reviewed_at", "basis", "issue", "note") if item.get(k)}}
             self._save_law(rec, stats, f"{county['name']}法規查詢系統")
         cands = read_json(paths.META / "local-candidates.json", {}) or {}
         cands[county["name"]] = {"checked_at": now_iso(), "source_id": res.source_id, "candidates": res.extra.get("candidates", [])}

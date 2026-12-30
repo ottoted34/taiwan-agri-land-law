@@ -8,7 +8,7 @@ from .quality import inspect_records
 from .relations import extract_refs, law_name_map, manual_entries
 from .store import Store
 from .util import docno_parts, load_yaml, normalize_docno, now_iso, read_json, sha256, write_json
-from .verification import reviews
+from .verification import assign_reviews, reviews
 from .validity import cessation_signals, history_articles, match_cited
 
 DERIVED = ("validity", "topics", "flags", "relations")
@@ -68,7 +68,7 @@ def postprocess() -> dict:
                     signals.setdefault(t["id"], []).append({"by_id": r["id"], "by_docno": r["docno"], "by_date": r["date"],
                                                             "kind": s["kind"], "phrase": s["phrase"],
                                                             **({"cited_as": s["target"]} if s["target"] != t["docno"] else {})})
-    manual_validity = reviews(man.get("validity"))
+    manual_validity = assign_reviews(reviews(man.get("validity")), interps)
 
     # --- amendment impact
     def law_amendments(lid: str) -> list[dict]:
@@ -113,9 +113,9 @@ def postprocess() -> dict:
                 s2.add(k)
                 imp_u.append(i)
         sig = signals.get(r["id"], [])
-        mv = manual_validity.get((normalize_docno(r["docno"]), r.get("date")))
+        mv = manual_validity.get(r["id"])
         if mv:
-            validity = mv
+            validity = dict(mv)
         elif any(s["kind"] == "cease" for s in sig):
             validity = {"status": "needs_review", "confirmed": False,
                         "basis": [{"type": "cessation_signal", **s} for s in sig]}
@@ -132,7 +132,8 @@ def postprocess() -> dict:
         flags = list(r.get("flags_in", []))
         if not r.get("date"):
             flags.append("date_unknown")
-            validity.setdefault("notes", []).append("官方頁面未載發文日期，無法比對修法時序。")
+            if not mv:
+                validity.setdefault("notes", []).append("官方頁面未載發文日期，無法比對修法時序。")
         if r.get("is_historical"):
             flags.append("historical_agency")
         if r.get("source_missing_since"):

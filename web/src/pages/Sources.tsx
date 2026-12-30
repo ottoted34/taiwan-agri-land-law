@@ -21,7 +21,7 @@ export default function Sources() {
   const labels: Record<string, string> = {
     "moj-law-api": "全國法規資料庫法律與命令", "rmis-laws": "農地及農舍法規",
     "rmis-interpretations": "農地及農舍函釋", "rmis-lawexp": "法規與函釋對照",
-    "local-taichung": "臺中市地方規定", "forest-interpretations": "林保署函釋",
+    "local-taichung": "臺中市地方規定", "local-tainan": "臺南市地方規定", "local-kaohsiung": "高雄市地方規定", "forest-interpretations": "林保署函釋",
     "talis-green-energy": "農業綠能函釋", "course-summaries": "教育訓練摘錄",
     "datamoa-publications": "農業技術書目（手動更新）",
   };

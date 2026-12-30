@@ -101,6 +101,9 @@ GitHub → Actions → 左側選 **update-laws** → 右側 **Run workflow** →
 ```
 `status` 可為 `ceased`（停止適用）、`revoked`（廢止／撤回）、`amended_by_later`、`possibly_affected`、`needs_review`、`no_known_cessation`。必須附官方依據網址。存檔後下次同步或手動執行 deploy 即生效。
 
+- 官方頁面未載發文日期的函釋也可登錄。`date` 填查核者核對後的原函日期，並加填 `date_basis` 說明日期出處（例如「核對原函影本」）。年度須與文號推估年度一致，文號在站內須唯一。網站仍顯示官方頁面未載日期，另列查核日期與出處。
+- 只停止部分說明時，`status` 用 `amended_by_later`，並在 `basis` 寫明停止哪一點、哪些仍可參考。
+
 ## 8. 如何回復上一個正確版本
 
 所有資料都在 git 版本控制中：

@@ -164,3 +164,29 @@ sources:
     auto_update: daily
     audit_status: synced_partial
     collector: local_glrs
+  - id: local-tainan
+    name: 臺南市政府主管法規共用系統（地方規定）
+    agency: 臺南市政府
+    url: https://law01.tainan.gov.tw/glrsnewsout/
+    probe_url: https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000883
+    content: 經管理者審核列入之農地相關地方規定（config/local/counties.yaml），含農舍資格審查及賦稅減免抽查
+    formats: [HTML]
+    robots: 未限制（2026-12-30 確認；每次擷取前重新檢查）
+    license: 行政規則依著作權法第9條第1項第1款不得為著作權之標的；系統未另載授權宣告
+    coverage: 只收錄審核列入者，其他農業法規尚未全面盤點
+    auto_update: daily
+    audit_status: synced_partial
+    collector: local_glrs
+  - id: local-kaohsiung
+    name: 高雄市政府主管法規共用系統（地方規定）
+    agency: 高雄市政府
+    url: https://outlaw.kcg.gov.tw/
+    probe_url: https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000416
+    content: 經管理者審核列入之農地相關地方規定（config/local/counties.yaml），含農業設施高度、整地、農用證明及抽查
+    formats: [HTML]
+    robots: 無 robots.txt（HTTP 404），未限制（2026-12-30 確認；每次擷取前重新檢查）
+    license: 地方自治法規及行政規則依著作權法第9條第1項第1款不得為著作權之標的；系統未另載授權宣告
+    coverage: 只收錄審核列入者，其他農業法規尚未全面盤點。官網自海外主機偶有連線中斷
+    auto_update: daily
+    audit_status: synced_partial
+    collector: local_glrs

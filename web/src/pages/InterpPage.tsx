@@ -92,7 +92,7 @@ function ValidityBox({ v, man, lawNames }: { v: { status: string; confirmed: boo
       {b.type === "law_amendment" && <>所涉 <Link to={`/law/${b.law_id}${b.article ? "#" + articleAnchor(String(b.article)) : ""}`}>{lawNames[String(b.law_id)] || String(b.law_name)}{b.article ? " " + articleName(String(b.article)) : ""}</Link> 於 {roc(String(b.amended_on), true)} 修正（{String(b.history)}），晚於本函發文日，適用前請確認修正內容。 <Link to={`/law/${b.law_id}/compare`}>查看可比對版本</Link></>}
       {b.type === "cessation_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 同段出現停止適用等字樣，請確認指涉對象：「{String(b.phrase).slice(0, 120)}」{b.cited_as ? `（文中字號寫作 ${b.cited_as}，字頭與本函不同，請核對原函）` : ""}</>}
       {b.type === "amend_signal" && <>後續文件 <Link to={`/interp/${b.by_id}`}>{String(b.by_docno)}（{roc(String(b.by_date))}）</Link> 同段出現補充或變更字樣，請確認指涉對象：「{String(b.phrase).slice(0, 120)}」</>}
-      {b.type === "manual" && <>初核 {String(b.by)}（{String(b.at)}）及複核 {String(b.reviewed_by)}（{String(b.reviewed_at)}） · {String(b.text || "")} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}
+      {b.type === "manual" && <>初核 {String(b.by)}（{String(b.at)}）及複核 {String(b.reviewed_by)}（{String(b.reviewed_at)}） · {String(b.text || "")}{b.date_basis ? `（原函日期 ${roc(String(b.original_date), true)}，依據：${b.date_basis}）` : ""} {b.evidence ? <a href={String(b.evidence)} target="_blank" rel="noopener noreferrer">依據</a> : null}</>}
     </li>)}</ul>}
     {v.notes?.map((n) => <p key={n} className="small" style={{ margin: "4px 0 0" }}>{n}</p>)}
   </div>;

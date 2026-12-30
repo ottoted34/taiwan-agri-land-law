@@ -35,7 +35,10 @@ def test_div_points_and_reject_gaps():
 
 def test_snapshots_are_traceable_and_separate():
     entries = catalog()
-    assert {"TNN", "KHH"} <= set(saved())
+    from agrilaw.regional import settled
+    assert saved()
+    assert all(not set(docs) & settled().get(code, set()) for code, docs in saved().items())
+    assert "GL000416" not in entries.get("KHH", {}) and "GL000748" not in entries.get("TNN", {})
     for code, docs in saved().items():
         for key, doc in docs.items():
             record = doc["body"]

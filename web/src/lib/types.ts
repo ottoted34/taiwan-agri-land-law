@@ -60,7 +60,7 @@ export interface LawDetail {
   flags?: string[]; former_names?: string[]; last_checked: string; last_changed: string; first_seen: string;
   change_log?: { at: string; from_modified: string | null; to_modified: string | null; articles: string[] }[];
   versions: LawVersionRef[]; foreword?: string;
-  county?: string | null; docno_text?: string; published_date?: string | null; system_path?: string; review?: { reviewed_by?: string; reviewed_at?: string; issue?: string; basis?: string } | null;
+  county?: string | null; docno_text?: string; published_date?: string | null; system_path?: string; review?: { reviewed_by?: string; reviewed_at?: string; issue?: string; basis?: string; note?: string } | null;
 }
 export interface LawVersion { law_id: string; version_id: string; name: string; modified_date: string | null; kind: string; is_full_text: boolean;
   articles: { key: string; label: string; chapter: string | null; text: string }[]; content?: string; entry?: string; url?: string; note?: string; captured_at: string }

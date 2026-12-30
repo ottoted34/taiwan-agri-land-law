@@ -56,11 +56,15 @@ def check(root, preview=False):
             sheet = z.read("content.xml").decode()
             assert sheet.count("地方規定查核表") == 23  # cover and 22 county headings
             assert "連江縣地方規定查核表" in sheet and "臺中市地方規定查核表" in sheet
-        page.get_by_text("跨縣市查待核正文", exact=False).first.click()
-        page.get_by_label("篩選待核正文").fill("資材室")
-        page.locator('a[href*="text=KHH-GL000416"]').filter(has_text="高度及樓層").first.click()
-        page.locator("details.local-record[open] input").fill("資材室")
-        assert "第 4 條" in page.locator("details.local-record[open]").inner_text()
+        # 待核正文收錄後會移出此區，清單可能為空。
+        if page.get_by_text("跨縣市查待核正文", exact=False).count():
+            page.get_by_text("跨縣市查待核正文", exact=False).first.click()
+            page.locator('a[href*="&text="]').first.click()
+            page.locator("details.local-record[open] section").first.wait_for()
+        page.goto(base + "law/KHH-GL000416")
+        page.get_by_text("只適用於高雄市轄區案件", exact=False).wait_for()
+        text = page.locator("main").inner_text()
+        assert "使用提醒" in text and "農業資材室：四點五公尺以下並以一層為限" in text
         page.goto(base + "quality")
         page.get_by_role("button", name="部分停止").click()
         # Withdrawn or changed sources must remain hidden in future snapshots.

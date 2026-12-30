@@ -65,8 +65,33 @@ def reviews(entries):
         by_ref[key] = {"status": v["status"], "confirmed": True, "basis": [{
             "type": "manual", "text": v["basis"], "evidence": v["evidence"],
             "by": v["confirmed_by"], "at": v["confirmed_at"],
-            "reviewed_by": v["reviewed_by"], "reviewed_at": v["reviewed_at"]}]}
+            "reviewed_by": v["reviewed_by"], "reviewed_at": v["reviewed_at"], "original_date": str(v["date"]),
+            **({"date_basis": str(v["date_basis"]).strip()} if str(v.get("date_basis") or "").strip() else {})}]}
     return by_ref
+
+
+def assign_reviews(checked, documents):
+    """將人工查核對應到函釋。官方頁面未載日期者，須由查核者提供原函日期及其出處，且文號唯一。"""
+    by_no = defaultdict(list)
+    for r in documents:
+        by_no[normalize_docno(r["docno"])].append(r)
+    result = {}
+    for (no, day), review in checked.items():
+        same = by_no.get(no, [])
+        hits = [r for r in same if r.get("date") == day]
+        if not hits and len(same) == 1 and not same[0].get("date"):
+            if not review["basis"][0].get("date_basis"):
+                raise ValueError(f"{no} 官方頁面未載日期，須填 date_basis 說明原函日期出處")
+            hint = same[0].get("year_hint")
+            if hint and int(day[:4]) != hint:
+                raise ValueError(f"{no} 查核日期與文號推估年度 {hint} 不符")
+            hits = same
+        if len(hits) != 1:
+            raise ValueError(f"複核資料無法唯一對應原函 {no} {day}")
+        if hits[0]["id"] in result:
+            raise ValueError(f"{no} 有多筆人工查核對應同一函釋")
+        result[hits[0]["id"]] = review
+    return result
 
 
 def public_url(value):
