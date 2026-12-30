@@ -7,9 +7,9 @@ from .agencies import resolve
 from .quality import inspect_records
 from .relations import extract_refs, law_name_map, manual_entries
 from .store import Store
-from .util import load_yaml, normalize_docno, now_iso, read_json, sha256, write_json
+from .util import docno_parts, load_yaml, normalize_docno, now_iso, read_json, sha256, write_json
 from .verification import reviews
-from .validity import cessation_signals, history_articles
+from .validity import cessation_signals, history_articles, match_cited
 
 DERIVED = ("validity", "topics", "flags", "relations")
 
@@ -26,8 +26,11 @@ def postprocess() -> dict:
     names = law_name_map(laws)
     law_by_id = {l["id"]: l for l in laws}
     by_docno: dict[str, list[dict]] = {}
+    by_serial: dict[str, list[dict]] = {}
     for r in interps:
         by_docno.setdefault(r["docno"], []).append(r)
+        if parts := docno_parts(r["docno"]):
+            by_serial.setdefault(parts[1], []).append(r)
 
     # --- relations
     official = (read_json(paths.RELATIONS / "official.json", {}) or {}).get("relations", [])
@@ -57,10 +60,14 @@ def postprocess() -> dict:
     signals: dict[str, list[dict]] = {}
     for r in interps:
         for s in cessation_signals(r):
-            for t in by_docno.get(s["target"], []):
+            cited = by_docno.get(s["target"], [])
+            if not cited and s["kind"] == "cease" and (parts := docno_parts(s["target"])):
+                cited = match_cited(s["target"], by_serial.get(parts[1], []))
+            for t in cited:
                 if t["id"] != r["id"] and (t.get("date") or "") <= (r.get("date") or "9999"):
                     signals.setdefault(t["id"], []).append({"by_id": r["id"], "by_docno": r["docno"], "by_date": r["date"],
-                                                            "kind": s["kind"], "phrase": s["phrase"]})
+                                                            "kind": s["kind"], "phrase": s["phrase"],
+                                                            **({"cited_as": s["target"]} if s["target"] != t["docno"] else {})})
     manual_validity = reviews(man.get("validity"))
 
     # --- amendment impact

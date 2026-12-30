@@ -32,18 +32,9 @@
  "last_synced": "2026-12-03T01:09:10+08:00",
  "version": 1,
  "validity": {
-  "status": "needs_review",
+  "status": "no_known_cessation",
   "confirmed": false,
-  "basis": [
-   {
-    "type": "cessation_signal",
-    "by_id": "itp-b58d29a65b",
-    "by_docno": "內授營建管字第1050089240號",
-    "by_date": null,
-    "kind": "cease",
-    "phrase": "二、關於旨揭號令停止適用103年4月29日台內營字第1030804511號函理由,本部105年4月27日台內營字第10508049062號函(如附件一)另有明文,合先敘明"
-   }
-  ]
+  "basis": []
  },
  "content_hash": "0f8239e3fe65c991179f3763a7e33c92bfb1e2a3c2fc7a7090f10f0182cc6643",
  "topics": [
