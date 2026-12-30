@@ -115,8 +115,8 @@ counties:
     laws:
       - law_system_id: GL000416
         name: 高雄市申請農業設施興建高度及樓層審查自治條例
-        topics: [material_room, machinery_room, greenhouse, facility_use]
-        scenarios: [material, machinery, greenhouse, orchard, facility_change, local]
+        topics: [material_room, machinery_room, greenhouse, aquaculture, facility_use]
+        scenarios: [material, machinery, greenhouse, aquaculture, orchard, facility_change, local]
         reviewed_by: Repository 擁有者（依複核建議收錄）
         reviewed_at: 2026-12-30
         basis: 重讀官方現行頁面，名稱、日期、文號及全部條文相符，引用之中央條號與現行規定相符

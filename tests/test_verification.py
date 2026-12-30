@@ -78,6 +78,8 @@ def test_undated_letter_needs_verified_original_date():
     basis = assign_reviews(reviews([dated]), [letter])["x"]["basis"][0]
     assert basis["original_date"] == "2021-03-02" and basis["date_basis"] == "核對原函影本"
     assert set(assign_reviews(reviews([v]), [dict(letter, date="2021-03-02")])) == {"x"}
+    with pytest.raises(ValueError):               # 同一無日期函釋不可有兩筆不同日期的判定
+        assign_reviews(reviews([dated, {**dated, "date": "2021-04-02", "status": "no_known_cessation"}]), [letter])
     for entry, letters in [(v, [letter]), (dated, [dict(letter, year_hint=2020)]), (dated, [letter, dict(letter, id="y")]),
                            (dated, [dict(letter, date="2021-03-03")]), (dated, [])]:
         with pytest.raises(ValueError):

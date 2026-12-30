@@ -88,6 +88,8 @@ def assign_reviews(checked, documents):
             hits = same
         if len(hits) != 1:
             raise ValueError(f"複核資料無法唯一對應原函 {no} {day}")
+        if hits[0]["id"] in result:
+            raise ValueError(f"{no} 有多筆人工查核對應同一函釋")
         result[hits[0]["id"]] = review
     return result
 

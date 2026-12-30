@@ -32,7 +32,8 @@ def retry_moj_only(log: dict) -> bool:
 def local_outage(source: dict) -> bool:
     """縣市法規站整站暫時連不上時保留舊資料並警告。逾 50 小時未成功由 watchdog 開 Issue。"""
     return (source["source_id"].startswith("local-") and source["status"] == "failed" and
-            not source["rejected"] and not source["failed"] and bool(source.get("errors")) and
+            not source["rejected"] and bool(source.get("errors")) and
+            source["failed"] <= len(source["errors"]) and
             all(re.search(r"unreachable|ConnectionError|ConnectTimeout|ReadTimeout", e) and not re.search(r"HTTP \d{3}|SSLError", e)
                 for e in source["errors"]))
 

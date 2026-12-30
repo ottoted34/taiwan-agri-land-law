@@ -480,7 +480,8 @@ class Run:
                        modified_date=merged.get("modified_date"))
         else:
             existing["last_checked"] = now_iso()
-            for k in ("rmis", "moj"):
+            # 地方規定的主題、情境與審核紀錄來自設定檔，正文未變也要更新
+            for k in ("rmis", "moj", *(("topics", "scenarios", "review") if rec.get("county") else ())):
                 if k in rec:
                     existing[k] = rec[k]
             self.laws.put(existing)

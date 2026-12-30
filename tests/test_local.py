@@ -95,14 +95,36 @@ def test_abolished_mark_in_name(fixtures):
     assert r["status"] == "abolished" and r["name"] == "臺中市都市計畫保護區農業區土地使用審查辦法"
 
 
-def test_local_outage_warns_but_other_failures_still_fail():
+def test_local_outage_warns_but_other_failures_still_fail(data_dir, monkeypatch):
     from agrilaw.cli import local_outage, report_sync, retry_moj_only
-    s = dict(source_id="local-kaohsiung", status="failed", rejected=0, failed=0,
-             errors=["GL000416: robots.txt unreachable for https://outlaw.kcg.gov.tw: ConnectionError"])
-    assert local_outage(s) and report_sync({"sources": [s]}) == 0
-    for patch in [dict(status="partial"), dict(rejected=1), dict(errors=[]), dict(errors=["GL000416 解析失敗"]),
+    from agrilaw.http import SourceUnavailable
+    client = FakeClient()
+    message = "robots.txt unreachable for https://outlaw.kcg.gov.tw: ConnectionError"
+
+    def down(url, **kw):
+        raise SourceUnavailable(message)
+    monkeypatch.setattr(client, "get", down)
+    log = Run("daily", client=client, only=["local-kaohsiung"]).execute()
+    s = log["sources"][0]                         # 由實際同步流程產生，failed 等於錯誤筆數
+    assert s["status"] == "failed" and s["failed"] == len(s["errors"]) == 4
+    assert local_outage(s) and report_sync(log) == 0
+    for patch in [dict(status="partial"), dict(rejected=1), dict(errors=[]), dict(failed=40), dict(errors=["GL000416 解析失敗"]),
                   dict(errors=s["errors"] + ["GL000454: HTTP 403"]), dict(source_id="rmis-laws")]:
         assert report_sync({"sources": [{**s, **patch}]}) == 1
     moj = dict(source_id="moj-law-api", status="failed", rejected=0, failed=0, requests=0, errors=[
         "https://law.moj.gov.tw/api/ch/law/json: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"])
     assert retry_moj_only({"sources": [moj, s]})
+
+
+def test_config_changes_reach_unchanged_local_law(data_dir, monkeypatch):
+    import copy
+    import agrilaw.sync as sync_mod
+    Run("daily", client=FakeClient(), only=["local-taichung"]).execute()
+    before = Store(paths.LAWS).get("TXG-GL000357")
+    cfg = copy.deepcopy(counties())
+    cfg[0]["laws"][0].update(scenarios=["aquaculture"], note="測試提醒")
+    monkeypatch.setattr(sync_mod, "counties", lambda: cfg)
+    log = Run("daily", client=FakeClient(), only=["local-taichung"]).execute()
+    after = Store(paths.LAWS).get("TXG-GL000357")
+    assert log["sources"][0]["unchanged"] == 6 and after["last_changed"] == before["last_changed"]
+    assert after["scenarios"] == ["aquaculture"] and after["review"]["note"] == "測試提醒"

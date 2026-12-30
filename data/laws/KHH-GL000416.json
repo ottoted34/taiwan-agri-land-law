@@ -82,12 +82,14 @@
   "material_room",
   "machinery_room",
   "greenhouse",
+  "aquaculture",
   "facility_use"
  ],
  "scenarios": [
   "material",
   "machinery",
   "greenhouse",
+  "aquaculture",
   "orchard",
   "facility_change",
   "local"
@@ -100,7 +102,7 @@
   "note": "中央容許辦法附表在本條例最近修正後另有修正，設施名稱請逐項對照現行附表。"
  },
  "content_hash": "cc828673ad12ad3e9fcb8dbc2d39f6b788167e5d302240ae5bab63918085a15b",
- "last_checked": "2026-12-30T13:54:13+08:00",
+ "last_checked": "2026-12-30T14:03:41+08:00",
  "first_seen": "2026-12-30T13:54:13+08:00",
  "last_changed": "2026-12-30T13:54:13+08:00"
 }

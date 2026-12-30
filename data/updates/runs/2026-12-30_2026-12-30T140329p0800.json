@@ -1,0 +1,48 @@
+{
+ "run_id": "2026-12-30T140329p0800",
+ "mode": "daily",
+ "started_at": "2026-12-30T14:03:29+08:00",
+ "sources": [
+  {
+   "source_id": "local-kaohsiung",
+   "status": "ok",
+   "complete": true,
+   "added": 0,
+   "modified": 0,
+   "status_changed": 0,
+   "unchanged": 4,
+   "rejected": 0,
+   "failed": 0,
+   "missing_flagged": 0,
+   "requests": 8,
+   "notes": [],
+   "errors": []
+  }
+ ],
+ "events": [],
+ "deploy": "pending",
+ "postprocess": {
+  "quality": {
+   "shared_docno": 112,
+   "duplicate_identity": 2,
+   "conflicting_dates": 4,
+   "date_text_mismatch": 0,
+   "missing_from_listing": 3,
+   "invalid_source_url": 0,
+   "unreachable_probes": 0,
+   "unverified_probes": 1
+  },
+  "interpretations_updated": 0,
+  "technical_updated": 0,
+  "validity_counts": {
+   "possibly_affected": 983,
+   "no_known_cessation": 3059,
+   "needs_review": 48,
+   "amended_by_later": 58
+  },
+  "relations_extracted": 6516,
+  "relations_official": 3923
+ },
+ "finished_at": "2026-12-30T14:03:43+08:00",
+ "result": "success_no_change"
+}

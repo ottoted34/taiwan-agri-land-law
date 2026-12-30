@@ -184,7 +184,9 @@ export function buildAssistReport(
   const localScenarioKws = uniq([...lawKw.values()].flat()).filter((k) => k.length >= 2);
   for (const pl of corpus.laws.filter((x) => county && x.law.cty === county)) {
     const l = pl.law;
-    const ok = l.scn && l.scn.length ? l.scn.some((s) => s !== "local" && ids.has(s)) : l.tp.some((t) => topics.has(t));
+    // 情境未涵蓋的設施（加工室、冷藏庫等），以事實與地方條文是否提到同一設施判斷。
+    const sameFacility = facilities.some((f) => f.match.test(facts) && l.a.some((a) => f.match.test(a[3])));
+    const ok = sameFacility || (l.scn && l.scn.length ? l.scn.some((s) => s !== "local" && ids.has(s)) : l.tp.some((t) => topics.has(t)));
     if (ok) articles.push({ law: l, items: scoreArticlesForLaw(pl, localScenarioKws, factKeywords), amendments: [] });
   }
 

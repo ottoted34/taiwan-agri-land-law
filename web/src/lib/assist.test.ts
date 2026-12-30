@@ -57,6 +57,20 @@ const interps: InterpIdx[] = [
   },
 ];
 
+it("地方高度規定涵蓋未列情境的設施，且只限所選縣市", () => {
+  const local: LawIdx = { id: "KHH-1", n: "高雄市申請農業設施興建高度及樓層審查自治條例", lv: "自治條例", st: "current", md: "2022-11-03",
+    tp: ["material_room"], core: false, src: "local-kaohsiung", cty: "高雄市", scn: ["material", "aquaculture", "local"],
+    a: [["4", "第 4 條", null, "六、菇類栽培場：五公尺以下。十一、冷藏（凍）庫：九公尺以下。十二、農糧產品加工室：九公尺以下。十五、室內循環水養殖設施：七公尺以下。"]] };
+  const tax: LawIdx = { ...local, id: "KHH-2", n: "高雄市抽查作業要點", tp: ["tax"], scn: ["farm_cert", "local"], a: [["1", "第 1 點", null, "辦理定期抽查。"]] };
+  const corpus = prepAssistCorpus([...laws, local, tax], interps);
+  const ids = (facts: string, county: string) => buildAssistReport(facts, man, corpus, [], null, county).articles.map(a => a.law.id);
+  for (const facts of ["申請室內循環水養殖設施，高度八公尺", "申請農糧產品加工室", "擬設冷藏庫高度十公尺", "申請菇類栽培場"]) {
+    expect(ids(facts, "高雄市")).toContain("KHH-1");
+    expect(ids(facts, "高雄市")).not.toContain("KHH-2");
+    expect(ids(facts, "臺南市")).not.toContain("KHH-1");
+  }
+});
+
 describe("審查輔助邏輯", () => {
   const corpus = prepAssistCorpus(laws, interps);
 
