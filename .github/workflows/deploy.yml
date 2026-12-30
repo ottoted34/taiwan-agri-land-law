@@ -21,6 +21,7 @@ jobs:
     outputs:
       built_at: ${{ steps.sanity.outputs.built_at }}
       forms: ${{ steps.forms.outputs.checksums }}
+      artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v7
         with: {ref: main}
@@ -60,8 +61,14 @@ jobs:
             sha256sum "${files[@]}"
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
+      # 重跑時先前的部署檔仍在，同名會使 deploy-pages 失敗，因此依執行次數命名。
+      - name: Name the artifact for this attempt
+        id: artifact
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
-        with: {path: web/dist}
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: web/dist
   deploy:
     needs: build
     runs-on: ubuntu-24.04
@@ -71,6 +78,7 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v5
+        with: {artifact_name: "${{ needs.build.outputs.artifact }}"}
       - name: verify deployed site
         run: |
           want="${{ needs.build.outputs.built_at }}"
