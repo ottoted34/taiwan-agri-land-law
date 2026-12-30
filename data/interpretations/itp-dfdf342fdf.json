@@ -27,32 +27,16 @@
  "version": 1,
  "flags_in": [],
  "validity": {
-  "status": "needs_review",
+  "status": "amended_by_later",
   "confirmed": false,
   "basis": [
    {
-    "type": "cessation_signal",
+    "type": "amend_signal",
     "by_id": "itp-6915be1eb5",
     "by_docno": "營署建管字第0942922078號",
     "by_date": null,
     "kind": "amend",
     "phrase": "」,是本案農業發展條例修正施行前原為一宗土地合法興建之自用農舍經農地重劃後,獲分配為數宗土地,擬辦理增建,應依本部92年10月17日台內營字第0920089474號及93年5月20日內授營建管字第0930006665號函釋規定,以農舍坐落該宗土地檢討辦理,不得將其10公里範圍內耕地合併計算建築面積"
-   },
-   {
-    "type": "cessation_signal",
-    "by_id": "itp-7957775f4d",
-    "by_docno": "農授水保字第0941819797號",
-    "by_date": null,
-    "kind": "cease",
-    "phrase": "三、建議合併鄰近農地達0.25公頃,即可申請興建農舍乙節,查內政部92年10月17日台內營字第0920089474號函示,「台灣省申請自用農舍補充注意事項」溯自88年7月1日起停止適用,自不宜將10公里範圍內耕地合併計算面積申請興建農舍"
-   },
-   {
-    "type": "cessation_signal",
-    "by_id": "itp-a4e9b3d8b1",
-    "by_docno": "農授水保字第1051859670號",
-    "by_date": null,
-    "kind": "cease",
-    "phrase": "三、惟前開規定業經內政部92年10月17日台內營字第0920089474號函示,「臺灣省申請自用農舍補充注意事項」溯自88年7月1日起停止適用,自不宜將其10公里範圍內耕地合併計算面積申請興建農舍"
    }
   ],
   "notes": [

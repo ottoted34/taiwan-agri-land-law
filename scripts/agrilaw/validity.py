@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from .util import find_docnos, nfkc
+from .util import DOCNO_RE, docno_parts, find_docnos, nfkc, normalize_docno
 
 STATUS_LABELS = {
     "no_known_cessation": "已確認存在，尚無已查得之停止適用資訊",
@@ -41,15 +41,84 @@ def cessation_signals(rec: dict) -> list[dict]:
     return out
 
 
+# 文號前的機關與日期，例如「內政部105年4月27日」
+_LEAD = r"[一-龥]{0,12}?(?:\d{2,3}年\d{1,2}月\d{1,2}日(?:[一-龥]{0,2}\(?\d{2,3}\)?)?)?"
+_BY = re.compile(rf"以{_LEAD}$")                       # 「以某號函…」是停止或通知的依據
+_DIRECT = re.compile(r"^(?:書函|函釋|函|令)?(?:\([^)]*\))?(?:業|已|並|同時|予以)*$")
+_NOTICE = re.compile(r"^(?:書函|函|令)(?:釋)?(?:致|請|知|送|確定|核釋|頒)")
+_ONE_POINT = re.compile(r"[乙一1]節|部分")
+_OTHER_SUBJECT = re.compile(r"旨揭各?函|注意事項|要點|須知|(?<!及)與(?:前開|上開)意旨(?:未符|不符)之相關函釋")
+_ONE_CASE = re.compile(r"(?:該筆|本案|旨案|個案)[^。;]{0,40}$")
+
+
 def _cessation_clause(sent: str, own: str | None, category: str | None) -> list[dict]:
+    """逐一判斷文號在句中的角色。宣告停止的公文、只被引述的公文都不是停止對象。"""
     if re.search(r"是否|有無|可否|得否|能否|疑義|[?]", sent):
         return []
-    for match in CEASE_RE.finditer(sent):
-        if _UNCERTAIN.search(sent[:match.start()]):
+    text = re.sub(r"\s+", "", sent)
+    nos = [(m.start(), m.end(), normalize_docno(m[0])) for m in DOCNO_RE.finditer(text)]
+    # DOCNO_RE 會把日期尾字併入字頭，起點改取實際字頭
+    nos = [(end - len(raw) if (raw := _raw_docno(text[start:end], no)) else start, end, no) for start, end, no in nos]
+    found, previous = [], 0
+    for verb in CEASE_RE.finditer(text):
+        if _UNCERTAIN.search(text[:verb.start()]):
             continue
-        if match[0] == "停止適用" or match[0].startswith("不再") or category == "停止適用":
-            return [{"target": d, "kind": "cease", "phrase": sent[:200]} for d in find_docnos(sent) if d != own]
-    return []
+        if not (verb[0] == "停止適用" or verb[0].startswith("不再") or category == "停止適用"):
+            continue
+        found += _targets(text, verb, nos, previous)
+        previous = verb.end()
+    return [{"target": d, "kind": "cease", "phrase": sent[:200]} for d in dict.fromkeys(found) if d != own]
+
+
+def _raw_docno(raw: str, no: str) -> str:
+    prefix = no.split("第")[0]
+    return raw[raw.rindex(prefix):] if prefix in raw else ""
+
+
+def _targets(text: str, verb: re.Match, nos: list[tuple], previous: int) -> list[str]:
+    # 「停止適用某號函、某號函」：受詞在動詞之後
+    out, at = [], verb.end()
+    for start, end, no in nos:
+        if start < at:
+            continue
+        gap = text[at:start]
+        if not re.fullmatch(_LEAD if not out else rf"(?:書函|函釋|函|令)?(?:、|及|與|和|以及){_LEAD}", gap):
+            break
+        out.append(no)
+        at = end
+    if out:
+        return [] if verb[0].startswith("不再") and _ONE_CASE.search(text[:verb.start()]) else out
+    if re.match(r"得|依", text[verb.end():]):         # 停止的是某類函釋，未列文號
+        return []
+    # 「某號函停止適用」：對象在動詞之前
+    for start, end, no in nos:
+        if start < previous or end > verb.start():
+            continue
+        between = text[end:verb.start()]
+        issued_by = _BY.search(text[:start])
+        if issued_by and (_DIRECT.match(between) or (_NOTICE.match(between) and not _ONE_POINT.search(between))):
+            continue
+        if _OTHER_SUBJECT.search(between):
+            continue
+        out.append(no)
+    return out
+
+
+def match_cited(target: str, letters: list[dict]) -> list[dict]:
+    """引文字頭少字或多字時（農水保字／農授水保字），僅在完整流水號唯一對應時採用。"""
+    exact = [r for r in letters if r["docno"] == target]
+    if exact:
+        return exact
+    cited = docno_parts(target)
+    if not cited or not re.fullmatch(r"\d{10,}", cited[1]):
+        return []
+    same = [r for r in letters if (docno_parts(r["docno"]) or ("", ""))[1] == cited[1]]
+    if len({r["docno"] for r in same}) != 1:
+        return []
+    prefix = docno_parts(same[0]["docno"])[0]
+    short, long = sorted((cited[0], prefix), key=len)
+    rest = iter(long)
+    return same if len(short) >= 3 and all(ch in rest for ch in short) else []
 
 
 def history_articles(entry_text: str) -> set[str] | str:
