@@ -41,11 +41,12 @@ it("草稿依業務用語產生，尚有待查時不產生理由", () => {
   let c = set({ ...emptyWork("cert"), place: "測試段 12 地號" }, "doc-1", { verdict: "fix", action: "請補附地籍圖謄本" });
   const d = Object.fromEntries(workDrafts(c));
   expect(d["補正通知"]).toContain("坐落測試段 12 地號"); expect(d["補正通知"]).toContain("第7條第1項第1款"); expect(d["補正通知"]).toContain("請補附地籍圖謄本");
+  expect(d["補正通知"]).toContain("主旨：臺端申請坐落測試段 12 地號農業用地作農業使用證明書案"); expect(d["補正通知"]).toContain("第12條規定駁回"); expect(d["補正通知"]).toContain("（一）土地登記謄本");
   expect(d["駁回理由"]).toContain("尚不產生");
   c = { ...emptyWork("violation"), entries: emptyWork("violation").entries.map(e => ({ ...e, verdict: "ok" as const })) };
   c = set(c, "use", { verdict: "fail", evidence: "照片 1 至 3", date: "2026-10-01", statement: "使用人稱堆置中", reason: "現況堆置營建剩餘土石方約 200 平方公尺" });
   const v = Object.fromEntries(workDrafts(c));
-  expect(v["移送查處意見"]).toContain("現況堆置營建剩餘土石方"); expect(v["移送查處意見"]).toContain("【待核定】");
+  expect(v["移送查處意見"]).toContain("現況堆置營建剩餘土石方"); expect(v["移送查處意見"]).toContain("【待核定】"); expect(v["移送查處意見"]).toContain("115年10月1日");
   expect(workDrafts(c).map(x => x[0]).join()).not.toContain("補正通知");
 });
 it("檢舉人資料不列入任何草稿", () => {

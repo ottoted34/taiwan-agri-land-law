@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import CheckRow from "../components/CheckRow";
-import Exports from "../components/Exports";
+import DraftList from "../components/DraftList";
 import { CaseBar, Choice, Memory, Notice, Text, type Message } from "../components/Tool";
-import { CopyButton, ErrorBox, ExtLink, Loading, useAsync } from "../components/ui";
+import { ErrorBox, ExtLink, Loading, useAsync } from "../components/ui";
 import { annexTitle } from "../lib/annex";
-import { checkArea, parcelName, showArea, showPercent } from "../lib/area";
+import { checkArea, parcelName, parseArea, showArea, showPercent } from "../lib/area";
 import { areaCase } from "../lib/areaStore";
 import { today } from "../lib/caseFile";
 import { getAnnexes, getLaw } from "../lib/data";
+import { checkCaseDates, cnDate } from "../lib/gov";
 import {
-  annexOf, compare, drafts, emptyPermit, GROUPS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, passRest, readVersion, REVIEWED, REVIEWED_ON, savePermit, saveVersion, summary, VERDICTS,
+  annexOf, areaFacts, badNumbers, cite, compare, drafts, emptyPermit, GROUPS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, passRest, readVersion, REVIEWED, REVIEWED_ON, savePermit, saveVersion, summary, VERDICTS,
   type Entry, type Group, type PermitCase, 
 } from "../lib/permit";
 import { rules } from "../lib/review";
@@ -35,7 +36,7 @@ function sample(): PermitCase {
 
 function Sizes({ c }: { c: PermitCase }) {
   const isMachine = c.annexItem === "1-6", isMaterial = c.annexItem === "1-13", limit = materialLimit(c.land), need = materialNeed(c.materials), machine = machineArea(c.machines);
-  const total = (Number(c.existing) || 0) + (Number(c.applied) || 0);
+  const val = (t: string) => { const n = parseArea(t); return n === null ? 0 : Number(n) / 1e6; }, total = badNumbers(c).length ? 0 : val(c.existing) + val(c.applied);
   return <>
     <div className="area-fields"><Text id="p-zones" label="分區長寬及作業空間" value={c.zones} set={zones => patch({ zones })} rows={3} placeholder="例 肥料區 3×2、走道 1×5" />
       <Text id="p-capacity" label="既有可用容量" value={c.capacity} set={capacity => patch({ capacity })} rows={3} placeholder="例 現有倉庫可放多少、為何不足" /></div>
@@ -69,7 +70,7 @@ export default function PermitReview() {
   const [only, setOnly] = useState(false);
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading what="法規與附表" />;
-  const [law, annexes] = d.data, annex = annexOf(c), chosen = annexes.items.find(i => i.id === c.annexItem), items = itemsFor(annex), s = summary(c), text = drafts(c);
+  const [law, annexes] = d.data, annex = annexOf(c), chosen = annexes.items.find(i => i.id === c.annexItem), items = itemsFor(annex), s = summary(c), text = drafts(c), bad = badNumbers(c) as string[], dates = checkCaseDates(c.received, c.visited, today());
   const bring = () => {
     const a = areaCase(), r = checkArea(a).result;
     if (!r) return setMsg({ text: "「設施占地比例試算」還沒有完整結果，請先完成試算。", bad: true });
@@ -94,9 +95,12 @@ export default function PermitReview() {
           <Choice id="p-item" label="附表細目" value={c.annexItem} empty="請選擇" options={annexes.items.map(i => [i.id, `附表${"一二三四五"[i.annex - 1]}　${annexTitle(i).slice(0, 24)}`] as const)} set={v => { const i = annexes.items.find(x => x.id === v); patch({ annexItem: v, facility: i ? annexTitle(i).slice(0, 60) : c.facility }); }} />
           <Text id="p-facility" label="設施名稱" value={c.facility} set={facility => patch({ facility })} />
           <Text id="p-received" label="收件日期" type="date" value={c.received} set={received => patch({ received })} /><Text id="p-visited" label="現勘日期" type="date" value={c.visited} set={visited => patch({ visited })} />
-          <Text id="p-land" label="坐落土地面積（平方公尺）" decimal value={c.land} set={land => patch({ land })} /><Text id="p-existing" label="同項目既有面積（平方公尺）" decimal value={c.existing} set={existing => patch({ existing })} />
-          <Text id="p-applied" label="申請面積（平方公尺）" decimal value={c.applied} set={applied => patch({ applied })} /><Text id="p-height" label="高度（公尺）" decimal value={c.height} set={height => patch({ height })} /></div>
-        <Text id="p-note" label="面積核算說明" value={c.areaNote} set={areaNote => patch({ areaNote })} rows={2} />
+          <Text id="p-land" label="坐落土地面積（平方公尺）" decimal bad={bad.includes("land")} value={c.land} set={land => patch({ land })} /><Text id="p-existing" label="同項目既有面積（平方公尺）" decimal bad={bad.includes("existing")} value={c.existing} set={existing => patch({ existing })} />
+          <Text id="p-applied" label="申請面積（平方公尺）" decimal bad={bad.includes("applied")} value={c.applied} set={applied => patch({ applied })} /><Text id="p-height" label="高度（公尺）" decimal bad={bad.includes("height")} value={c.height} set={height => patch({ height })} /></div>
+        {bad.length > 0 && <p role="alert" className="area-notes"><span className="error">紅框欄位請填數字，不可為負數，也不要加單位。修正前不會納入核算。</span></p>}
+        {dates.map(d => <p key={d} className="area-notes"><span className="warn">{d}</span></p>)}
+        {areaFacts(c) && <p className="small" role="status">核算　{areaFacts(c)}</p>}
+        <Text id="p-note" label="面積核算補充說明" value={c.areaNote} set={areaNote => patch({ areaNote })} rows={2} />
         <div className="row"><button className="btn ghost small" onClick={bring}>帶入占地試算結果</button><Link to="/area-check">開啟占地試算</Link><Link to="/survey" onClick={() => { if (surveyStore.isBlank(surveyStore.get())) surveyStore.set({ ...emptySurvey(), title: c.title, place: c.place, date: c.visited }); }}>現勘照片紀錄</Link></div>
         {chosen && <details><summary>附表基準原文</summary><p className="doc">{chosen.rule}</p><p className="doc small">可申請用地　{chosen.land}</p></details>}
         {annex !== 1 && <p className="callout">這是附表{"一二三四五"[annex - 1]}的設施，經營計畫應敘明事項和農作產銷設施不同，因此不套用第 12 條十項。請依該類條文核對「經營計畫」。</p>}
@@ -119,17 +123,13 @@ export default function PermitReview() {
           <button className="btn ghost small" onClick={() => { if (confirm(`改回「${v.label}」的內容？目前未另存的變更會消失。`)) store.set({ ...readVersion(v), versions: c.versions }); }}>改回這個版本</button></details>; })}
       </section>
 
-      <section className="card" id="g-drafts"><h2>文件草稿</h2>
-        <p className="small">依上面的紀錄整理，未填處以【】標示。草稿不等於核定，須由承辦人核對條、項、款與函釋後使用。</p>
-        {([["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision]] as const).map(([name, body]) => <details key={name}><summary>{name}</summary>
-          <pre className="doc draft">{body}</pre>{!body.startsWith("尚不產生") && <><Exports entries={[{ title: name, lines: [body] }]} version={law.modified_date || ""} name={name + "草稿"} /><CopyButton text={body} label={"複製" + name} /></>}</details>)}
-      </section>
+      <DraftList drafts={[["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision]]} />
       <p className="small muted">檢核項目依{roc(REVIEWED)}修正之容許辦法整理，{roc(REVIEWED_ON)}查核。引用前請核對<ExtLink href={law.official_url || "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022"}>官方現行原文</ExtLink>及<Link to="/regions">縣市規定</Link>。</p>
     </div>
     <section className="area-print" aria-hidden><h1>容許使用審查工作單</h1>
-      <p>案件　{c.title || "—"}　　土地　{c.place || "—"}　　設施　{c.facility || "—"}　　列印日　{roc(today())}<br />土地 {c.land || "—"}、既有 {c.existing || "—"}、申請 {c.applied || "—"}（平方公尺）<br />{c.areaNote}</p>
+      <p>案件　{c.title || "—"}　　土地　{c.place || "—"}　　設施　{c.facility || "—"}　　列印日　{cnDate(today())}<br />土地 {c.land || "—"}、既有 {c.existing || "—"}、申請 {c.applied || "—"}（平方公尺）<br />{areaFacts(c)}{c.areaNote}</p>
       <table className="t"><thead><tr>{["待證事實及要件", "證據與日期", "當事人說明", "理由及判定"].map(h => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{items.map(i => { const e = c.entries.find(x => x.id === i.id)!; return <tr key={i.id}><td>{i.name}<br />{i.articles.map(a => `第 ${a} 條`).join("、")}</td><td>{e.evidence || "—"}<br />{e.date}</td><td>{e.statement || "—"}</td><td>【{VERDICTS[e.verdict]}】{e.reason}{e.action && <><br />{e.action}</>}</td></tr>; })}</tbody></table>
-      <p>法規版本　{roc(law.modified_date)}修正。本單為承辦人工作紀錄，不構成准駁。</p></section>
+        <tbody>{items.map(i => { const e = c.entries.find(x => x.id === i.id)!; return <tr key={i.id}><td>{i.name}<br />{cite(i)}</td><td>{e.evidence || "—"}<br />{cnDate(e.date)}</td><td>{e.statement || "—"}</td><td>【{VERDICTS[e.verdict]}】{e.reason}{e.action && <><br />{e.action}</>}</td></tr>; })}</tbody></table>
+      <p>法規版本　{roc(law.modified_date)}修正。本單為承辦人工作紀錄，不構成准駁。</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p></section>
   </>;
 }

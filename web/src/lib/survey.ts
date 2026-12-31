@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { openCase, packCase } from "./caseFile";
+import { cnDate } from "./gov";
 import { encode } from "./word";
 
 export type Photo = { id: string; data: string; width: number; height: number; taken: string; lat: string; lon: string; accuracy: string; heading: string; note: string };
@@ -28,7 +29,7 @@ export function surveyDocx(c: Survey) {
     return p(`照片 ${n}`, 26, true) + `<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="照片 ${n}"/><a:graphic><a:graphicData uri="${ns}/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="${n}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="p${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
       + p(`時間　${x.taken || "未記錄"}　　拍攝方向　${x.heading || "未記錄"}\n位置　${placeOf(x)}\n說明　${x.note || "　"}`);
   }).join("");
-  const head = p("現勘照片紀錄", 36) + p(`案件　${c.title || "　"}\n日期　${c.date || "　"}　　地點　${c.place || "　"}\n出席人員　${c.people || "　"}\n備註　${c.note || "　"}`);
+  const head = p("現勘照片紀錄", 36) + p(`案件　${c.title || "　"}\n日期　${cnDate(c.date) || "　"}　　地點　${c.place || "　"}\n出席人員　${c.people || "　"}\n備註　${c.note || "　"}`);
   return zipSync({
     "[Content_Types].xml": strToU8(`<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`),
     "_rels/.rels": strToU8(`<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`),

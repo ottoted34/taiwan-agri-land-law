@@ -149,6 +149,9 @@ node ../scripts/tools/check_area.cjs
 - `#/worksheet/cert`、`house`、`violation`、`inspect` 共用 `web/src/lib/worksheets.ts`。每項的 `proof` 為條文必有文字，測試會核對條次與版本。法規修正時測試失敗，須重新核對後更新 `laws` 的日期。
 - 搜尋同義詞在 `config/synonyms/search_synonyms.yaml`。前端單元測試增為 160 項。
 
+- 公文格式共用 `web/src/lib/gov.ts`（民國日期、項次、句尾、日期檢查、Word 版面），畫面共用 `web/src/components/DraftList.tsx`。第 6 條各款以 `proof` 與原文核對。
+- 災害清冊以 3,000 筆測試，比對、統計與列印稿延後計算以免輸入卡頓。前端單元測試增為 165 項。
+
 尚待決定：是否把天然災害救助、農保、三七五減租、畜牧等法規正式收錄並每日同步。
 
 ## 下一步

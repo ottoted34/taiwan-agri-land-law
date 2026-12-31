@@ -1,11 +1,12 @@
 import { openCase, packCase } from "./caseFile";
+import { cnDate, no, stop, withSource } from "./gov";
 import { entryIssues, type Entry, type Verdict } from "./permit";
 
 /** proof 為條文中必有的文字，測試以收錄的官方原文核對，避免條次或款次引錯。 */
 export type WorkItem = { id: string; group: string; name: string; ask: string; law: string; article: string; cite: string; proof: string };
 type Draft = { name: string; kind: "notice" | "visit" | "memo" | "decision"; lead: string };
 export type Work = {
-  title: string; intro: string; subject: string; laws: Record<string, string>; groups: Record<string, string>; items: WorkItem[];
+  title: string; intro: string; /** 主旨，#為土地。 */ subject: string; /** 通知的依據條次與屆期效果，效果未明定者留待填。 */ basis: string; late: string; laws: Record<string, string>; groups: Record<string, string>; items: WorkItem[];
   verdicts: Record<Verdict, string>; drafts: Draft[]; tips?: string[];
 };
 export const LAW_NAMES: Record<string, string> = { M0020015: "農業用地作農業使用認定及核發證明辦法", M0110013: "農業用地興建農舍辦法", M0020022: "申請農業用地作農業設施容許使用審查辦法", M0020001: "農業發展條例", M0020016: "農業用地違規使用檢舉獎勵辦法", D0070030: "區域計畫法", D0070001: "都市計畫法", A0030055: "行政程序法", A0030210: "行政罰法" };
@@ -18,7 +19,7 @@ const c = maker("M0020015"), h = maker("M0110013"), v = maker("M0020001"), s = m
 export type WorkId = "cert" | "house" | "violation" | "inspect";
 export const WORKS: Record<WorkId, Work> = {
   cert: {
-    title: "農用證明審查工作單", intro: "核對文件、現場使用與設施合法性，產生補正通知、現勘單、簽稿與駁回理由草稿。", subject: "核發農業用地作農業使用證明書",
+    title: "農用證明審查工作單", intro: "核對文件、現場使用與設施合法性，產生補正通知、現勘單、簽稿與駁回理由草稿。", subject: "臺端申請坐落#農業用地作農業使用證明書案", basis: "第12條", late: "屆期仍未補正或補正仍未符合規定者，將依前開辦法第12條規定駁回。",
     laws: { M0020015: "2016-02-15" }, verdicts: usual,
     tips: ["實地勘查以一次為限（第 10 條），先補齊文件、確認指界再排勘查。", "賦稅減免或移轉用途不同時，效期與後續列管請另查常見問題。"],
     groups: { docs: "一、檢附文件", use: "二、作農業使用的情形", bar: "三、不得認定的情形（沒有該情形請標「符合」）", part: "四、部分面積例外", visit: "五、實地勘查程序" },
@@ -44,7 +45,7 @@ export const WORKS: Record<WorkId, Work> = {
     drafts: [{ name: "補正通知", kind: "notice", lead: "請於【核定期限】前補正" }, { name: "現勘單", kind: "visit", lead: "" }, { name: "簽稿", kind: "memo", lead: "" }, { name: "駁回理由", kind: "decision", lead: "" }],
   },
   house: {
-    title: "農舍申請人資格審查工作單", intro: "核對興建農舍的申請人資格、農地條件與經營計畫。適用農業發展條例第 18 條第 1 項案件，89 年修正前取得的農地請先確認案型。", subject: "申請興建農舍資格",
+    title: "農舍申請人資格審查工作單", intro: "核對興建農舍的申請人資格、農地條件與經營計畫。適用農業發展條例第 18 條第 1 項案件，89 年修正前取得的農地請先確認案型。", subject: "臺端申請於坐落#農業用地興建農舍資格審查案", basis: "第2條", late: "屆期未補正之處理【請核對依據後填列】。",
     laws: { M0110013: "2022-11-01" }, verdicts: usual, tips: ["89 年 1 月 28 日修正施行前取得者，適用第 3 條或第 4 條，條件不同。", "都市計畫、國家公園及縣市另有規定，請併查。"],
     groups: { who: "一、申請人資格", land: "二、農地條件", plan: "三、農業使用與經營計畫", build: "四、配置原則（建管單位主審）" },
     items: [
@@ -64,7 +65,7 @@ export const WORKS: Record<WorkId, Work> = {
     drafts: [{ name: "補正通知", kind: "notice", lead: "請於【核定期限】前補正" }, { name: "現勘單", kind: "visit", lead: "" }, { name: "簽稿", kind: "memo", lead: "" }, { name: "不予核定理由", kind: "decision", lead: "" }],
   },
   violation: {
-    title: "農地違規使用查報工作單", intro: "由受理檢舉、現場查證到移送裁罰機關與複查。農業單位查報，土地使用裁罰依區域計畫法或都市計畫法由權責機關辦理。", subject: "農業用地使用情形查報",
+    title: "農地違規使用查報工作單", intro: "由受理檢舉、現場查證到移送裁罰機關與複查。農業單位查報，土地使用裁罰依區域計畫法或都市計畫法由權責機關辦理。", subject: "臺端所有（使用）坐落#農業用地使用情形案", basis: "第32條", late: "屆期未改善者，將移請土地使用管制權責機關依規定辦理。",
     laws: { M0020001: "2026-11-20", M0020016: "2025-12-10", D0070030: "2000-01-26", D0070001: "2021-05-26", M0020022: "2025-12-31", A0030055: "2021-01-20", A0030210: "2022-06-15" },
     verdicts: { "": "未確認", ok: "已確認", fix: "請改善", check: "待查", fail: "疑似違規", na: "不適用" },
     tips: ["檢舉人姓名與聯絡方式依法保密，請勿填入本工作單、照片或移送附件。", "現況與核准內容不符，不等於已認定違規。先查核准文件與從來使用。"],
@@ -87,7 +88,7 @@ export const WORKS: Record<WorkId, Work> = {
     drafts: [{ name: "改善通知", kind: "notice", lead: "請於【核定期限】前改善並回復" }, { name: "現勘單", kind: "visit", lead: "" }, { name: "簽稿", kind: "memo", lead: "" }, { name: "移送查處意見", kind: "decision", lead: "" }],
   },
   inspect: {
-    title: "農業設施抽查工作單", intro: "已取得容許的設施完工檢查、抽查、限期改善與廢止前查核。", subject: "農業設施使用情形抽查",
+    title: "農業設施抽查工作單", intro: "已取得容許的設施完工檢查、抽查、限期改善與廢止前查核。", subject: "臺端坐落#之農業設施使用情形案", basis: "第33條第2項", late: "屆期仍未改善者，得依前開辦法第33條第2項規定廢止許可。",
     laws: { M0020022: "2025-12-31" }, verdicts: { ...usual, fix: "限期改善" }, tips: ["限期改善期間至多三個月，得展延一次，展延不得超過三個月（第 33 條第 3 項）。"],
     groups: { done: "一、期限與完工", use: "二、是否依核定計畫使用", next: "三、改善與通報" },
     items: [
@@ -117,19 +118,19 @@ export const rest = (w: WorkCase, group: string): WorkCase => { const ids = new 
 
 const blank = (t: string, name = "待填") => t.trim() || `【${name}】`;
 export function workDrafts(w: WorkCase): [string, string][] {
-  const work = workOf(w), sum = workSummary(w), main = Object.keys(work.laws)[0], place = blank(w.place, "土地地段地號"), names = work.verdicts;
-  const cite = (i: WorkItem) => (i.law === main ? "" : LAW_NAMES[i.law]) + i.cite;
-  const list = (k: Verdict[], line: (e: Entry, i: WorkItem) => string) => w.entries.filter(e => k.includes(e.verdict)).map((e, n) => `${n + 1}. ${line(e, work.items.find(i => i.id === e.id)!)}`).join("\n") || "（無）";
+  const work = workOf(w), sum = workSummary(w), main = Object.keys(work.laws)[0], place = blank(w.place, "土地地段地號"), names = work.verdicts, law = `「${LAW_NAMES[main]}」`;
+  const subject = work.subject.replace("#", place), cite = (i: WorkItem) => (i.law === main ? "" : `「${LAW_NAMES[i.law]}」`) + i.cite;
+  const list = (k: Verdict[], line: (e: Entry, i: WorkItem) => string) => w.entries.filter(e => k.includes(e.verdict)).map((e, n) => no(n + 1) + line(e, work.items.find(i => i.id === e.id)!)).join("\n") || "（無）";
   return work.drafts.map(({ name, kind, lead }): [string, string] => {
-    if (kind === "notice") return [name, [`【待核定】${name}草稿`, `主旨：有關坐落${place}${work.subject}案，${lead}，詳如說明，請查照。`, "說明：", `一、依據${LAW_NAMES[main]}【及相關法規】辦理。`, "二、應辦理事項如下：",
-      list(["fix"], (e, i) => `${i.name}（${cite(i)}）：${blank(e.action, "應辦理事項")}${e.evidence.trim() ? `　現有資料：${e.evidence.trim()}` : ""}`), "三、逾期未辦理之處理【請核對依據後填列】。"].join("\n")];
-    if (kind === "visit") return [name, ["現勘紀錄單", `案件　${blank(w.title)}　　土地　${place}`, `現勘日期　${blank(w.visited)}　　出席人員　【待填】`, "待確認事項",
-      list(["check"], (e, i) => `${i.name}：${blank(e.action, "待查事項")}\n   現場情形　【待填】　　照片編號　【待填】`), "實測面積　【待填】", "當事人陳述　【待填】", "（只記錄客觀事實，不在現場紀錄寫判斷）"].join("\n")];
-    if (kind === "memo") return [name, ["【待核定】簽稿草稿", `主旨：有關坐落${place}${work.subject}案辦理情形，簽請核示。`, "一、辦理結果", `${names.ok} ${sum.ok} 項、${names.fix} ${sum.fix} 項、${names.check} ${sum.check} 項、${names.fail} ${sum.fail} 項、${names[""]} ${sum.none} 項。`,
-      "二、需處理事項", list(["fix", "check", "fail"], (e, i) => `${i.name}（${names[e.verdict]}，${cite(i)}）：${e.reason.trim() || e.action.trim() || "【待填】"}`), "三、補充說明", blank(w.note), "四、擬辦　【待填】"].join("\n")];
+    if (kind === "notice") return [name, [`主旨：${subject}，${lead}，詳如說明，請查照。`, "說明：", `一、依據${law}${work.basis}規定辦理。`, "二、應辦理事項如下：",
+      list(["fix"], (e, i) => `${i.name}（${cite(i)}）：${withSource(blank(e.action, "應辦理事項"), e.evidence)}`), `三、${work.late}`].join("\n")];
+    if (kind === "visit") return [name, ["現勘紀錄單", `案件：${blank(w.title)}`, `土地：${place}`, `現勘日期：${blank(cnDate(w.visited))}`, "出席人員：【待填】", "一、待確認事項",
+      list(["check"], (e, i) => `${i.name}：${stop(blank(e.action, "待查事項"))}\n   現場情形：【待填】　照片編號：【待填】`), "二、實測面積：【待填】", "三、當事人陳述：【待填】", "（本紀錄只記載客觀事實，判斷另於簽稿敘明。）"].join("\n")];
+    if (kind === "memo") return [name, [`主旨：${subject.replace(/^臺端(?:所有（使用）)?/, "有關")}辦理情形，簽請核示。`, "說明：", `一、本案於${blank(cnDate(w.received), "受理日期")}受理，${w.visited ? cnDate(w.visited) + "現勘" : "【尚未現勘】"}。${names.ok} ${sum.ok} 項、${names.fix} ${sum.fix} 項、${names.check} ${sum.check} 項、${names.fail} ${sum.fail} 項、不適用 ${sum.na} 項、${names[""]} ${sum.none} 項。`,
+      "二、需處理事項如下：", list(["fix", "check", "fail"], (e, i) => `${i.name}（${names[e.verdict]}，${cite(i)}）：${stop(e.reason.trim() || e.action.trim() || "【待填】")}`), `三、補充說明：${w.note.trim() ? stop(w.note) : "【待填】"}`, "擬辦：【待填】"].join("\n")];
     const open = sum.none + sum.fix + sum.check;
     if (open || sum.incomplete || !sum.fail) return [name, `尚不產生${name}草稿。${open ? `尚有 ${open} 項未完成查核或改善。` : ""}${sum.incomplete ? `尚有 ${sum.incomplete} 項欄位未填齊。` : ""}${!open && !sum.incomplete ? `目前沒有「${names.fail}」的項目。` : ""}`];
-    return [name, [`【待核定】${name}草稿（由有權機關決定）`, `土地　${place}`, list(["fail"], (e, i) => `${i.name}\n   依據　${i.law === main ? LAW_NAMES[main] : ""}${cite(i)}\n   證據　${e.evidence.trim()}（${e.date}）\n   當事人說明　${e.statement.trim()}\n   理由　${e.reason.trim()}`), "作成處分前請確認已給予陳述意見機會，並載明救濟方法、期間及受理機關【待填】。"].join("\n")];
+    return [name, [`【待核定】${name}草稿（由有權機關決定）`, `土地：${place}`, list(["fail"], (e, i) => `${i.name}\n   依據：${i.law === main ? law : ""}${cite(i)}。\n   證據：${e.evidence.trim()}（${cnDate(e.date)}）。\n   當事人說明：${stop(e.statement)}\n   理由：${stop(e.reason)}`), "作成處分前請確認已給予陳述意見機會，並載明救濟方法、期間及受理機關【待填】。"].join("\n")];
   });
 }
 

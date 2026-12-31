@@ -444,3 +444,6 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .card[id^="g-"] > .row { margin-bottom:8px; }
 .work-list { margin-top:16px; }
 .work-list .chips { align-items:center; }
+.area-notes .warn { color:var(--warn); }
+.sign { display:none; }
+@media print { .sign { display:flex; gap:12mm; margin-top:12mm; break-inside:avoid; } .sign span { flex:1; border-top:1px solid #000; padding-top:2mm; } .area-print thead { display:table-header-group; } }

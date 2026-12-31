@@ -18,8 +18,11 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   const row=n=>p.locator('.permit-row').filter({has:p.locator('.permit-name',{hasText:n})}).first();
   const need=row('設施必要性');await need.getByRole('button',{name:'不符',exact:true}).click();await need.getByText('證據不足不能直接判為不符').waitFor();
   assert.equal(await p.locator('.permit-body').count(),1);await btn('其餘都符合').first().click();assert.equal(await p.locator('#g-docs .chip[aria-pressed=true]').count(),6);
-  await p.locator('summary').filter({hasText:/^補正通知$/}).click();const draft=await p.locator('pre.draft').first().innerText();assert(draft.includes('坐落測試段 0012-0001 地號')&&draft.includes('設置目的（第12條第2款）')&&draft.includes('請說明現有存放處所'));
-  await p.locator('summary').filter({hasText:/^決定理由$/}).click();await p.getByText('尚不產生決定理由草稿').waitFor();
+  await p.locator('summary').filter({hasText:/^補正通知/}).click();const draft=await p.locator('pre.draft').first().innerText();assert(draft.includes('坐落測試段 0012-0001 地號')&&draft.includes('（一）設置目的（第12條第2款）')&&draft.includes('115年12月1日')&&draft.includes('請說明現有存放處所'));
+  await p.locator('summary').filter({hasText:/^決定理由/}).click();await p.getByText('尚不產生決定理由草稿').waitFor();
+  await id('p-applied').fill('四十五');await p.getByText('紅框欄位請填數字').waitFor();assert.equal(await id('p-applied').getAttribute('aria-invalid'),'true');await id('p-applied').fill('45');
+  await id('p-visited').fill('2026-11-01');await p.getByText('現勘日期早於收件日期').waitFor();await id('p-visited').fill('2026-12-10');
+  {const [d]=await Promise.all([p.waitForEvent('download'),btn('下載 Word').first().click()]);await d.saveAs(path.join(S,name+'-notice.docx'));}
   await id('p-label').fill('初次送件');await btn('另存目前版本').click();await id('p-applied').fill('30');await p.getByText('初次送件').first().click();await p.getByText('申請面積　45 → 30').waitFor();
   const q=await save('存成案件檔','permit.json');await wide();await shot('permit');if(name==='desktop')await p.pdf({path:path.join(S,'permit.pdf'),preferCSSPageSize:true});
   await btn('清除暫存').click();await p.locator('.area-file input').first().setInputFiles(q);await p.getByText('已開啟案件檔').waitFor();assert.equal(await id('p-applied').inputValue(),'30');

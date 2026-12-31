@@ -61,7 +61,7 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   assert.equal(await p.locator('.parcel-map image').count(),0);broken=true;await p.getByLabel('地段界線').check();await p.getByText('底圖載入失敗').waitFor();
   assert(reqs.filter(r=>r.includes('nlsc')).every(r=>/^GET https:\/\/(wms\.nlsc\.gov\.tw\/wms\?|api\.nlsc\.gov\.tw\/other\/List)/.test(r)&&!decodeURIComponent(r).includes('虛構')));
   // 範例、匯出入、帶入試算
-  await btn('載入虛構範例').click();await p.locator('.line-list').getByText('9 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
+  await btn('載入虛構範例').click();await p.locator('.line-list').getByText('50 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
   await p.getByText('圖測比登記少 5 平方公尺').waitFor();assert.equal(await p.locator('.parcel-map image').count(),0,'本地平面不可疊底圖');
   const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('匯出 JSON').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
   const q=await dl();await btn('清除暫存').click();await inp.nth(0).setInputFiles(q);await p.getByText('已匯入 4 個圖形').waitFor();assert.equal(fs.readFileSync(q,'utf8'),fs.readFileSync(await dl(),'utf8'));
