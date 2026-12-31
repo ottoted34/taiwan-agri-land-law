@@ -8,7 +8,8 @@ import { questionWords } from "../lib/research";
 import { LocalTag } from "../components/county";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getAnnexes, getInterps, getLaws, getManifest, getTech } from "../lib/data";
+import { matchFaq } from "../lib/faq";
+import { getAnnexes, getFaq, getInterps, getLaws, getManifest, getTech } from "../lib/data";
 import { splitQuery, groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
 import type { ParsedQuery } from "../lib/search";
 import { articleAnchor, articleName, dt, letterDate, roc, rocToIso } from "../lib/text";
@@ -39,6 +40,7 @@ export default function SearchPage() {
   const showTech = sp.get("type") === "tech";
   const d = useAsync(() => loadAll(showTech), [showTech]);
   const annexes = useAsync(() => showTech ? Promise.resolve(null) : getAnnexes(), [showTech]);
+  const faq = useAsync(() => showTech ? Promise.resolve(null) : getFaq(), [showTech]);
   const q = sp.get("q") || "";
   const tab = (sp.get("type") as Tab) || "all";
   const page = Number(sp.get("page") || 1);
@@ -128,6 +130,7 @@ export default function SearchPage() {
       <Link className="chip" to={p.url} key={p.label}>{p.label}</Link>)}</div>}
     {showInterp && res.relaxed.length>0 && <div className="callout">沒有同時符合所有主題的函釋，以下可放寬為單一主題查詢。
       <div className="chips">{res.relaxed.map(x=><button key={x.term} className="chip" onClick={()=>set("q",x.term)}>{x.term}（{x.count} 筆參考）</button>)}</div></div>}
+    {faq.data && matchFaq(faq.data.items, q).map(x => <p className="callout info" key={x.id}><strong>常見問題　</strong><Link to={"/faq?id=" + x.id}>{x.q}</Link></p>)}
     <QueryInfo pq={pq} man={man} />
     {showInterp && res.cited.map(e => <section className="callout" key={e.no}>
       <strong>{e.no}　僅見引用</strong>

@@ -62,6 +62,7 @@ def build() -> dict:
                           "h": [[h.get("date") or "", h.get("text", "")[:160]] for h in l.get("histories", [])],
                           "a": [[a["key"], a.get("label"), a.get("chapter"), a["text"]] for a in l["articles"]]})
     write_json(out / "search-laws.json", law_index, compact=True)
+    write_json(out / "faq.json", faq(laws, interps), compact=True)
     write_json(out / "annexes.json", facility_annexes(laws), compact=True)
 
     # ---- interpretations
@@ -211,6 +212,44 @@ def facility_annexes(laws: list[dict]) -> dict:
                         for a in data["annexes"]]}
 
 
+def faq(laws: list[dict], interps: list[dict]) -> dict:
+    """常見問題。逐字核對引文；法規再修正、引文不符或函釋效力改變時列入 stale，不中斷建置。"""
+    data = load_yaml(paths.CONFIG / "faq.yaml")
+    annexes = facility_annexes(laws)
+    by_law = {l["id"]: l for l in laws}
+    by_id = {r["id"]: r for r in interps}
+
+    def flat(text: str) -> str:
+        return "".join((text or "").split())
+    items = []
+    for x in data["items"]:
+        stale, quotes, letters = [], [], []
+        for law_id, key, text in x.get("laws", []):
+            law = by_law.get(law_id) or {}
+            article = next((a for a in law.get("articles", []) if a["key"] == key), None)
+            if not article or flat(text) not in flat(article["text"]):
+                stale.append(f"{law.get('name', law_id)}第{key}條文字已變動")
+            elif law.get("modified_date") != data["checked"][law_id] or law.get("status") != "current":
+                stale.append(f"{law['name']}已於{law.get('modified_date')}修正")
+            quotes.append({"law": law_id, "name": law.get("name", law_id), "key": key, "text": text})
+        for number, name, text in x.get("annex", []):
+            row = next((i for i in annexes["items"] if i["annex"] == number and i["name"].startswith(name)), None)
+            if not row or flat(text) not in flat(row["rule"]):
+                stale.append(f"附表{number}文字已變動")
+            elif annexes["annexes"][number - 1]["outdated"]:
+                stale.append(f"附表{number}官方檔案已更換")
+            quotes.append({"annex": number, "name": (row or {}).get("category", ""), "text": text})
+        for letter_id, text, about in x.get("letters", []):
+            r = by_id.get(letter_id)
+            if not r or flat(text) not in flat(r.get("content")):
+                stale.append(f"函釋 {letter_id} 文字已變動")
+                continue
+            letters.append({"id": letter_id, "no": r["docno"], "d": r.get("date"), "v": r["validity"]["status"], "text": text, "about": about})
+        items.append({**{k: x[k] for k in ("id", "group", "q", "point", "search")}, "link": x.get("link"),
+                      "quotes": quotes, "letters": letters, "stale": sorted(set(stale))})
+    return {"checked": max(data["checked"].values()), "items": items}
+
+
 def county_summary(laws: list[dict]) -> list[dict]:
     """縣市選單：依 config/local/counties.yaml；收錄數以實際資料計算，未查核者 checked=false。"""
     p = paths.CONFIG / "local" / "counties.yaml"
@@ -270,6 +309,10 @@ def health(max_age_hours: float) -> tuple[bool, str]:
     stale = [str(a["annex"]) for a in facility_annexes([law] if law else [])["annexes"] if a["outdated"]] if law else []
     if stale:
         bad.append(f"容許辦法附表{'、'.join(stale)}的官方檔案已更換，請重新擷取核對（scripts/tools/extract_annexes.py）")
+    if law:
+        old = [f"{x['q']}（{'、'.join(x['stale'])}）" for x in faq(list(Store(paths.LAWS, cache=False).all()), list(Store(paths.INTERP, cache=False).all()))["items"] if x["stale"]]
+        if old:
+            bad.append("常見問題引用的規定已變動，請核對 config/faq.yaml：" + "；".join(old))
     if bad:
         return False, "資料同步逾時：\n" + "\n".join(bad)
     return True, "所有每日來源皆於期限內成功同步"

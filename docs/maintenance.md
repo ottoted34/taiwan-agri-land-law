@@ -253,3 +253,9 @@ Google 表單目前沿用地方規定欄位。若表單擁有者要擴大受理�
 3. 對照官方 PDF 檢查類別與跨頁項目，再跑測試。
 
 俗稱放在 `config/facilities/aliases.yaml`（附表）與 `config/synonyms/search_synonyms.yaml` 的 `related`（全站搜尋），只影響搜尋。
+
+## 常見問題更新
+
+內容在 `config/faq.yaml`。`point` 為白話重點，不得超出所引原文；引文由系統逐字比對。
+
+健康檢查顯示「常見問題引用的規定已變動」時，逐題對照現行條文，修改 `point` 與引文，再更新 `checked` 的法規修正日期。不要只改日期。引用的函釋若有新解釋，一併更換。
