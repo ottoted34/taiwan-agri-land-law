@@ -294,3 +294,13 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
   .filters.card details { border-top:0; padding:4px 0; }
   .layout-search { gap:12px; }
 }
+
+.chip[aria-pressed=true] { background:var(--brand-soft); color:var(--brand); border-color:var(--brand); }
+.faq { display:grid; gap:10px; margin:14px 0; }
+.faq > details > summary { cursor:pointer; font-weight:600; font-size:1.05rem; }
+.faq .tag { margin-left:8px; }
+.faq-point { font-size:1.05rem; }
+.faq h3 { margin:16px 0 6px; font-size:.95rem; color:var(--ink-3); }
+.faq blockquote { margin:0 0 12px; padding:2px 0 2px 14px; border-left:3px solid var(--line-strong); }
+.faq blockquote p { margin:0 0 4px; }
+.faq cite { font-style:normal; font-size:.88rem; }

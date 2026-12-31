@@ -1,4 +1,4 @@
-import type { AnnexData, InterpDetail, InterpIdx, InterpRow, LawDetail, LawIdx, LawVersion, Manifest, TechIdx } from "./types";
+import type { AnnexData, Faq, InterpDetail, InterpIdx, InterpRow, LawDetail, LawIdx, LawVersion, Manifest, TechIdx } from "./types";
 
 declare global {
   interface Window { agriOffline?: Record<string,unknown> }
@@ -30,6 +30,7 @@ export const getLaws = () => load<LawIdx[]>("search-laws.json");
 export const getInterps = () => load<InterpIdx[]>("search-interps.json");
 /** 輕量清單約為完整索引的五分之一。離線包只附完整索引，欄位相容。 */
 export const getInterpList = () => window.agriOffline ? getInterps() as Promise<InterpRow[]> : load<InterpRow[]>("list-interps.json");
+export const getFaq = () => load<Faq>("faq.json");
 export const getAnnexes = () => load<AnnexData>("annexes.json");
 export const getTech = () => load<TechIdx[]>("search-tech.json");
 async function lawId(id: string) {

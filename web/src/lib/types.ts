@@ -13,6 +13,10 @@ export interface InterpIdx {
 export interface AnnexItem { id: string; annex: number; category: string; name: string; rule: string; land: string; pages: number[]; alias: string[] }
 export interface AnnexData { law: string; modified_date: string; notes: Record<string, string>; items: AnnexItem[];
   annexes: { annex: number; title: string; url: string; outdated: boolean }[] }
+export interface FaqItem { id: string; group: string; q: string; point: string; search: string; link?: [string, string] | null; stale: string[];
+  quotes: { law?: string; annex?: number; name: string; key?: string; text: string }[];
+  letters: { id: string; no: string; d: string | null; v: string; text: string; about: string }[] }
+export interface Faq { checked: string; items: FaqItem[] }
 /** 不含內文的函釋清單，供只列標題的頁面使用。 */
 export type InterpRow = Pick<InterpIdx, "id" | "no" | "d" | "s" | "v" | "rel" | "fl" | "yh" | "kind" | "seen">;
 export interface TechIdx {

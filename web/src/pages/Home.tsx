@@ -48,6 +48,7 @@ export default function Home() {
       </div>
       <nav aria-label="主題查詢" className="research-links">
         {[
+          ["/faq","常見問題","20 題重點，附條文與函釋原文"],
           ["/afa","農糧署函釋","比對字號與引用來源"],
           ["/disputes","實務爭點庫","找常見疑義及相關函釋"],
           ["/annex","設施附表速查","查面積、高度、條件與可申請用地"],
