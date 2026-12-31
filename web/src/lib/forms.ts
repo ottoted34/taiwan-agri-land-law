@@ -23,6 +23,9 @@ const desk="https://eservices.taichung.gov.tw/AdvSearch/";
 export const taichung:[string,string,string][]=[
  ["permit","容許使用申請書、經營計畫書、蓄抽水計畫書（全市一致版）",desk+"CaseInfo/160/Notices/201908310110"],
  ["permit","興建自用農舍申請人資格審查書表",desk+"CaseInfo/160/Notices/202405270010/270008"],
+ ["","外埔區公所申辦書表下載","https://www.waipu.taichung.gov.tw/983304/983459/983483?PageSize=30&type=03"],
+ ["","外埔區公所 e 櫃檯書表（農用證明、容許、災害救助、轉作休耕、簡易水保）",desk+"index/160/Metasearch/0?ApplyType=0&CodeLv0=0&Lv1Dept=387750000A&Lv2Dept=750004"],
+ ["","耕地三七五租約登記申請書填寫範例（全市）","https://eservices.taichung.gov.tw/Common/CaseFormDownload?pkid=29010"],
  ["land","農用證明申請書（各區公所版本）",desk+"Index/160/Metasearch?KeyWord="+encodeURIComponent("農業使用證明")],
 ];
 export const evidence:Record<string,[string,string]>={

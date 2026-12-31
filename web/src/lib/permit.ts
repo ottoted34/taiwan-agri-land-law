@@ -1,6 +1,6 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
-import { cnDate, no, stop, withSource } from "./gov";
+import { advise, cnDate, no, siteLines, stop, tally, withSource } from "./gov";
 import { authority, heightNotes, TXG_RULE } from "./taichung";
 
 /** 檢核項目對照官方原文的查核版本。條文修正日期不同時，頁面會提示項目待更新。 */
@@ -123,6 +123,15 @@ export function areaFacts(c: PermitCase) {
   if (limit !== undefined && add !== null) out.push(`依附表換算上限 ${m2(limit)}，${(old || 0) + add > limit ? "已超過" : "未超過"}`);
   return out.length ? out.join("，") + "。" : "";
 }
+/** 核算已超過，但對應項目沒有標示補正、待查或不符時提醒，避免通知書漏列。 */
+export function conflicts(c: PermitCase): string[] {
+  const seen = (id: string) => ["fix", "check", "fail"].includes(c.entries.find(e => e.id === id)?.verdict || ""), land = num(c.land), total = (num(c.existing) || 0) + (num(c.applied) || 0), out: string[] = [];
+  const limit = c.annexItem === "1-13" ? materialLimit(c.land)?.area : c.annexItem === "1-6" && c.machines.length ? machineArea(c.machines).base : undefined;
+  if (limit !== undefined && num(c.applied) !== null && total > limit && !seen("annex")) out.push("面積超過附表換算上限，但「附表面積及設置條件」沒有標示補正、待查或不符，補正通知不會提到");
+  if (land && total > land * 0.4 && !seen("total") && c.entries.find(e => e.id === "total")?.verdict !== "na") out.push("申請加既有已超過土地面積 40%，但「農業設施總面積」沒有標示。如屬第 7 條例外請標不適用");
+  if (c.county === "臺中市" && heightNotes(c).over.length && !seen("height")) out.push("高度超過臺中市標準，但「高度及樓層」沒有標示補正、待查或不符");
+  return out;
+}
 const blank = (s: string, name = "待填") => s.trim() || `【${name}】`;
 const nameOf = (id: string) => ITEMS.find(i => i.id === id)!;
 /** 第 4 條、第 12 條的項目與款次一一對應，其餘無款次者只列條次。 */
@@ -140,11 +149,12 @@ export function drafts(c: PermitCase) {
     "三、如無法於期限內完成，請於期限屆滿前以書面敘明理由申請展延。", "四、屆期仍未補正者，將依前開辦法第6條第1項第1款規定不予同意。"].join("\n");
   const visit = ["現勘紀錄單", `案件：${blank(c.title)}`, `土地：${place}`, `設施：${facility}`, `現勘日期：${blank(cnDate(c.visited))}`, "出席人員：【待填】", "一、待確認事項",
     list(pick("check"), (e, i) => `${i.name}：${stop(blank(e.action, "待查事項"))}\n   現場情形：【待填】　照片編號：【待填】`),
-    `二、申請面積 ${blank(c.applied)} 平方公尺，實測【待填】平方公尺。`, "三、現況作物及面積：【待填】", "四、當事人陳述：【待填】", "（本紀錄只記載客觀事實，判斷另於簽稿敘明。）"].join("\n");
-  const memo = [`主旨：有關坐落${place}「${facility}」容許使用申請案審查情形，簽請核示。`, "說明：", `一、本案於${blank(cnDate(c.received), "收件日期")}收件，${c.visited ? cnDate(c.visited) + "現勘" : "【尚未現勘】"}。經查核 ${s.ok + s.fix + s.check + s.fail + s.na + s.none} 項，符合 ${s.ok} 項、補正 ${s.fix} 項、待查 ${s.check} 項、不符 ${s.fail} 項、不適用 ${s.na} 項、未判定 ${s.none} 項。`, "二、需處理事項如下：",
+    `二、申請面積 ${blank(c.applied)} 平方公尺，實測【待填】平方公尺。`, "三、各筆土地現況", siteLines(c.place),
+    ...(c.annexItem === "1-6" && c.machines.length ? ["四、農機具核對", ...c.machines.map(m => `   ${blank(m.name, "名稱")}：計畫 ${blank(m.length, "長")}×${blank(m.width, "寬")} 公尺，${blank(m.count, "數量")} 台　現場【有／無】　實測【待填】　使用證【待填】`), "五、當事人陳述：【待填】"] : ["四、當事人陳述：【待填】"]), "（本紀錄只記載客觀事實，判斷另於簽稿敘明。）"].join("\n");
+  const memo = [`主旨：有關坐落${place}「${facility}」容許使用申請案審查情形，簽請核示。`, "說明：", `一、本案於${blank(cnDate(c.received), "收件日期")}收件，${c.visited ? cnDate(c.visited) + "現勘" : "【尚未現勘】"}。${tally(s, VERDICTS)}`, "二、需處理事項如下：",
     list(rows.filter(e => ["fix", "check", "fail"].includes(e.verdict)), (e, i) => `${i.name}（${VERDICTS[e.verdict]}，${cite(i)}）：${stop(e.reason.trim() || e.action.trim() || "【待填】")}`),
     `三、面積核算：${facts || "【待填】"}`, ...(auth ? [`四、核定權限：${auth.cite ? auth.text.replace(/。$/, "") + `（${TXG_RULE}${auth.cite}）。` : auth.text}`] : []),
-    ...(high.length ? [`五、高度：申請高度 ${c.height.trim()} 公尺，超過「臺中市農業設施高度及樓層審查標準」附表所定${high.join("、")}，請確認有無不受限制之情形。`] : []), "擬辦：【待填】"].join("\n");
+    ...(high.length ? [`五、高度：申請高度 ${c.height.trim()} 公尺，超過「臺中市農業設施高度及樓層審查標準」附表所定${high.join("、")}，請確認有無不受限制之情形。`] : []), `擬辦：${(auth && !auth.who) || conflicts(c).length ? "【待填】" : advise(s, auth?.who === "city" ? "書面審查符合規定，擬檢送市府核定。" : "擬同意容許使用，並依規定核發同意書。")}`].join("\n");
   const fail = pick("fail"), open = s.none + s.fix + s.check;
   const forward = !auth ? "" : auth.who !== "city" ? `尚不產生送市府函。${auth.who ? "本案由公所審查及核定。" : auth.text}` : open || s.incomplete ? `尚不產生送市府函。書面審查尚有 ${open} 項未判定、補正或待查${s.incomplete ? `，${s.incomplete} 項欄位未填齊` : ""}。`
     : [`主旨：檢送坐落${place}農業用地作農業設施「${facility}」容許使用申請案書面審查資料1份，請查照核處。`, "說明：", `一、依據${TXG_RULE}${auth.cite}規定辦理。`,

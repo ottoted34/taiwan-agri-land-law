@@ -43,7 +43,8 @@ export function authority(c: PermitCase): Authority | null {
   const add = num(c.applied), listed = annex === 1 && ["1-5", "1-12"].includes(c.annexItem), limited = listed || c.special === "yes";
   if (add === null) return { who: "", text: "填入申請面積後，才能判斷由公所或市府核定。", cite: "" };
   if (c.kind === "change") {
-    const total = add + (num(c.existing) || 0);
+    const old = num(c.existing), total = add + (old || 0);
+    if (old === null && total <= 400) return { who: "", text: "變更案要看變更後的合計面積，請填同項目既有面積，沒有請填 0。", cite: "" };
     if (total > 400) return { who: "city", text: `變更後合計 ${area(total)} 平方公尺，超過 400 平方公尺。公所完成書面審查後送臺中市政府核定。`, cite: point + "第2款" };
     if (limited || !c.special) return { who: "", text: limited ? "變更案面積未超過 400 平方公尺，但屬特定細目或特定分區。要點就變更案沒有寫明這種情形，請洽農業局確認。" : "請先確認土地是否位於保護區、原住民保留地、森林區、風景區或國家公園區。", cite: "" };
     return { who: "office", text: `變更後合計 ${area(total)} 平方公尺，未超過 400 平方公尺，且以未增加細目為前提，由公所審查及核定。`, cite: point + "第1款第2目" };

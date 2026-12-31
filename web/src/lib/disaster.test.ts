@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { amountOf, checkRows, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, totals, type DisasterCase, type Row } from "./disaster";
+import { amountOf, checkRows, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, totals, type DisasterCase, type Row }  from "./disaster";
+import { rejectLetter, rejectReasons, reliefDates, sampleIds } from "./disaster";
 
 const row = (id: string, o: Partial<Row> = {}): Row => ({ ...newRow([]), id, applicant: id, village: "虛構里", section: "測試段", landNo: "0012", landArea: "1000", crop: "水稻", found: "水稻", declared: "500", planted: "500", damaged: "400", loss: "30", photos: "2", visited: "2026-10-05", ...o });
 const event = (o = {}): DisasterCase => ({ ...emptyDisaster(), name: "虛構颱風", deadline: "2026-10-20", standards: [{ crop: "水稻", amount: "18000", minLoss: "20" }], verified: true, source: "虛構公告", verifiedOn: "2026-10-01", ...o });
@@ -77,3 +78,17 @@ it("合併時相同者略過、新資料加入，內容不同則保留兩個版�
   expect(() => merge(mine, { ...other, name: "別的災害" })).toThrow("不同災害");
 });
 it("匯出再匯入一致", () => { const c = event({ rows: [row("r1")] }); expect(importDisaster(exportDisaster(c))).toEqual(c); });
+it("救助期限、抽樣與不符通知", () => {
+  expect(reliefDates("2026-10-02")).toEqual({ apply: "2026-10-16", survey: "2026-11-01" }); expect(reliefDates("")).toBeNull();
+  const rows = Array.from({ length: 11 }, (_, i) => ({ ...newRow([]), id: "r" + (i + 1), section: "測試段", landNo: String(i + 1) }));
+  expect(sampleIds(rows).size).toBe(3); expect([...sampleIds(rows, 2)]).toEqual([...sampleIds(rows, 2)]); expect(sampleIds(rows, 99).size).toBe(3);
+  const r = { ...rows[0], crop: "水稻", found: "玉米", visited: "2026-10-08", loss: "15", declared: "99" };
+  expect(rejectReasons(r)).toHaveLength(2); expect(rejectReasons({ ...r, found: "水稻", loss: "20" })).toEqual([]);
+  expect(rejectLetter({ ...emptyDisaster(), name: "虛構颱風" }, r)).toContain("（二）現勘損失率15%，未達百分之二十（第12條之1第1項第3款）。");
+  expect(checkRows({ ...emptyDisaster(), rows: [r] }).get("r1")!.join()).toContain("不足 0.01 公頃");
+  const old = JSON.parse(exportDisaster(emptyDisaster())); old.version = 1; delete old.case.announced; expect(importDisaster(JSON.stringify(old)).announced).toBe("");
+});
+it("第一列是標題而沒有定位字元時，仍依定位字元分欄", () => {
+  expect(parseTable("115 年清冊\n地段\t地號\n測試段\t1")).toEqual([["115 年清冊"], ["地段", "地號"], ["測試段", "1"]]);
+  expect(parseTable("清冊\na,b")).toEqual([["清冊"], ["a", "b"]]);
+});

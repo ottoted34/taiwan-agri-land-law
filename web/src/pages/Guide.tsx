@@ -12,6 +12,8 @@ export default function Guide() {
         <li><strong><Link to="/overlay">地籍套繪量測</Link></strong>：用地段地號找土地，在航照上量長度和面積，再帶到<Link to="/area-check">設施占地比例試算</Link>。</li>
         <li><strong><Link to="/survey">現勘照片紀錄</Link></strong>：拍照、記位置和方向，匯出 Word 照片附件。</li>
         <li><strong><Link to="/disaster">天然災害勘查助手</Link></strong>：匯入 Excel 清冊，找出重複申報、超過土地面積和缺照片的案件。</li>
+        <li><strong><Link to="/lease">三七五租約期滿處理</Link></strong>：匯入租約清冊，提示續訂、收回、調處或註銷，並產生通知書。</li>
+        <li><strong><Link to="/crop-plan">轉作休耕申報檢核</Link></strong>、<strong><Link to="/census">農情調查彙整</Link></strong>：檢查申報期間與重複，彙整各里面積並和去年比對。</li>
       </ul>
       <p className="callout">工具的內容只留在目前分頁，重新整理或關閉就會消失。離開前請按「存成案件檔」，下次用「開啟案件檔」接著做。</p>
     </section>

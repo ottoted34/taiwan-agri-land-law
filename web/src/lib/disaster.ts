@@ -1,22 +1,24 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
+import { addDays, addWorkdays, validDate } from "./days";
+import { cnDate, no } from "./gov";
 
 export type Standard = { crop: string; amount: string; minLoss: string };
 export type Row = {
   id: string; applicant: string; village: string; section: string; landNo: string; landArea: string; crop: string; declared: string; applied: string;
   found: string; planted: string; damaged: string; loss: string; photos: string; visited: string; note: string; conflict: string;
 };
-export type DisasterCase = { name: string; notice: string; region: string; deadline: string; source: string; verified: boolean; verifiedOn: string; standards: Standard[]; rows: Row[] };
+export type DisasterCase = { name: string; notice: string; region: string; /** 救助地區公告日。 */ announced: string; deadline: string; source: string; verified: boolean; verifiedOn: string; standards: Standard[]; rows: Row[] };
 export const MAX_ROWS = 3000;
 const nextId = (rows: { id: string }[]) => "r" + (Math.max(0, ...rows.map(r => Number(r.id.slice(1)) || 0)) + 1);
 export const newRow = (rows: Row[]): Row => ({ id: nextId(rows), applicant: "", village: "", section: "", landNo: "", landArea: "", crop: "", declared: "", applied: "", found: "", planted: "", damaged: "", loss: "", photos: "", visited: "", note: "", conflict: "" });
-export const emptyDisaster = (): DisasterCase => ({ name: "", notice: "", region: "", deadline: "", source: "", verified: false, verifiedOn: "", standards: [], rows: [] });
+export const emptyDisaster = (): DisasterCase => ({ name: "", notice: "", region: "", announced: "", deadline: "", source: "", verified: false, verifiedOn: "", standards: [], rows: [] });
 
-const clean = (s: string) => s.normalize("NFKC").replace(/\s/g, "").replace(/台/g, "臺");
-const micro = (s: string) => s.trim() ? parseArea(s) : null;
+export const clean = (s: string) => s.normalize("NFKC").replace(/\s/g, "").replace(/台/g, "臺");
+export const micro = (s: string) => s.trim() ? parseArea(s) : null;
 const show = (n: bigint) => (Number(n) / 1e6).toLocaleString("zh-TW", { maximumFractionDigits: 2 });
 /** 0012、12 與 0012-0000 視為同一筆。格式不明時以原文比對，不猜測。 */
-export function landKey(r: Row) {
+export function landKey(r: Pick<Row, "section" | "landNo">) {
   const no = clean(r.landNo), m = /^(\d{1,4})(?:[-之](\d{1,4}))?$/.exec(no);
   return no && clean(r.section) ? [clean(r.section), m ? m[1].padStart(4, "0") + (m[2] || "").padStart(4, "0") : no].join("|") : "";
 }
@@ -32,15 +34,21 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
     if (k) lands.set(k, [...(lands.get(k) || []), r]); else add(r, "地段或地號未填");
     if (r.conflict) add(r, `版本衝突，另有 ${r.conflict} 的紀錄，請核對後保留一筆`);
     for (const [v, n] of [[r.landArea, "土地面積"], [r.declared, "申報面積"], [r.planted, "種植面積"], [r.damaged, "受災面積"]]) if (v.trim() && micro(v) === null) add(r, `${n}不是有效數字`);
+    for (const [v, n] of [[r.applied, "申請日期"], [r.visited, "勘查日期"]]) if (v && !validDate(v)) add(r, `${n}不是有效日期`);
     if (r.loss.trim() && pct(r.loss) === null) add(r, "損害程度請填 0 至 100");
     if (r.crop.trim() && r.found.trim() && clean(r.crop) !== clean(r.found)) add(r, `作物不一致，申報${r.crop}、現勘${r.found}`);
     if (r.visited && !(Number(r.photos) > 0)) add(r, "已勘查但缺照片");
     if (c.deadline && r.applied && r.applied > c.deadline) add(r, "申請日逾申請期限");
+    const declared = micro(r.declared);
+    if (declared !== null && declared < 100_000_000n) add(r, "申報面積不足 0.01 公頃，請確認有無毗鄰土地可合併計算");
     const [land, planted, damaged] = [micro(r.landArea), micro(r.planted), micro(r.damaged)];
     if (planted !== null && damaged !== null && damaged > planted) add(r, "受災面積大於種植面積");
     if (land !== null && planted !== null && planted > land) add(r, "種植面積大於土地面積");
   }
   for (const rows of lands.values()) {
+    const seen = new Map<string, number>(), same = (r: Row) => [r.applicant, r.crop].map(clean).join("|");
+    for (const r of rows) if (!r.conflict && r.applicant) seen.set(same(r), (seen.get(same(r)) || 0) + 1);
+    for (const r of rows) if ((seen.get(same(r)) || 0) > 1 && !r.conflict) add(r, "同一人、同地號、同作物重複申報，請確認是否重複匯入");
     // 同一筆的衝突版本不可重複加總，只取較大的申報面積。
     const groups = new Map<string, bigint>();
     for (const r of rows) { const g = r.conflict ? [r.id, r.conflict].sort().join() : r.id, n = micro(r.declared) || 0n; groups.set(g, n > (groups.get(g) || 0n) ? n : groups.get(g) || 0n); }
@@ -57,6 +65,37 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
   return out;
 }
 
+/** 救助辦法第 12 條：翌日起十個工作日受理、三十日內完成勘查。國定假日與公告展延須另行核對。 */
+export const reliefDates = (announced: string) => { const apply = addWorkdays(announced, 10), survey = addDays(announced, 30); return apply ? { apply, survey } : null; };
+/** 無客觀證明文件時抽樣勘查 20% 以上。等距抽取，起始序號相同則結果相同，方便留存與複核。 */
+export function sampleIds(rows: Row[], from = 1) {
+  const start = Number.isSafeInteger(from) && from > 0 ? from : 1;
+  const n = Math.ceil(rows.length * 0.2), list = groupRows(rows).flatMap(g => g.rows);
+  return new Set(Array.from({ length: n }, (_, i) => list[(Math.floor(i * rows.length / n) + start - 1) % rows.length].id));
+}
+/** 不符規定的事由。只列勘查紀錄看得出來的兩種，其餘由承辦人填寫。 */
+export function rejectReasons(r: Row): string[] {
+  const loss = pct(r.loss), out: string[] = [];
+  if (r.crop.trim() && r.found.trim() && clean(r.crop) !== clean(r.found)) out.push(`申報作物為${r.crop.trim()}，現勘為${r.found.trim()}，與申報項目不符（第12條之1第1項第2款）`);
+  if (r.visited && loss !== null && loss < 20) out.push(`現勘損失率${r.loss.trim()}%，未達百分之二十（第12條之1第1項第3款）`);
+  return out;
+}
+export function rejectLetter(c: DisasterCase, r: Row) {
+  const why = rejectReasons(r), blank = (s: string, n: string) => s.trim() || `【${n}】`;
+  return [`主旨：臺端申請坐落${blank(r.section, "地段")}${blank(r.landNo, "地號")}地號「${blank(c.name, "災害名稱")}」農業天然災害現金救助案，經勘查與規定不符，如有意見請於【期限】前提出申覆，請查照。`, "說明：", "一、依據「農業天然災害救助辦法」第12條、第12條之1規定及臺端申請書辦理。",
+    `二、本所於${blank(cnDate(r.visited), "勘查日期")}勘查，結果如下：`, ...(why.length ? why.map((w, i) => no(i + 1) + w + "。") : ["【不符事由】"]), "三、逾期未提出申覆者，依勘查結果層報市府辦理。"].join("\n");
+}
+/** 依村里與作物加總申報面積，衝突版本只取較大的一筆。 */
+export function declaredTotals(rows: Row[]) {
+  const out = new Map<string, bigint>(), done = new Set<string>(), byId = new Map(rows.map(r => [r.id, r]));
+  for (const r of rows) {
+    if (done.has(r.id)) continue;
+    const other = r.conflict ? byId.get(r.conflict) : undefined; if (other) done.add(other.id);
+    const a = micro(r.declared) || 0n, b = other ? micro(other.declared) || 0n : 0n, k = clean(r.village) + "|" + clean(r.found || r.crop);
+    out.set(k, (out.get(k) || 0n) + (a > b ? a : b));
+  }
+  return out;
+}
 export const ready = (c: DisasterCase) => c.verified && !!c.source.trim() && !!c.verifiedOn;
 export function amountOf(c: DisasterCase, r: Row): { amount: number | null; note: string } {
   if (!ready(c)) return { amount: null, note: "救助標準未核實，停算" };
@@ -97,13 +136,13 @@ export function totals(c: DisasterCase) {
 
 export const COLUMNS: [keyof Row, string, RegExp][] = [
   ["applicant", "申請代號", /^(?:申請|申報)?(?:代號|編號|序號|案號)$/], ["village", "村里", /^(?:村里|里別|村別)$/], ["section", "地段", /^(?:地段|段別|段名|段小段)$/], ["landNo", "地號", /^地號$/],
-  ["landArea", "土地面積", /^(?:土地|登記)面積/], ["crop", "申報作物", /^(?:申報作物|作物|作物名稱|作物種類)$/], ["declared", "申報面積", /^申報(?:受災)?面積/], ["applied", "申請日期", /^(?:申請|申報|受理)日期?$/],
+  ["landArea", "土地面積", /^(?:土地|登記|本筆)面積/], ["crop", "申報作物", /^(?:申報作物|作物|作物別|作物名稱|作物種類)$/], ["declared", "申報面積", /^申報(?:受災)?面積/], ["applied", "申請日期", /^(?:申請|申報|受理)日期?$/],
   ["found", "現勘作物", /^(?:現勘|勘查)作物$/], ["planted", "種植面積", /^種植面積/], ["damaged", "受災面積", /^(?:受災|被害|核定受災)面積/], ["loss", "損害程度", /^(?:損害|被害)(?:程度|率)/],
   ["photos", "照片張數", /^照片(?:張數|數)?$/], ["visited", "勘查日期", /^(?:勘查|現勘)日期?$/], ["note", "備註", /^備註$/],
 ];
 /** 支援由 Excel 貼上的定位字元分隔，以及 CSV。 */
 export function parseTable(text: string): string[][] {
-  const t = text.replace(/^\uFEFF/, ""), sep = t.split(/\r?\n/, 1)[0].includes("\t") ? "\t" : ",";
+  const t = text.replace(/^\uFEFF/, ""), sep = t.replace(/"(?:[^"]|"")*"/g, "").includes("\t") ? "\t" : ",";
   const rows: string[][] = [[]];
   let cell = "", quoted = false;
   for (let i = 0; i < t.length; i++) {
@@ -129,14 +168,20 @@ export function isoDate(s: string) {
 export const UNITS = { m2: ["平方公尺", 1n], ha: ["公頃", 10_000n], are: ["公畝", 100n] } as const;
 export type Unit = keyof typeof UNITS;
 const AREAS = ["landArea", "declared", "planted", "damaged"] as const;
-const PARTS = { sub: /^小段$/, parent: /^(?:地號)?母[地]?號$/, child: /^(?:地號)?子[地]?號$/ };
-function unitOf(text: string): Unit | "" | null {
+export const PARTS = { sub: /^小段$/, parent: /^(?:地號)?母[地]?號$/, child: /^(?:地號)?子[地]?號$/ };
+export function unitOf(text: string): Unit | "" | null {
   const t = text.normalize("NFKC").replace(/\s/g, "");
   if (!t) return "";
   if (/^(?:公頃|ha|hectares?)$/i.test(t)) return "ha";
   if (/^(?:平方公尺|平方米|m2)$/i.test(t)) return "m2";
   return t === "公畝" || t === "a" ? "are" : null;
 }
+/** 只有一個欄名就叫「面積」時視為申報面積，兩個以上不猜測。 */
+export function bareArea(names: string[], used: Set<number>, put: (i: number) => void, known: boolean) {
+  const at = names.flatMap((h, i) => h === "面積" && !used.has(i) ? [i] : []);
+  if (!known && at.length === 1) { put(at[0]); used.add(at[0]); }
+}
+export const twoAreas = (names: string[] = []) => names.filter(h => h === "面積").length > 1 ? `清冊有 ${names.filter(h => h === "面積").length} 個「面積」欄，無法分辨，請把欄名改成「土地面積」與「申報面積」` : "";
 /** 清冊前面常有標題列，因此在前 15 列內找欄名。面積單位取自欄名或表頭上方，未標示時由使用者選擇，不猜測。 */
 export function mapRows(table: string[][], existing: Row[], chosen?: Unit) {
   const need = ["section", "landNo", "crop", "declared"] as const;
@@ -148,12 +193,13 @@ export function mapRows(table: string[][], existing: Row[], chosen?: Unit) {
       const col = COLUMNS.find(([k, , re]) => re.test(h) && !at.has(k));
       if (part) { parts.set(part, i); used.add(i); } else if (col) { at.set(col[0], i); used.add(i); }
     });
+    bareArea(names, used, i => at.set("declared", i), at.has("declared"));
     const missing = need.filter(k => !at.has(k) && !(k === "landNo" && parts.has("parent")));
     return { at, parts, head, names, used, missing };
   };
   const heads = table.slice(0, 15).map(read);
   const best = heads.reduce((m, h, i) => h.missing.length < heads[m].missing.length ? i : m, 0), found = heads[best];
-  if (!found || found.missing.length) throw new Error(`找不到欄名：${(found?.missing || need).map(k => COLUMNS.find(c => c[0] === k)![1]).join("、")}`);
+  if (!found || found.missing.length) throw new Error(twoAreas(found?.names) || `找不到欄名：${(found?.missing || need).map(k => COLUMNS.find(c => c[0] === k)![1]).join("、")}`);
   const { at, parts, head, names, used } = found;
   const above = /單位[:：]?([^\s,，)）]+)/.exec(table.slice(0, best).flat().map(clean).join(" "))?.[1] || "";
   const units = new Map<keyof Row, Unit>();
@@ -203,10 +249,11 @@ export function merge(mine: DisasterCase, other: DisasterCase) {
     rows.push({ ...r, id, conflict: r.id });
     conflicts++;
   }
+  if (rows.length > MAX_ROWS) throw new Error(`合併後超過 ${MAX_ROWS.toLocaleString("zh-TW")} 筆，請依村里分檔`);
   return { next: { ...mine, rows }, added, same, conflicts };
 }
 
-const FILE = { format: "agri-disaster", version: 1, model: { ...emptyDisaster(), standards: [{ crop: "", amount: "", minLoss: "" }], rows: [newRow([])] } as DisasterCase, maxRows: MAX_ROWS };
+const FILE = { format: "agri-disaster", version: 2, upgrade: { 1: (old: Record<string, unknown>) => ({ announced: "", ...old }) }, model: { ...emptyDisaster(), standards: [{ crop: "", amount: "", minLoss: "" }], rows: [newRow([])] } as DisasterCase, maxRows: MAX_ROWS };
 export const exportDisaster = (c: DisasterCase) => packCase(c, FILE);
 export function importDisaster(text: string) {
   const c = openCase(text, FILE);
