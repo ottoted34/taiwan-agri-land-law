@@ -98,6 +98,8 @@ export default function Overlay() {
     setView(null);
     setMsg({ text: `已加入 ${items.length} 個圖形。` });
   };
+  // 來源、日期與精度屬於該檔案，結束匯入後清空，避免誤記到下一個圖形。
+  const closeFile = () => { setReading(null); put({ crs: "", source: "", date: "", accuracy: "" }); };
   const open = async (file: File) => {
     try {
       if (file.size > 10_000_000) throw new Error("檔案超過 10 MB");
@@ -165,8 +167,8 @@ export default function Overlay() {
             <p><strong>{reading.file}</strong>　讀到 {reading.items.length} 個面{reading.skipped > 0 && `，另有 ${reading.skipped} 個點、線或空白項目未採用`}。</p>
             <Select id="o-crs" text={reading.declared ? "檔案坐標系（依檔案標示或格式規範）" : "檔案沒有標示坐標系，請向圖資單位確認後選擇"} value={form.crs} empty="請選擇" disabled={!!reading.declared} options={Object.entries(CRS).map(([k, v]) => [k, v.name])} set={crs => put({ crs })} />
             {form.crs && <p className="small">轉換方法　{CRS[form.crs as Crs].method}</p>}
-            <div className="row"><button className="btn small" disabled={!form.crs} onClick={() => { try { add(reading.items, form.crs as Crs); setReading(null); } catch (e) { fail(e); } }}>加入 {reading.items.length} 個圖形</button>
-              <button className="btn ghost small" onClick={() => setReading(null)}>取消</button></div>
+            <div className="row"><button className="btn small" disabled={!form.crs} onClick={() => { try { add(reading.items, form.crs as Crs); closeFile(); } catch (e) { fail(e); } }}>加入 {reading.items.length} 個圖形</button>
+              <button className="btn ghost small" onClick={closeFile}>取消</button></div>
           </div> : <>
             <Input id="o-name" text="圖形名稱" value={form.name} set={name => put({ name })} placeholder="例 測試段 0012-0001、申請資材室" />
             <label htmlFor="o-points">邊界點坐標（每行一點，先東西向 X，再南北向 Y，單位公尺）</label>

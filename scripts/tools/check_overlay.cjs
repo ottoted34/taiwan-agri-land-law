@@ -34,6 +34,7 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   await inp.nth(1).setInputFiles(geo);await p.getByText('沒有標示坐標系').waitFor();assert(await btn('加入 1 個圖形').isDisabled());
   await id('o-role').selectOption('applied');await id('o-crs').selectOption('wgs84');await btn('加入 1 個圖形').click();await p.getByRole('alert').getByText('經緯度範圍').waitFor();
   await id('o-crs').selectOption('twd97-121');await btn('加入 1 個圖形').click();await p.locator('.overlay-shape').nth(1).getByText('圖測 100 平方公尺').waitFor();
+  assert.equal(await id('o-source').inputValue(),'','匯入後須清空圖資來源');
   // 範例、匯出入、帶入試算
   await btn('載入虛構範例').click();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
   await p.getByText('圖測比登記少 5 平方公尺').waitFor();
