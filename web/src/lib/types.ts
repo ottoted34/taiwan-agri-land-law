@@ -16,6 +16,7 @@ export interface AnnexData { law: string; modified_date: string; notes: Record<s
 export interface FaqItem { id: string; group: string; q: string; point: string; search: string; link?: [string, string] | null; stale: string[];
   quotes: { law?: string; annex?: number; name: string; key?: string; text: string }[];
   letters: { id: string; no: string; d: string | null; v: string; text: string; about: string }[] }
+export interface UpdateRow { t: "law" | "interp"; id: string; d: string; s: string; x: string; cty?: string | null; cmp?: { a: string; b: string; d: string; gap: boolean } | null; v?: string; seen?: string }
 export interface Faq { checked: string; items: FaqItem[] }
 /** 不含內文的函釋清單，供只列標題的頁面使用。 */
 export type InterpRow = Pick<InterpIdx, "id" | "no" | "d" | "s" | "v" | "rel" | "fl" | "yh" | "kind" | "seen">;

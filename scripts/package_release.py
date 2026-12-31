@@ -28,7 +28,7 @@ def package(out):
     data = {}
     for path in sorted((DIST / "data").rglob("*.json")):
         key = path.relative_to(DIST / "data").as_posix()
-        if not re.fullmatch(r"(?:manifest|sources|annexes|faq|list-interps|search-(?:interps|laws|tech)|api/v1/(?:index|letters.schema)|"
+        if not re.fullmatch(r"(?:manifest|sources|annexes|faq|recent|list-interps|search-(?:interps|laws|tech)|api/v1/(?:index|letters.schema)|"
                             r"(?:laws|interps)/[^/]+|versions/[^/]+/[^/]+)\.json", key):
             raise ValueError(f"Unknown public data type {key}")
         data[key] = json.loads(path.read_text())
