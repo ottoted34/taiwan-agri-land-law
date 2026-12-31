@@ -8,7 +8,7 @@ import Connections from "../components/Connections";
 import { Link, useParams } from "react-router-dom";
 import { getInterp, getInterps, getManifest } from "../lib/data";
 import { articleAnchor, articleName, dt, letterDate, roc } from "../lib/text";
-import { CopyButton, COURSE_FLAG, CourseTag, ErrorBox, ExtLink, Loading, Section, TypeTag, useAsync, ValidityTag } from "../components/ui";
+import { CopyButton, COURSE_FLAG, CourseTag, ErrorBox, ExtLink, Loading, Report, Section, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
 const SOURCE_NAME: Record<string, string> = {
   "rmis-interpretations": "農地及農舍法規檢索系統（函釋明細）", "rmis-lawexp": "農地及農舍法規檢索系統（法規對應解釋函頁）",
@@ -50,6 +50,7 @@ export default function InterpPage() {
       {indexed && <LetterTools r={indexed}/>}
       <div id="later" className="anchor">{indexed && <Evidence r={indexed} version={man.built_at}/>}</div>
       {indexed && all.data && <Timeline r={r} item={indexed} rows={all.data}/>}
+      <p><Report what={"函釋：" + r.docno} path={"/interp/" + r.id} /></p>
       <h2>函釋資料與來源</h2>
       <dl className="kv card" style={{ marginBottom: 16 }}>
         <dt>發文機關</dt><dd>{r.agency_text || "（原始資料未載）"}{r.historical_name && r.agency_name && <div className="small muted">改制前機關：{r.historical_name}；目前業務承接機關（業務對照，非效力認定）：{r.agency_name}</div>}</dd>

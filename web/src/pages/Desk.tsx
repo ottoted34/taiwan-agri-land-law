@@ -18,8 +18,9 @@ export default function Desk(){
       <ul>{links.map(([href,label])=><li key={href}><Link to={href}>{label} →</Link></li>)}</ul>
     </section>)}</div>
     <h2>推廣與訓練</h2>
-    <div className="chips">{[["overview","功能簡介與 QR Code"],["manual","承辦操作手冊"],["training","新人實作教材"]].map(([id,name])=>
-      <a className="chip" key={id} href={"./guides/"+id+".pdf"}>{name} · PDF</a>)}</div>
+    <div className="chips">{[["overview","一頁使用說明與 QR Code"],["manual","承辦操作手冊"],["training","新人實作教材"]].map(([id,name])=>
+      <a className="chip" key={id} href={"./guides/"+id+".pdf"}>{name} · PDF</a>)}
+      <a className="chip" href="./guides/overview.png">一頁使用說明 · 圖片（可傳群組）</a></div>
     <h2>離線使用與資料介接</h2>
     <section className="card">
       <p>本站資料建置於 {man?.built_at||"讀取中"}。離線版為固定快照，請先比對日期。內網部署前請取得機關資訊單位同意。</p>

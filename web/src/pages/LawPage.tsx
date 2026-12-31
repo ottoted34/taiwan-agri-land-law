@@ -6,7 +6,7 @@ import { useEffect, useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getInterpList, getLaw } from "../lib/data";
 import { articleAnchor, articleName, dt, letterDate, roc } from "../lib/text";
-import { CopyButton, CourseTag, ErrorBox, ExtLink, Loading, Section, TypeTag, useAsync, ValidityTag } from "../components/ui";
+import { Report, CopyButton, CourseTag, ErrorBox, ExtLink, Loading, Section, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
 const STATUS: Record<string, string> = { current: "現行有效", abolished: "已廢止", partially_pending: "有已公布尚未施行之規定", needs_review: "尚待查核" };
 const SRC: Record<string, string> = { "moj-law-api": "全國法規資料庫開放資料", "rmis-laws": "農地及農舍法規檢索系統" };
@@ -64,6 +64,7 @@ export default function LawPage() {
         <CopyButton text={cite} label="複製引用" />
         {fullVersions.length >= 2 && <Link className="btn ghost small" to={`/law/${law.id}/compare`}>版本比較</Link>}
         <button className="btn ghost small" onClick={() => window.print()}>列印</button>
+        <Report what={"法規：" + law.name} path={"/law/" + law.id} />
       </div>
       {law.foreword && <p className="doc">{law.foreword}</p>}
       <section className="card">

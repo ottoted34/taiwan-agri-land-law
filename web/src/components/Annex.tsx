@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { AnnexData } from "../lib/types";
 import { annexTitle, type AnnexHit } from "../lib/annex";
 import { roc } from "../lib/text";
-import { ExtLink } from "./ui";
+import { ExtLink, Report } from "./ui";
 
 export function AnnexCard({ data, hit, open }: { data: AnnexData; hit: AnnexHit; open?: boolean }) {
   const { item } = hit;
@@ -20,9 +20,9 @@ export function AnnexCard({ data, hit, open }: { data: AnnexData; hit: AnnexHit;
       {!complete && <><h4>申請基準或條件</h4><div className="doc">{item.rule}</div></>}
       <h4>可申請用地別</h4><div className="doc">{item.land}</div>
     </details>
-    <p className="small">{annex.url
+    <div className="row small"><span>{annex.url
       ? <ExtLink href={annex.url}>官方附表 PDF{!annex.outdated && `（第 ${item.pages.join("、")} 頁）`}</ExtLink>
-      : <Link to={"/law/" + data.law}>到法規頁查看目前的官方附件</Link>}</p>
+      : <Link to={"/law/" + data.law}>到法規頁查看目前的官方附件</Link>}</span><Report what={`附表${"一二三四五"[item.annex - 1]}：${annexTitle(item)}`} path={"/annex?annex=" + item.annex + "&q=" + encodeURIComponent(annexTitle(item))} /></div>
   </article>;
 }
 
