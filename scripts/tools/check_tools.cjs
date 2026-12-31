@@ -14,7 +14,7 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   // 容許審查
   await p.goto(site+'#/desk');await p.getByRole('link',{name:/容許使用審查工作單/}).click();await p.getByRole('heading',{level:1,name:'容許使用審查工作單'}).waitFor();
   assert.equal(await p.getByText('檢核項目仍依').count(),0);await btn('載入虛構範例').click();
-  await p.getByText('清單占地合計 3.2 平方公尺').waitFor();await p.getByText('附表換算上限 60 平方公尺').waitFor();
+  await p.getByText('清單占地合計 3.2 平方公尺').first().waitFor();await p.getByText('附表換算上限 60 平方公尺').first().waitFor();
   const row=n=>p.locator('.permit-row').filter({has:p.locator('.permit-name',{hasText:n})}).first();
   const need=row('設施必要性');await need.getByRole('button',{name:'不符',exact:true}).click();await need.getByText('證據不足不能直接判為不符').waitFor();
   assert.equal(await p.locator('.permit-body').count(),1);await btn('其餘都符合').first().click();assert.equal(await p.locator('#g-docs .chip[aria-pressed=true]').count(),6);
