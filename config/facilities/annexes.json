@@ -6,7 +6,6 @@
    "annex": 1,
    "title": "附表一 農作產銷設施分類別規定",
    "url": "https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000410407",
-   "sha256": "105571db99eee808df069f225da138394a260f3abcd66031c965070b65c993d8",
    "items": [
     {
      "category": "農業生產設施",
@@ -219,7 +218,6 @@
    "annex": 2,
    "title": "附表二 林業設施分類別規定",
    "url": "https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000410408",
-   "sha256": "044d3c77971d8dd7e7b8bf2e0d4f82b6d1fc1c0ec2a38b2c385197cd5a6c426d",
    "items": [
     {
      "category": "林業經營設施",
@@ -323,7 +321,6 @@
    "annex": 3,
    "title": "附表三：自然保育設施分類別規定",
    "url": "https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000235612",
-   "sha256": "8dc0b95e92288c4874d130c39ca0802adce2c330539777adf84d333df243969c",
    "items": [
     {
      "category": "野生動物保育設施",
@@ -359,7 +356,6 @@
    "annex": 4,
    "title": "附表四 水產養殖設施分類別規定",
    "url": "https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000410409",
-   "sha256": "64d84afedd5c884f334e993f90c0f468ce472c49c42cab2428feede677615ffc",
    "items": [
     {
      "category": "室外水產養殖生產設施",
@@ -441,7 +437,6 @@
    "annex": 5,
    "title": "附表五 畜牧設施分類別規定",
    "url": "https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000314826",
-   "sha256": "214cb9470bd0175e3cefa5b9091e900e4f3471d8a9c97dde6db2e290239e87c3",
    "items": [
     {
      "category": "養畜設施",

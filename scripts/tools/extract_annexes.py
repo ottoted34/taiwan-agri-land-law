@@ -4,7 +4,6 @@
 需要 pdfplumber 與 poppler（pdftotext）。法規修正後須重新執行，並人工對照官方附表。
 """
 from collections import Counter
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -112,7 +111,7 @@ def main(folder):
         rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
         print(number, attachment["name"], len(rows), "逐字核對相符")
         out.append({"annex": number, "title": re.sub(r"\.PDF$", "", attachment["name"], flags=re.I), "url": attachment["url"],
-                    "sha256": sha256(path.read_bytes()).hexdigest(), "items": rows})
+                    "items": rows})
     OUT.write_text(json.dumps({"law": LAW, "modified_date": law["modified_date"], "annexes": out}, ensure_ascii=False, indent=1) + "\n")
 
 
