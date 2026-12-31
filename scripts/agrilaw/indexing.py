@@ -75,7 +75,7 @@ def build() -> dict:
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
     passages = passages_for(interps, load_yaml(paths.CONFIG / "relations/passages.yaml"))
     checked = apply_reviews(interps)
-    write_json(out / "updates.json", updates(laws, interps, comparable), compact=True)
+    write_json(out / "recent.json", updates(laws, interps, comparable), compact=True)
     write_json(out / "faq.json", faq(laws, interps), compact=True)   # 須在套用人工查核之後
     for r in interps:
         if r["id"] not in checked and (r.get("validity") or {}).get("confirmed"):
