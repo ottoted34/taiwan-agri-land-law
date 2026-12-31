@@ -46,6 +46,11 @@ export default function LawPage() {
         {law.review && <> 收錄審核：{law.review.reviewed_by || "—"}（{law.review.reviewed_at || "—"}）{law.review.issue && <>，<a href={law.review.issue} target="_blank" rel="noopener noreferrer">審核紀錄 ↗</a></>}。</>}
         {law.review?.note && <div><strong>使用提醒：</strong>{law.review.note}</div>}</div>}
       <h1>{law.name}</h1>
+      <label className="jump no-print"><span>跳到</span><select value="" onChange={e => { const x = e.target.value;
+        if (x.startsWith("a-")) history.replaceState(null, "", `#/law/${law.id}#${x}`); document.getElementById(x)?.scrollIntoView(); }}>
+        <option value="">選擇條文</option>{law.articles.map(a => <option key={a.key} value={articleAnchor(a.key)}>{a.label || articleName(a.key)}　{a.text.replace(/\s+/g, "").slice(0, 16)}</option>)}
+        {law.attachments.length > 0 && <option value="law-files">附表／附件</option>}<option value="law-history">修正沿革</option>
+      </select></label>
       <dl className="kv card" style={{ marginBottom: 16 }}>
         <dt>狀態</dt><dd>{STATUS[law.status] || law.status}{law.effective_note && <div className="small">施行說明：{law.effective_note}</div>}{law.abandon_note && <div className="small">廢止：{law.abandon_note}</div>}</dd>
         <dt>最新修正（發布）日期</dt><dd>{roc(law.modified_date, true)}（{law.modified_date || "—"}）{law.effective_date && <>；施行日期 {roc(law.effective_date, true)}</>}</dd>
@@ -83,10 +88,12 @@ export default function LawPage() {
           </div>;
         })}
       </section>
+      <div id="law-files" className="anchor"/>
       {law.attachments.length > 0 && <Section title="附表／附件">
         <ul>{law.attachments.map((a, i) => <li key={i}>{a.url ? <ExtLink href={a.url}>{a.name}</ExtLink> : a.name}</li>)}</ul>
         <p className="small muted">附表檔案連結至官方網站，本站未複製檔案內容。設施分類、面積及條件請以官方附表為準。</p>
       </Section>}
+      <div id="law-history" className="anchor"/>
       <Section title="修正沿革">
         <ol className="small">{law.histories.map((h, i) => <li key={i}>{h.text}</li>)}</ol>
       </Section>
