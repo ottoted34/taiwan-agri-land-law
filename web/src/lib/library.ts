@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { emptyCase } from "./area";
-import { setAreaCase } from "./areaStore";
+import { clearDrafts } from "./drafts";
 import { roc } from "./text";
 import type { InterpIdx, InterpRow } from "./types";
 
@@ -77,7 +76,7 @@ export function select(id:string) {
 export function articleId(law:string, key:string) { return law+"#"+key; }
 
 export function setShared(active:boolean){
-  if (!active) setAreaCase(emptyCase());
+  if (!active) clearDrafts();
   shared=active;
   state=active ? {...empty,paused:true} : {...restore()};
   listeners.forEach(fn=>fn());
@@ -85,7 +84,7 @@ export function setShared(active:boolean){
   catch { return false; }
 }
 export function clearApp(){
-  setAreaCase(emptyCase());
+  clearDrafts();
   state={...empty,paused:shared};
   listeners.forEach(fn=>fn());
   try { localStorage.removeItem("assist-county"); localStorage.removeItem(key); return true; }

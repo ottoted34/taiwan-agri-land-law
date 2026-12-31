@@ -42,7 +42,8 @@ export default function Review({ area }: { area: Area }) {
         <ol>{issue.checks.map(check => <li key={check}>{check}</li>)}</ol>
         <div className="row">
           <Link className="btn small" to={"/assist?issue=" + issue.id}>帶入案件審查</Link>
-          {area === "permit" && issue.id === "plan" && <Link className="btn small" to="/area-check">多筆土地面積檢核</Link>}
+          {area === "permit" && issue.id === "plan" && <Link className="btn small" to="/area-check">設施占地比例試算</Link>}
+          {area === "permit" && issue.id === "plan" && <Link className="btn small" to="/overlay">地籍套繪量測</Link>}
           <CopyButton label="複製查核清單" text={[point?.label || issue.name, issue.question, ...issue.checks.map(c => "□ " + c), location.href].join("\n")} />
           <Link className="small" to={"/forms?area="+area}>查表件</Link>
           <Link className="small" to="/regions">查縣市規定</Link>

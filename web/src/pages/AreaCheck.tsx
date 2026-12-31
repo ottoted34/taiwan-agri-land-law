@@ -30,7 +30,7 @@ function Field({ path, label, value, onChange, issues, area, placeholder }: {
       onChange={e => onChange(e.target.value)} />
     <Notes path={path} issues={issues} /></div>;
 }
-const RECORDS = [["measured", "圖測面積（㎡）"], ["declared", "申報面積（㎡）"], ["accepted", "審查採認面積（㎡）"]] as const;
+const RECORDS = [["measured", "圖測面積（平方公尺）"], ["declared", "申報面積（平方公尺）"], ["accepted", "審查採認面積（平方公尺）"]] as const;
 
 function ParcelCard({ p, i, issues }: { p: Parcel; i: number; issues: Issue[] }) {
   const at = "parcels." + p.id;
@@ -38,14 +38,14 @@ function ParcelCard({ p, i, issues }: { p: Parcel; i: number; issues: Issue[] })
     <Field key={k} path={`${at}.${k}`} label={label} value={p[k]} area={area} placeholder={placeholder} issues={issues} onChange={v => patchParcel(p.id, { [k]: v })} />;
   return <fieldset className="card">
     <legend>第 {i + 1} 筆土地</legend>
-    <div className="area-fields">
-      {field("county", "縣市")}{field("town", "鄉鎮市區")}{field("section", "地段")}{field("subsection", "小段（沒有可留空）")}
-      {field("parent", "母地號", false, "例 0012")}{field("child", "子地號（沒有可留空）", false, "例 0001")}
-      {field("registered", "登記面積（㎡）", true)}{field("included", "納入計算面積（㎡）", true)}
+    <div className="area-fields four">
+      {field("county", "縣市")}{field("town", "鄉鎮市區")}{field("section", "地段")}{field("subsection", "小段", false, "沒有可留空")}
+      {field("parent", "地號（母號）", false, "例 0012")}{field("child", "地號（子號）", false, "例 0001，沒有可留空")}
+      {field("registered", "登記面積（平方公尺）", true)}{field("included", "要計入的面積（平方公尺）", true)}
     </div>
     <div className="row">
-      <label className="area-check"><input id={at + ".inScope"} type="checkbox" checked={p.inScope} onChange={e => patchParcel(p.id, { inScope: e.target.checked })} /> 列入計算範圍</label>
-      <button className="btn ghost small" disabled={!p.registered.trim()} onClick={() => patchParcel(p.id, { included: p.registered })}>納入面積同登記面積</button>
+      <label className="area-check"><input id={at + ".inScope"} type="checkbox" checked={p.inScope} onChange={e => patchParcel(p.id, { inScope: e.target.checked })} /> 這筆土地要計入</label>
+      <button className="btn ghost small" disabled={!p.registered.trim()} onClick={() => patchParcel(p.id, { included: p.registered })}>全部計入（同登記面積）</button>
       <div className="spacer" />
       <button className="btn ghost small" aria-label={`刪除第 ${i + 1} 筆土地`} onClick={() => {
         if (!confirm(`刪除第 ${i + 1} 筆土地，並移除各設施在這筆土地的分配面積？`)) return;
@@ -82,16 +82,16 @@ function FacilityCard({ f, i, parcels, issues }: { f: Facility; i: number; parce
   };
   return <fieldset className="card">
     <legend>第 {i + 1} 項設施</legend>
-    <div className="area-fields">
+    <div className="area-fields four">
       {field("name", "設施名稱")}
       <div><label htmlFor={at + ".kind"}>類別</label>
         <select id={at + ".kind"} value={f.kind} onChange={e => patchFacility(f.id, { kind: e.target.value as Kind })}>
           {Object.entries(KINDS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}</select></div>
-      {field("area", "設施總面積（㎡）", true)}
+      {field("area", "設施總面積（平方公尺）", true)}
       {field("reason", f.kind === "excluded" ? "排除計算的理由（必填）" : "列計理由或依據")}
     </div>
     <div id={at + ".allocations"} tabIndex={-1} role="group" aria-label={`第 ${i + 1} 項設施分配面積`}>
-      <strong>分配到各筆土地（㎡）</strong> <span className="small muted">總面積只計一次，各筆分配加總須等於總面積。</span>
+      <strong>分配到各筆土地（平方公尺）</strong> <span className="small muted">總面積只計一次，各筆分配加總須等於總面積。</span>
       <Notes path={at + ".allocations"} issues={issues} />
       <div className="area-fields">{parcels.map((p, n) => { const left = rest(p.id); return <div key={p.id} className="area-allocation">
         <Field path={`${at}.allocations.${p.id}`} label={`第 ${n + 1} 筆　${parcelName(p)}${p.inScope ? "" : "（範圍外）"}`} area value={value(p.id)} issues={issues} onChange={v => allocate(p.id, v)} />
@@ -118,7 +118,7 @@ function Outcome({ c, r, unit }: { c: AreaCase; r: Result; unit: Unit }) {
   return <>
     <p className={"area-status " + r.status}><strong>{statusText(r, unit)}</strong></p>
     <dl className="kv">
-      <dt>分母</dt><dd>{show(r.base)}（範圍內 {c.parcels.filter(p => p.inScope).length} 筆「納入計算面積」加總）</dd>
+      <dt>分母</dt><dd>{show(r.base)}（範圍內 {c.parcels.filter(p => p.inScope).length} 筆「要計入的面積」加總）</dd>
       <dt>既有</dt><dd>{show(r.existing)}</dd>
       <dt>本次申請</dt><dd>{show(r.applied)}</dd>
       <dt>合計</dt><dd><strong>{show(r.total)}</strong></dd>
@@ -152,12 +152,12 @@ function PrintSheet({ c, r, issues, unit }: { c: AreaCase; r: Result | null; iss
   const table = (head: string[], rows: ReactNode[][]) => <table className="t"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead>
     <tbody>{rows.map((row, i) => <tr key={i}>{row.map((x, j) => <td key={j}>{x}</td>)}</tr>)}</tbody></table>;
   return <section className="area-print" aria-hidden>
-    <h1>多筆土地面積檢核工作單</h1>
+    <h1>設施占地比例試算工作單</h1>
     <p>案件　{cell(c.title)}　　列印日　{new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })}<br />計算範圍　{cell(c.scope)}<br />備註　{cell(c.note)}</p>
-    <h2>一、土地（㎡）</h2>
+    <h2>一、土地（平方公尺）</h2>
     {table(["序", "地籍", "登記", "圖測", "申報", "審查採認", "納入計算", "範圍", "備註"], c.parcels.map((p, i) =>
       [i + 1, parcelName(p), cell(p.registered), cell(p.measured), cell(p.declared), cell(p.accepted), cell(p.included), p.inScope ? "列入" : "未列入", cell(p.note)]))}
-    <h2>二、設施（㎡）</h2>
+    <h2>二、設施（平方公尺）</h2>
     {c.facilities.length ? table(["序", "設施", "類別", "總面積", "圖測", "申報", "審查採認", "分配", "理由"], c.facilities.map((f, i) =>
       [i + 1, cell(f.name), KINDS[f.kind], cell(f.area), cell(f.measured), cell(f.declared), cell(f.accepted),
         f.allocations.map(a => `第 ${c.parcels.findIndex(p => p.id === a.parcel) + 1} 筆 ${a.area}`).join("、") || "—", cell(f.reason)])) : <p>未登錄設施。</p>}
@@ -183,8 +183,8 @@ function Converter() {
   return <details className="card"><summary>單位換算（平方公尺、公頃、坪）</summary>
     <div className="area-fields"><div><label htmlFor="convert">數值</label><input id="convert" inputMode="decimal" value={value} onChange={e => setValue(e.target.value)} /></div>
       <div><label htmlFor="convert-unit">單位</label><select id="convert-unit" value={from} onChange={e => setFrom(e.target.value as Unit)}>{Object.entries(UNITS).map(([k, u]) => <option key={k} value={k}>{u.name}</option>)}</select></div></div>
-    <p role="status">{out ? `${out.m2} ㎡ ＝ ${out.ha} 公頃 ＝ ${out.ping} 坪` : value.trim() ? "請填非負數字，小數最多 6 位。" : ""}</p>
-    <p className="small muted">1 坪 ＝ 400／121 ㎡。上方欄位一律填平方公尺。</p></details>;
+    <p role="status">{out ? `${out.m2} 平方公尺 ＝ ${out.ha} 公頃 ＝ ${out.ping} 坪` : value.trim() ? "請填非負數字，小數最多 6 位。" : ""}</p>
+    <p className="small muted">1 坪 ＝ 400／121 平方公尺。上方欄位一律填平方公尺。</p></details>;
 }
 
 export default function AreaCheck() {
@@ -220,8 +220,9 @@ export default function AreaCheck() {
     <Field path={k} label={label} value={c[k]} placeholder={placeholder} area={area} issues={issues} onChange={v => patch({ [k]: v })} />;
   return <>
     <div className="area-tool intake no-print">
-      <h1>多筆土地面積檢核</h1>
-      <p>逐筆登錄土地與設施，核對分配面積，計算合計、占比與所填上限的差額。</p>
+      <h1>設施占地比例試算</h1>
+      <p>一案有多筆土地或多棟設施時，算出設施合計占土地的比例，以及距離上限還剩多少或超過多少。</p>
+      <p className="small">有地籍圖或設施圖檔時，可先用<Link to="/overlay">地籍套繪量測</Link>量出面積，再帶到這裡。</p>
       <div className="callout"><strong>試辦階段請用虛構案件。</strong>內容只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。重新整理或關閉分頁就會消失，需要保留請匯出 JSON。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) { setAreaCase(importCase(JSON.stringify(example))); setMsg({ text: "已載入虛構範例。40% 只是示範輸入。" }); } }}>載入虛構範例</button>

@@ -85,17 +85,17 @@ export function checkArea(c: AreaCase): { issues: Issue[]; result: Result | null
     const same = (seen.get(parcelKey(p)) || []).filter(n => n !== i);
     if (same.length) add(at + ".parent", "error", `與第 ${same.map(n => n + 1).join("、")} 筆土地重複`);
     const registered = read(at + ".registered", p.registered, "登記面積", true);
-    const n = read(at + ".included", p.included, "納入計算面積", p.inScope);
+    const n = read(at + ".included", p.included, "要計入的面積", p.inScope);
     if (n !== null) included.set(p.id, n);
-    if (n !== null && registered !== null && n > registered) add(at + ".included", "warn", "納入計算面積大於登記面積，請確認依據");
+    if (n !== null && registered !== null && n > registered) add(at + ".included", "warn", "要計入的面積大於登記面積，請確認依據");
     readRecords(at, p);
   });
   const scope = c.parcels.filter(p => p.inScope);
   const base = scope.reduce((sum, p) => sum + (included.get(p.id) || 0n), 0n);
   if (!c.parcels.length) add("parcels", "missing", "請新增土地");
-  else if (!scope.length) add(`parcels.${c.parcels[0].id}.inScope`, "error", "請至少將一筆土地列入計算範圍");
+  else if (!scope.length) add(`parcels.${c.parcels[0].id}.inScope`, "error", "請至少勾選一筆要計入的土地");
   else if (!base && scope.every(p => included.has(p.id)))
-    add(`parcels.${scope[0].id}.included`, "error", "範圍內納入計算面積合計為 0，分母不可為零");
+    add(`parcels.${scope[0].id}.included`, "error", "範圍內要計入的面積合計為 0，分母不可為零");
 
   const rows = new Map<string, Row>(c.parcels.map(p => [p.id, { id: p.id, included: included.get(p.id) || 0n, existing: 0n, applied: 0n }]));
   const names = new Set<string>();
@@ -132,7 +132,7 @@ export function checkArea(c: AreaCase): { issues: Issue[]; result: Result | null
   for (const p of c.parcels) {
     const row = rows.get(p.id)!;
     if (included.has(p.id) && row.existing + row.applied > row.included)
-      add(`parcels.${p.id}.included`, "warn", "分配到此筆的設施面積大於納入計算面積，請確認樓地板或投影面積口徑");
+      add(`parcels.${p.id}.included`, "warn", "分配到此筆的設施面積大於要計入的面積，請確認樓地板或投影面積口徑");
   }
 
   let limit: bigint | null = null;
@@ -167,7 +167,7 @@ function format(num: bigint, den: bigint, places: number, unit: string) {
   return (n * den === num * scale ? "" : "約 ") + whole + (tail ? "." + tail : "") + unit;
 }
 // 一坪為 400/121 平方公尺。
-export const UNITS = { m2: { name: "平方公尺", label: "㎡", num: 1n, den: 1n, places: 2 }, ha: { name: "公頃", label: "公頃", num: 1n, den: 10_000n, places: 6 }, ping: { name: "坪", label: "坪", num: 121n, den: 400n, places: 2 } };
+export const UNITS = { m2: { name: "平方公尺", label: "平方公尺", num: 1n, den: 1n, places: 2 }, ha: { name: "公頃", label: "公頃", num: 1n, den: 10_000n, places: 6 }, ping: { name: "坪", label: "坪", num: 121n, den: 400n, places: 2 } };
 export type Unit = keyof typeof UNITS;
 export const showDiff = ({ num, den }: Fraction, unit: Unit = "m2") => {
   const u = UNITS[unit];
