@@ -167,7 +167,7 @@ function format(num: bigint, den: bigint, places: number, unit: string) {
   return (n * den === num * scale ? "" : "約 ") + whole + (tail ? "." + tail : "") + unit;
 }
 // 一坪為 400/121 平方公尺。
-export const UNITS = { m2: { name: "平方公尺", label: "㎡", num: 1n, den: 1n, places: 2 }, ha: { name: "公頃", label: "公頃", num: 1n, den: 10_000n, places: 6 }, ping: { name: "坪", label: "坪", num: 121n, den: 400n, places: 2 } };
+export const UNITS = { m2: { name: "平方公尺", label: "平方公尺", num: 1n, den: 1n, places: 2 }, ha: { name: "公頃", label: "公頃", num: 1n, den: 10_000n, places: 6 }, ping: { name: "坪", label: "坪", num: 121n, den: 400n, places: 2 } };
 export type Unit = keyof typeof UNITS;
 export const showDiff = ({ num, den }: Fraction, unit: Unit = "m2") => {
   const u = UNITS[unit];

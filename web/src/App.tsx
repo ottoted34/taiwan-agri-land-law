@@ -1,5 +1,6 @@
 import Desk from "./pages/Desk";
 import AreaCheck from "./pages/AreaCheck";
+import Overlay from "./pages/Overlay";
 import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
 import Contribute from "./pages/Contribute";
@@ -15,7 +16,7 @@ import Regions from "./pages/Regions";
 import Remedies from "./pages/Remedies";
 import Facilities from "./pages/Facilities";
 import Afa from "./pages/Afa";
-import { useUnsavedWarning } from "./lib/areaStore";
+import { useUnsavedWarning } from "./lib/drafts";
 import { routeTitle, useTitle } from "./lib/title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="/annex" element={<Annexes />} />
         <Route path="/desk" element={<Desk />} />
         <Route path="/area-check" element={<AreaCheck />} />
+        <Route path="/overlay" element={<Overlay />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />
         <Route path="/contribute" element={<Contribute />} />

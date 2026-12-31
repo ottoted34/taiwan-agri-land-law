@@ -7,24 +7,24 @@ import { clearApp, setShared } from "./library";
 const sample = (): AreaCase => importCase(JSON.stringify(example));
 const messages = (c: AreaCase, path: string) => checkArea(c).issues.filter(i => i.path === path).map(i => i.level + "：" + i.message);
 
-it("驗收：合計 410 ㎡，占 16.4%，測試上限 40% 時餘 590 ㎡", () => {
+it("驗收：合計 410 平方公尺，占 16.4%，測試上限 40% 時餘 590 平方公尺", () => {
   const { result, issues } = checkArea(sample());
   expect(issues).toEqual([]);
-  expect(showArea(result!.base)).toBe("2,500 ㎡");
-  expect(showArea(result!.existing)).toBe("350 ㎡");
-  expect(showArea(result!.applied)).toBe("60 ㎡");
-  expect(showArea(result!.total)).toBe("410 ㎡");
+  expect(showArea(result!.base)).toBe("2,500 平方公尺");
+  expect(showArea(result!.existing)).toBe("350 平方公尺");
+  expect(showArea(result!.applied)).toBe("60 平方公尺");
+  expect(showArea(result!.total)).toBe("410 平方公尺");
   expect(showPercent(result!.total, result!.base)).toBe("16.4%");
   expect(result!.status).toBe("within");
-  expect(showDiff(result!.diff!)).toBe("590 ㎡");
+  expect(showDiff(result!.diff!)).toBe("590 平方公尺");
 });
-it("驗收：本次改為 700 ㎡時超過 50 ㎡", () => {
+it("驗收：本次改為 700 平方公尺時超過 50 平方公尺", () => {
   const c = sample();
   c.facilities[1].area = "700";
   c.facilities[1].allocations[0].area = "700";
   const { result } = checkArea(c);
   expect(result!.status).toBe("over");
-  expect(showDiff(result!.diff!)).toBe("50 ㎡");
+  expect(showDiff(result!.diff!)).toBe("50 平方公尺");
 });
 it("驗收：未選上限仍有合計與占比，基準待確認", () => {
   const c = { ...sample(), limit: "", basis: "" };
@@ -43,7 +43,7 @@ it("比較時不受浮點與四捨五入影響", () => {
   c.facilities[1].area = c.facilities[1].allocations[0].area = "650.000001";
   const r = checkArea(c).result!;
   expect(r.status).toBe("over");
-  expect(showDiff(r.diff!)).toBe("小於 0.01 ㎡");
+  expect(showDiff(r.diff!)).toBe("小於 0.01 平方公尺");
   expect(showPercent(r.total, r.base)).toBe("約 40%");
 });
 it("地號保留前導零，補零、台臺、全形與段字差異仍視為同一筆", () => {
@@ -88,7 +88,7 @@ it("上限須大於 0 且不超過 100", () => {
 it("跨地號設施只計一次，分配不平衡時指出差額", () => {
   const c = sample();
   c.facilities[0].allocations[1].area = "130";
-  expect(messages(c, "facilities.f1.allocations")[0]).toMatch(/330 ㎡.*350 ㎡.*少 20 ㎡/);
+  expect(messages(c, "facilities.f1.allocations")[0]).toMatch(/330 平方公尺.*350 平方公尺.*少 20 平方公尺/);
   expect(checkArea(c).result).toBeNull();
   c.facilities[0].allocations = [];
   expect(messages(c, "facilities.f1.allocations")[0]).toMatch(/^missing/);
@@ -97,10 +97,10 @@ it("只計範圍內的分配面積，並列出範圍外面積與逐筆明細", (
   const c = sample();
   c.parcels[0].inScope = false;
   const { result } = checkArea(c);
-  expect(showArea(result!.base)).toBe("1,000 ㎡");
-  expect(showArea(result!.total)).toBe("210 ㎡");
-  expect(showArea(result!.outside)).toBe("200 ㎡");
-  expect(result!.rows.map(r => [r.id, showArea(r.existing), showArea(r.applied)])).toEqual([["p1", "200 ㎡", "0 ㎡"], ["p2", "150 ㎡", "60 ㎡"]]);
+  expect(showArea(result!.base)).toBe("1,000 平方公尺");
+  expect(showArea(result!.total)).toBe("210 平方公尺");
+  expect(showArea(result!.outside)).toBe("200 平方公尺");
+  expect(result!.rows.map(r => [r.id, showArea(r.existing), showArea(r.applied)])).toEqual([["p1", "200 平方公尺", "0 平方公尺"], ["p2", "150 平方公尺", "60 平方公尺"]]);
 });
 it("排除計算須附理由，且不計入合計", () => {
   const c = sample();
@@ -108,8 +108,8 @@ it("排除計算須附理由，且不計入合計", () => {
   expect(messages(c, "facilities.f2.reason")[0]).toMatch(/^missing/);
   c.facilities[1].reason = "虛構理由";
   const { result } = checkArea(c);
-  expect(showArea(result!.total)).toBe("350 ㎡");
-  expect(showArea(result!.excluded)).toBe("60 ㎡");
+  expect(showArea(result!.total)).toBe("350 平方公尺");
+  expect(showArea(result!.excluded)).toBe("60 平方公尺");
 });
 it("納入大於登記、分配大於土地、疑似重複設施只提醒", () => {
   const c = sample();

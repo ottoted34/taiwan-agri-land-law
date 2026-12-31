@@ -183,8 +183,8 @@ function Converter() {
   return <details className="card"><summary>單位換算（平方公尺、公頃、坪）</summary>
     <div className="area-fields"><div><label htmlFor="convert">數值</label><input id="convert" inputMode="decimal" value={value} onChange={e => setValue(e.target.value)} /></div>
       <div><label htmlFor="convert-unit">單位</label><select id="convert-unit" value={from} onChange={e => setFrom(e.target.value as Unit)}>{Object.entries(UNITS).map(([k, u]) => <option key={k} value={k}>{u.name}</option>)}</select></div></div>
-    <p role="status">{out ? `${out.m2} ㎡ ＝ ${out.ha} 公頃 ＝ ${out.ping} 坪` : value.trim() ? "請填非負數字，小數最多 6 位。" : ""}</p>
-    <p className="small muted">1 坪 ＝ 400／121 ㎡。上方欄位一律填平方公尺。</p></details>;
+    <p role="status">{out ? `${out.m2} 平方公尺 ＝ ${out.ha} 公頃 ＝ ${out.ping} 坪` : value.trim() ? "請填非負數字，小數最多 6 位。" : ""}</p>
+    <p className="small muted">1 坪 ＝ 400／121 平方公尺。上方欄位一律填平方公尺。</p></details>;
 }
 
 export default function AreaCheck() {
@@ -222,6 +222,7 @@ export default function AreaCheck() {
     <div className="area-tool intake no-print">
       <h1>設施占地比例試算</h1>
       <p>一案有多筆土地或多棟設施時，算出設施合計占土地的比例，以及距離上限還剩多少或超過多少。</p>
+      <p className="small">有地籍圖或設施圖檔時，可先用<Link to="/overlay">地籍套繪量測</Link>量出面積，再帶到這裡。</p>
       <div className="callout"><strong>試辦階段請用虛構案件。</strong>內容只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。重新整理或關閉分頁就會消失，需要保留請匯出 JSON。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) { setAreaCase(importCase(JSON.stringify(example))); setMsg({ text: "已載入虛構範例。40% 只是示範輸入。" }); } }}>載入虛構範例</button>

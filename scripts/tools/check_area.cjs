@@ -30,11 +30,11 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   await f('facilities.f2.area','60');await f('facilities.f2.allocations.p2','60');
   const st=()=>p.locator('.area-tool .area-status').innerText();
   assert.equal(await st(),'適用基準待確認');
-  await f('limit','40');await f('basis','測試假設');assert.match(await st(),/剩餘 590 ㎡/);
-  const t=await p.locator('.area-tool dl.kv').innerText();assert(t.includes('410 ㎡')&&t.includes('16.4%')&&t.includes('2,500 ㎡'));
+  await f('limit','40');await f('basis','測試假設');assert.match(await st(),/剩餘 590 平方公尺/);
+  const t=await p.locator('.area-tool dl.kv').innerText();assert(t.includes('410 平方公尺')&&t.includes('16.4%')&&t.includes('2,500 平方公尺'));
   await f('facilities.f2.area','700');assert.equal(await p.locator('.area-tool .area-status').count(),0);
-  await p.getByText('少 640 ㎡').first().waitFor();
-  await f('facilities.f2.allocations.p2','700');assert.match(await st(),/超過所填上限 50 ㎡/);
+  await p.getByText('少 640 平方公尺').first().waitFor();
+  await f('facilities.f2.allocations.p2','700');assert.match(await st(),/超過所填上限 50 平方公尺/);
   await p.locator('.area-status').first().scrollIntoViewIfNeeded();await p.screenshot({path:S+`/${name}-1.png`});
   await p.screenshot({path:S+`/${name}-full.png`,fullPage:true});
   // 重複、負數
