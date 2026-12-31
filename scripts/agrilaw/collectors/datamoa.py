@@ -22,6 +22,19 @@ DATE = ["出版日期年月", "出刊時間", "出版日期", "發布日期", "�
 LINK = ["連結位址1PDF", "檔案連結", "下載連結", "刊物網址", "詳細網址", "連結", "網址", "連結位址", "URL", "PDF連結"]
 ABSTRACT = ["解答", "摘要", "說明"]
 PERSONAL_FIELDS = {"姓名", "電子信箱", "聯絡電話", "聮絡電話", "手機", "地址", "身分證"}
+MOBILE = re.compile(r"(?<!\d)(?<!第)(?<!第 )09\d{2}[-－– ]?\d{3}[-－– ]?\d{3}(?!\d)")
+CONTACT = re.compile(r"(?<!\d)(?<!第)[(（]?0[2-8]\d{0,2}[)）]?[-－– ]?\d{3,4}[-－– ]?\d{3,4}(?!\d)|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PERSON = re.compile(r"先生|小姐|女士|太太|班長|農友|農民|老闆|主席|顧問|經理|君")
+
+
+def has_personal_contact(row: dict) -> bool:
+    """問答內容常附農友手機。有手機，或電話、信箱前後緊接個人稱謂者，整筆不收錄。機關總機不受影響。"""
+    text = " ".join(re.sub(r"https?://\S+", " ", nfkc(str(v))) for v in row.values() if v not in (None, ""))
+    if MOBILE.search(text):
+        return True
+    return any(PERSON.search(text[max(0, m.start() - 22):m.end() + 8]) for m in CONTACT.finditer(text))
+
+
 AUTHOR = ["作者", "撰稿人"]
 ISSUE = ["編號", "期別", "期數", "卷期"]
 
@@ -163,8 +176,11 @@ class DataMoaPublications(Collector):
                 res.notes.append(f"{ds['title']}（{ds['unit_id']}）含個人聯絡資料欄位，依個資原則不收錄")
                 res.extra.setdefault("complete_units", []).append(ds["unit_id"])
                 continue
-            n = 0
+            n = skipped = 0
             for row in data:
+                if has_personal_contact(row):
+                    skipped += 1
+                    continue
                 title = clean(str(_first(row, TITLE) or ""))
                 issue = nfkc(str(_first(row, ISSUE) or ""))
                 link = _first(row, LINK)
@@ -194,7 +210,7 @@ class DataMoaPublications(Collector):
                     "raw": {k: v for k, v in row.items() if v not in (None, "")},
                 })
                 n += 1
-            res.notes.append(f"{ds['title']}：{n} 筆")
+            res.notes.append(f"{ds['title']}：{n} 筆" + (f"（另 {skipped} 筆含個人聯絡方式，不收錄）" if skipped else ""))
             res.extra.setdefault("complete_units", []).append(ds["unit_id"])  # type: ignore[attr-defined]
         if mode == "technical" and sets and unavailable == len(sets):
             try:
