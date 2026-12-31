@@ -1,6 +1,8 @@
 # 農地法規函釋資料庫
 
-**Taiwan Agricultural Land Law and Interpretation Database**
+**Taiwan Agricultural Land Law and Interpretation Database** · [English](README.en.md)
+
+查農地能不能蓋、能不能賣、能不能免稅，要翻法規、只有 PDF 的附表，和散在各機關網站的數千份函釋，還要自己確認函釋後來有沒有停止適用。這個專案把它們放在一起，用白話就能查，並標明每筆的來源。
 
 🌐 網站：https://ottoted34.github.io/taiwan-agri-land-law/
 
@@ -16,11 +18,13 @@
 
 | 要做的事 | 從這裡開始 |
 |---|---|
+| 查常被問的問題 | [常見問題](https://ottoted34.github.io/taiwan-agri-land-law/#/faq) 20 題，附條文與函釋原文 |
+| 查設施面積、高度與條件 | [設施附表](https://ottoted34.github.io/taiwan-agri-land-law/#/annex) |
 | 查後函是否只停止部分說明 | [函釋查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality) 選「部分停止」，核對原句、後函及官方來源 |
 | 比對地方規定 | [縣市法規](https://ottoted34.github.io/taiwan-agri-land-law/#/regions) 展開「跨縣市查待核正文」，可查條文並下載核對工作單 |
 | 查分管契約與違規切結 | [共有土地](https://ottoted34.github.io/taiwan-agri-land-law/#/land/shared) 的原函、官方下載頁及持分試算 |
 | 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
-| 辦新人訓練 | [一頁簡介](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
+| 辦新人訓練 | [一頁使用說明](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
 | 導入內網或下載資料 | [離線版與 JSON 資料包](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)、[內網部署及 JSON v1](docs/deployment.md) |
 | 回報及維護 | [協作流程](CONTRIBUTING.md)、[資安通報](SECURITY.md)、[版本紀錄](CHANGELOG.md) |
 
@@ -33,23 +37,18 @@
 | 想查的資料 | 輸入範例 |
 |---|---|
 | 法規中的特定條文 | `農業發展條例第八條之一` |
+| 白話問題 | `農舍可以賣嗎`、`農地蓋圍牆` |
+| 設施規定 | `資材室面積上限`、`雞舍` |
 | 特定日期的函釋 | `115/7/28` 或 `2026年7月28日` |
 | 同時限定主題和日期 | `資材室 2026年7月28日` |
 
 日期請加上年月日或分隔符號。單獨輸入 7 至 12 位數字時，系統會視為發文字號。範例只說明查詢方式，實際結果取決於已收錄資料。
-
-## English overview
-
-This independent, unofficial project helps people research agricultural land use and facility permits in Taiwan. Search in Traditional Chinese across statutes, agency interpretations and agricultural publications. Compare amendments and follow links to official sources. The site labels official, automatically inferred and manually reviewed references separately.
-
-Reviewed municipal texts currently cover Taichung, Tainan and Kaohsiung. The regional page labels other law texts and links pending review separately. Check the original government documents before relying on a result. The [maintenance guide](docs/maintenance.md) explains how to check when each source last synced successfully.
 
 ## 功能
 
 - [實務爭點庫](https://ottoted34.github.io/taiwan-agri-land-law/#/disputes) 分列農地認定與設施容許。可用白話提問、主旨、說明、文號或來源篩選函釋。
 - 主旨與內文中的文號可雙向查找。相似爭點與較晚函文分開呈現，另可比對法規版本。
 - [我的收藏](https://ottoted34.github.io/taiwan-agri-land-law/#/library) 支援分類、最近瀏覽、函釋與條文並列、Word、ODT 匯出及列印另存 PDF。紀錄保存在瀏覽器，無帳號同步。
-
 - 農地農用認定與農業設施容許使用專區，依問題查核條文及函釋
 - 法規、函釋交叉搜尋（關鍵字、發文字號、法規＋條號、民國／西元日期、同義詞）
 - 最近更新：近一年修正的法規與發布的函釋，可比對修正前後條文
@@ -74,6 +73,18 @@ Reviewed municipal texts currently cover Taichung, Tainan and Kaohsiung. The reg
 | 農業綠能發展資訊網 函釋查詢 | 農業綠能函釋（與 RMIS 重複者合併） | 每日／每週 |
 
 完整盤點結果與限制：[docs/source-audit.md](docs/source-audit.md)、[docs/known-limitations.md](docs/known-limitations.md)
+
+## 資料怎麼確保可信
+
+- 每日同步、每週完整比對。來源斷線或格式異常時保留前一版。
+- 一筆一檔存於 git，每次變動都能查回和還原。
+- 官方列示、系統比對、人工確認分開標示。系統不認定函釋是否有效，人工查核須兩位不同的人並附政府來源。
+- 常見問題與附表的引文逐字核對，來源變動時標示待更新。
+- 含個人聯絡方式的資料不收錄。
+
+## 使用資料
+
+免帳號、免金鑰。可用 [JSON 介面](https://ottoted34.github.io/taiwan-agri-land-law/data/api/v1/index.json)，或下載 [JSON 資料包與離線版](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)。說明見[部署文件](docs/deployment.md)。
 
 ## 文件
 

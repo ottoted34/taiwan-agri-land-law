@@ -19,7 +19,7 @@
 | 資料擷取與處理 | Python 3.12、requests、BeautifulSoup/lxml、PyYAML | 免費、易維護 |
 | 資料保存 | 一筆一檔 JSON，存於 git | 每次異動有 git 歷史可回復；不需資料庫 |
 | 搜尋 | 前端正規化子字串比對＋同義詞，於瀏覽器執行 | 中文不需斷詞即可正確找到專有名詞（如「資材室」），無伺服器成本 |
-| 網站 | React 18 + Vite + TypeScript，HashRouter | 純靜態，可部署於 GitHub Pages |
+| 網站 | React + Vite + TypeScript，HashRouter | 純靜態，可部署於 GitHub Pages |
 | 自動化 | GitHub Actions | 免費（公開 Repository） |
 
 ## 程式目錄
