@@ -51,18 +51,21 @@ export type Material = { id: string; name: string; count: string; length: string
 export type Machine = { id: string; name: string; count: string; length: string; width: string; own: boolean; permit: boolean };
 export type Version = { label: string; date: string; data: string };
 export type PermitCase = {
-  title: string; annexItem: string; facility: string; received: string; visited: string; land: string; existing: string; applied: string; height: string; areaNote: string; zones: string; capacity: string;
+  title: string; place: string; annexItem: string; facility: string; received: string; visited: string; land: string; existing: string; applied: string; height: string; areaNote: string; zones: string; capacity: string;
   materials: Material[]; machines: Machine[]; entries: Entry[]; versions: Version[];
 };
 const nextId = (rows: { id: string }[], p: string) => p + (Math.max(0, ...rows.map(r => Number(r.id.slice(1)) || 0)) + 1);
 export const newMaterial = (rows: Material[]): Material => ({ id: nextId(rows, "m"), name: "", count: "", length: "", width: "", layers: "1" });
 export const newMachine = (rows: Machine[]): Machine => ({ id: nextId(rows, "k"), name: "", count: "1", length: "", width: "", own: true, permit: false });
 export const emptyPermit = (): PermitCase => ({
-  title: "", annexItem: "", facility: "", received: "", visited: "", land: "", existing: "", applied: "", height: "", areaNote: "", zones: "", capacity: "", materials: [], machines: [], versions: [],
+  title: "", place: "", annexItem: "", facility: "", received: "", visited: "", land: "", existing: "", applied: "", height: "", areaNote: "", zones: "", capacity: "", materials: [], machines: [], versions: [],
   entries: ITEMS.map(i => ({ id: i.id, verdict: "", evidence: "", date: "", statement: "", reason: "", action: "" })),
 });
 export const annexOf = (c: PermitCase) => Number(c.annexItem.split("-")[0]) || 1;
 const active = (c: PermitCase) => { const ids = new Set(itemsFor(annexOf(c)).map(i => i.id)); return c.entries.filter(e => ids.has(e.id)); };
+
+/** 只把該組還沒判定的項目標為符合，已判定者不動。 */
+export const passRest = (c: PermitCase, group: Group): PermitCase => { const ids = new Set(itemsFor(annexOf(c)).filter(i => i.group === group).map(i => i.id)); return { ...c, entries: c.entries.map(e => ids.has(e.id) && !e.verdict ? { ...e, verdict: "ok" } : e) }; };
 
 /** 證據不足不得直接判為不符，因此不符須四項齊備。 */
 export function entryIssues(e: Entry): string[] {
@@ -103,20 +106,21 @@ export function materialNeed(rows: Material[]) {
 
 const blank = (s: string, name = "待填") => s.trim() || `【${name}】`;
 const nameOf = (id: string) => ITEMS.find(i => i.id === id)!;
-const cite = (i: Item) => i.articles.map(a => `第${a}條`).join("、");
+/** 第 4 條、第 12 條的項目與款次一一對應，其餘只列條次，由承辦人核對款次。 */
+const cite = (i: Item) => i.group === "docs" || i.group === "plan" ? `第${i.articles[0]}條第${i.id.split("-")[1]}款` : i.articles.map(a => `第${a}條`).join("、");
 const RULE = "申請農業用地作農業設施容許使用審查辦法";
 export function drafts(c: PermitCase) {
   const rows = active(c), pick = (v: Verdict) => rows.filter(e => e.verdict === v), s = summary(c);
   const list = (es: Entry[], line: (e: Entry, i: Item) => string) => es.length ? es.map((e, n) => `${n + 1}. ${line(e, nameOf(e.id))}`).join("\n") : "（無）";
   const facility = blank(c.facility, "設施名稱");
-  const correction = ["【待核定】補正通知草稿", `主旨：臺端申請農業用地作農業設施「${facility}」容許使用案，請於【核定期限】前補正，詳如說明，請查照。`,
+  const correction = ["【待核定】補正通知草稿", `主旨：臺端申請坐落${blank(c.place, "土地地段地號")}農業用地作農業設施「${facility}」容許使用案，請於【核定期限】前補正，詳如說明，請查照。`,
     "說明：", `一、依據${RULE}及臺端${blank(c.received, "收件日期")}申請書辦理。`, "二、應補正事項如下：",
     list(pick("fix"), (e, i) => `${i.name}（${cite(i)}）：${blank(e.action, "應補正事項")}${e.evidence.trim() ? `　現有資料：${e.evidence.trim()}` : ""}`),
     "三、如無法於期限內完成，請於期限屆滿前敘明理由申請展延。", "四、逾期未補正之處理【請核對依據後填列】。"].join("\n");
-  const visit = ["現勘紀錄單", `案件　${blank(c.title)}　　設施　${facility}`, `現勘日期　${blank(c.visited)}　　出席人員　【待填】`, "待確認事項",
+  const visit = ["現勘紀錄單", `案件　${blank(c.title)}　　土地　${blank(c.place)}　　設施　${facility}`, `現勘日期　${blank(c.visited)}　　出席人員　【待填】`, "待確認事項",
     list(pick("check"), (e, i) => `${i.name}：${blank(e.action, "待查事項")}\n   現場情形　【待填】　　照片編號　【待填】`),
     `申請面積　${blank(c.applied)} 平方公尺　　實測　【待填】`, "現況作物及面積　【待填】", "當事人陳述　【待填】", "（只記錄客觀事實，不在現場紀錄寫判斷）"].join("\n");
-  const memo = ["【待核定】簽稿草稿", `主旨：有關「${facility}」容許使用申請案審查情形，簽請核示。`, "一、審查結果",
+  const memo = ["【待核定】簽稿草稿", `主旨：有關坐落${blank(c.place, "土地地段地號")}「${facility}」容許使用申請案審查情形，簽請核示。`, "一、審查結果",
     `符合 ${s.ok} 項、補正 ${s.fix} 項、待查 ${s.check} 項、不符 ${s.fail} 項、未判定 ${s.none} 項。`, "二、需處理事項",
     list(rows.filter(e => ["fix", "check", "fail"].includes(e.verdict)), (e, i) => `${i.name}（${VERDICTS[e.verdict]}，${cite(i)}）：${e.reason.trim() || e.action.trim() || "【待填】"}`),
     "三、面積核算", c.areaNote.trim() || "【待填】", "四、擬辦　【待填】"].join("\n");
@@ -128,13 +132,13 @@ export function drafts(c: PermitCase) {
   return { correction, visit, memo, decision };
 }
 
-const NAMES: Partial<Record<keyof PermitCase, string>> = { title: "案件代稱", annexItem: "附表細目", facility: "設施名稱", received: "收件日期", visited: "現勘日期", land: "土地面積", existing: "既有設施面積", applied: "申請面積", height: "高度", areaNote: "面積核算", zones: "分區尺寸及作業空間", capacity: "既有可用容量", materials: "資材清單", machines: "農機具清單" };
+const NAMES: Partial<Record<keyof PermitCase, string>> = { title: "案件代稱", place: "土地地段地號", annexItem: "附表細目", facility: "設施名稱", received: "收件日期", visited: "現勘日期", land: "土地面積", existing: "既有設施面積", applied: "申請面積", height: "高度", areaNote: "面積核算", zones: "分區尺寸及作業空間", capacity: "既有可用容量", materials: "資材清單", machines: "農機具清單" };
 export const saveVersion = (c: PermitCase, label: string, date: string): PermitCase => {
   const { versions, ...rest } = c;
   return { ...c, versions: [...versions, { label, date, data: JSON.stringify(rest) }] };
 };
 export function readVersion(v: Version): PermitCase {
-  return openCase(JSON.stringify({ format: FILE.format, version: FILE.version, case: { ...JSON.parse(v.data), versions: [] } }), FILE);
+  return openCase(JSON.stringify({ format: FILE.format, version: FILE.version, case: { ...withPlace(JSON.parse(v.data)), versions: [] } }), FILE);
 }
 export function compare(now: PermitCase, v: Version) {
   const old = readVersion(v), show = (x: unknown) => typeof x === "string" ? x : Array.isArray(x) ? x.map(r => r.name || "未命名").join("、") : "";
@@ -145,7 +149,8 @@ export function compare(now: PermitCase, v: Version) {
   }
   return out;
 }
-const FILE = { format: "agri-permit-review", version: 1, maxText: 200_000, checks: { verdict: Object.keys(VERDICTS) },
+const withPlace = (old: Record<string, unknown>) => ({ place: "", ...old });
+const FILE = { format: "agri-permit-review", version: 2, upgrade: { 1: withPlace }, maxText: 200_000, checks: { verdict: Object.keys(VERDICTS) },
   model: { ...emptyPermit(), materials: [newMaterial([])], machines: [newMachine([])], entries: [emptyPermit().entries[0]], versions: [{ label: "", date: "", data: "" }] } as PermitCase };
 export const savePermit = (c: PermitCase) => packCase(c, FILE);
 export function loadPermit(text: string): PermitCase {

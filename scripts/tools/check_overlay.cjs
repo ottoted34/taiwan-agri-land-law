@@ -38,6 +38,9 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   await p.waitForFunction(h=>document.querySelector('.area-tool .parcel-map image').getAttribute('href')!==h,before);assert.equal(await p.locator('.area-tool .draft-point').count(),3,'拖曳不應加點');
   await btn('完成圖形').click();await id('s.s1.name').waitFor();assert.equal(await id('s.s1.source').inputValue(),'依國土測繪中心航照圖點選');
   assert.equal(await p.locator('.line-list li').count(),1);await btn('清除暫存').click();
+  // 搜尋過的地籍帶入試算
+  await id('l-no').fill('342-1');await btn('量面積（畫圖形）').click();assert.equal(await id('o-name').inputValue(),'虛構段 342-1');await p.getByText('改用輸入坐標').click();await id('o-points').fill('212800,2672000\n212850,2672000\n212850,2672060');await btn('完成圖形').click();
+  await btn('帶到設施占地比例試算 →').click();assert.equal(await id('parcels.p1.section').inputValue(),'虛構段');assert.equal(await id('parcels.p1.child').inputValue(),'0001');await btn('清除暫存').click();await p.goto(site+'#/overlay');await btn('清除暫存').click();
   const add=async(n,pts)=>{if(await btn('量面積（畫圖形）').getAttribute('aria-pressed')!=='true')await btn('量面積（畫圖形）').click();await id('o-name').fill(n);if(!await id('o-points').isVisible())await p.getByText('改用輸入坐標').click();await id('o-points').fill(pts);await btn('完成圖形').click();};
   // 兩個 100 ㎡重疊 20 ㎡
   await id('o-zone').selectOption('local');

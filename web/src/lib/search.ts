@@ -72,6 +72,9 @@ export function parseQuery(
 // 本站幾乎每筆都涉及農地，拆詞時不作為限縮條件；其餘為不具檢索意義的連接用語。
 const FILLER = /農業用地|農地|土地|田裡|上面|可不可以|能不能|可以|能否|可否|得否|是否|如何|怎麼|最大|最小|上限|下限|多大|多高|多少|[蓋建設放在要能可的上裡內嗎呢做作申請興]/g;
 
+// 幾乎每筆都涉及，與其他詞並列時不應使結果歸零。
+const GENERIC = new Set(["農地", "農業用地", "土地", "農田", "申請", "規定"]);
+
 /** 字面查無資料時，依已知用語（長詞優先）拆開連寫的查詢。無法辨識的字列在 ignored，由畫面告知使用者。 */
 export function splitQuery(q: ParsedQuery, synonyms: string[][], related: Record<string, string[]> = {}): { pq: ParsedQuery; ignored: string[] } | null {
   if (q.docno || q.date) return null;
@@ -86,6 +89,7 @@ export function splitQuery(q: ParsedQuery, synonyms: string[][], related: Record
   const terms: string[][] = [], ignored: string[] = [];
   let changed = false;
   for (const group of q.terms) {
+    if (q.terms.length > 1 && GENERIC.has(group[0])) { ignored.push(group[0]); changed = true; continue; }
     if (groups.has(group[0])) { terms.push(group); continue; }
     let rest = group[0];
     const found: [number, string][] = [];
@@ -101,7 +105,7 @@ export function splitQuery(q: ParsedQuery, synonyms: string[][], related: Record
     }
     ignored.push(...rest.replace(FILLER, " ").split(/\s+/).filter(Boolean));
   }
-  return changed ? { pq: { ...q, terms }, ignored } : null;
+  return changed && terms.length ? { pq: { ...q, terms }, ignored } : null;
 }
 
 const countIn = (hay: string, needle: string, cap = 5) => {

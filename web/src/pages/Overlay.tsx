@@ -8,11 +8,13 @@ import { LAYERS, parseLatLon, type Layer, type View } from "../lib/basemap";
 import { zoneOf } from "../lib/landsearch";
 import { CRS, ZONES } from "../lib/crs";
 import {
-  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, lineIn, MAX_SHAPES, newLine, newShape, OPS, parseLine, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE,
+  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, lineIn, MAX_SHAPES, newLine, newShape, OPS, parseLine, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE, type Land,
   type Crs, type Multi, type Op, type OverlayCase, type Point, type Reading, type Role, type Shape, type Zone,
 } from "../lib/overlay";
 import { isOverlayBlank, overlayCase, setOverlayCase, useOverlayCase } from "../lib/overlayStore";
 
+/** 只在分頁內記住搜尋過的地籍，帶入試算時免重打。 */
+const lands = new Map<string, Land>();
 const patch = (p: Partial<OverlayCase>) => setOverlayCase({ ...overlayCase(), ...p });
 const patchShape = (id: string, p: Partial<Shape>) => patch({ shapes: overlayCase().shapes.map(s => s.id === id ? { ...s, ...p } : s) });
 const show = (n: number) => n > 0 && n < 0.005 ? "小於 0.01" : n.toLocaleString("zh-TW", { maximumFractionDigits: 2 });
@@ -90,7 +92,7 @@ export default function Overlay() {
   const chosen = picked.filter(id => ready.some(x => x.s.id === id));
   const draft: Point[] = form.points.normalize("NFKC").split(/\n/).map(l => l.trim().split(/[\s,]+/)).filter(v => v.length === 2 && v.every(x => /^-?\d+(\.\d+)?$/.test(x))).map(v => [Number(v[0]), Number(v[1])]);
   const replaceOk = () => isOverlayBlank(overlayCase()) || confirm("目前的圖形會被取代，且無法復原。要繼續嗎？");
-  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setMode(""); setReading(null); setMsg({ text }); };
+  const reset = (next: OverlayCase, text: string) => { if (isOverlayBlank(next)) lands.clear(); setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setMode(""); setReading(null); setMsg({ text }); };
 
   const add = (items: { name: string; coords: Multi; source?: string }[], crs: Crs, keep: View | null = null) => {
     const zone = c.zone as Zone;
@@ -179,11 +181,11 @@ export default function Overlay() {
         {file("匯入 JSON", ".json,application/json", f => void load(f))}
         <button className="btn ghost small" onClick={save}>匯出 JSON</button>
         <button className="btn ghost small" onClick={() => window.print()}>列印圖面</button>
-        <button className="btn ghost small" onClick={() => { if (isOverlayBlank(c) || confirm("清除全部圖形？清除後無法復原。")) reset(emptyOverlay(), "已清除暫存。"); }}>清除暫存</button>
+        <button className="btn ghost small" onClick={() => { if (isOverlayBlank(c) || confirm("清除全部圖形？清除後無法復原。")) reset({ ...emptyOverlay(), zone: c.zone }, "已清除暫存。"); }}>清除暫存</button>
       </div>
       <p role={msg.bad ? "alert" : "status"} className={msg.bad ? "callout danger" : "small"}>{msg.text}</p>
 
-      <LandSearch onCounty={k => { if (!c.zone) patch({ zone: zoneOf(k) }); }} onFound={name => put({ name, role: "parcel" })} onGo={go} />
+      <LandSearch onCounty={k => { if (!c.zone) patch({ zone: zoneOf(k) }); }} onFound={(name, land) => { lands.set(name, land); put({ name, role: "parcel" }); }} onGo={go} />
 
       <h2 id="o-map" className="anchor">二、畫圖量測</h2>
       <div className="card map-base">
@@ -284,7 +286,7 @@ export default function Overlay() {
         <Results c={c} />
         <button className="btn small" disabled={!ready.some(x => x.s.role === "parcel")} onClick={() => {
           if (!isBlank(areaCase()) && !confirm("「設施占地比例試算」目前填寫的內容會被取代。要繼續嗎？")) return;
-          try { setAreaCase(toAreaCase(c)); nav("/area-check"); } catch (e) { fail(e); }
+          try { setAreaCase(toAreaCase(c, lands)); nav("/area-check"); } catch (e) { fail(e); }
         }}>帶到設施占地比例試算 →</button>
         <p className="small">帶入後，圖測面積會放在圖測欄，登記面積保留您填的數值，地籍欄位和要計入的面積仍須自行填寫。<Link to="/area-check">直接開啟試算</Link></p>
       </section>

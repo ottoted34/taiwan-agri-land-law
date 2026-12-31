@@ -120,27 +120,69 @@ export function parseTable(text: string): string[][] {
 /** 民國年月日轉西元，其餘維持原文由使用者核對。 */
 export function isoDate(s: string) {
   const m = /^(\d{2,4})[/.年-](\d{1,2})[/.月-](\d{1,2})日?$/.exec(clean(s));
+  const seven = /^(1\d{2})(\d{2})(\d{2})$/.exec(clean(s));
+  if (!m && seven) return `${Number(seven[1]) + 1911}-${seven[2]}-${seven[3]}`;
   if (!m) return s;
   const y = Number(m[1]) < 1911 ? Number(m[1]) + 1911 : Number(m[1]);
   return `${y}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
 }
-export function mapRows(table: string[][], existing: Row[]) {
-  const head = (table[0] || []).map(h => clean(h).replace(/[(（].*$/, ""));
-  const at = new Map<keyof Row, number>();
-  head.forEach((h, i) => { const col = COLUMNS.find(([k, , re]) => re.test(h) && !at.has(k)); if (col) at.set(col[0], i); });
-  const missing = (["section", "landNo", "crop", "declared"] as const).filter(k => !at.has(k)).map(k => COLUMNS.find(c => c[0] === k)![1]);
-  if (missing.length) throw new Error(`第一列找不到欄位：${missing.join("、")}`);
-  const rows = [...existing];
-  for (const line of table.slice(1)) {
-    const r = newRow(rows);
-    for (const [k, i] of at) {
-      const v = (line[i] || "").slice(0, 2000);
-      r[k] = ["landArea", "declared", "planted", "damaged"].includes(k) ? v.normalize("NFKC").replace(/,(?=\d{3})/g, "") : k === "applied" || k === "visited" ? isoDate(v) : v;
-    }
-    rows.push(r);
+export const UNITS = { m2: ["平方公尺", 1n], ha: ["公頃", 10_000n], are: ["公畝", 100n] } as const;
+export type Unit = keyof typeof UNITS;
+const AREAS = ["landArea", "declared", "planted", "damaged"] as const;
+const PARTS = { sub: /^小段$/, parent: /^(?:地號)?母[地]?號$/, child: /^(?:地號)?子[地]?號$/ };
+function unitOf(text: string): Unit | "" | null {
+  const t = text.normalize("NFKC").replace(/\s/g, "");
+  if (!t) return "";
+  if (/^(?:公頃|ha|hectares?)$/i.test(t)) return "ha";
+  if (/^(?:平方公尺|平方米|m2)$/i.test(t)) return "m2";
+  return t === "公畝" || t === "a" ? "are" : null;
+}
+/** 清冊前面常有標題列，因此在前 15 列內找欄名。面積單位取自欄名或表頭上方，未標示時由使用者選擇，不猜測。 */
+export function mapRows(table: string[][], existing: Row[], chosen?: Unit) {
+  const need = ["section", "landNo", "crop", "declared"] as const;
+  const read = (line: string[]) => {
+    const at = new Map<keyof Row, number>(), parts = new Map<keyof typeof PARTS, number>(), used = new Set<number>();
+    const head = line.map(h => clean(h)), names = head.map(h => h.replace(/\(.*$/, ""));
+    names.forEach((h, i) => {
+      const part = (Object.keys(PARTS) as (keyof typeof PARTS)[]).find(k => PARTS[k].test(h) && !parts.has(k));
+      const col = COLUMNS.find(([k, , re]) => re.test(h) && !at.has(k));
+      if (part) { parts.set(part, i); used.add(i); } else if (col) { at.set(col[0], i); used.add(i); }
+    });
+    const missing = need.filter(k => !at.has(k) && !(k === "landNo" && parts.has("parent")));
+    return { at, parts, head, names, used, missing };
+  };
+  const heads = table.slice(0, 15).map(read);
+  const best = heads.reduce((m, h, i) => h.missing.length < heads[m].missing.length ? i : m, 0), found = heads[best];
+  if (!found || found.missing.length) throw new Error(`找不到欄名：${(found?.missing || need).map(k => COLUMNS.find(c => c[0] === k)![1]).join("、")}`);
+  const { at, parts, head, names, used } = found;
+  const above = /單位[:：]?([^\s,，)）]+)/.exec(table.slice(0, best).flat().map(clean).join(" "))?.[1] || "";
+  const units = new Map<keyof Row, Unit>();
+  for (const k of AREAS) if (at.has(k)) {
+    const own = /\(([^)]*)\)/.exec(head[at.get(k)!])?.[1] || "", u = unitOf(own) || unitOf(above);
+    if (unitOf(own) === null || (!own && u === null)) throw new Error(`不支援的面積單位「${own || above}」，請先換算為公頃或平方公尺`);
+    if (!u && !chosen) throw new Error("清冊沒有標示面積單位，請先在「面積單位」選擇公頃或平方公尺");
+    units.set(k, u || chosen!);
   }
+  const rows = [...existing], bad: number[] = [];
+  let skipped = 0;
+  table.slice(best + 1).forEach((line, i) => {
+    const get = (n?: number) => n === undefined ? "" : (line[n] || "").slice(0, 2000).trim();
+    const sub = get(parts.get("sub")), parent = get(parts.get("parent")), child = get(parts.get("child"));
+    const landNo = get(at.get("landNo")) || (parent ? parent + (Number(child) ? "-" + child : "") : ""), section = get(at.get("section")) + sub;
+    // 合計、頁尾等沒有地段地號的列不是申報案件。
+    if (!landNo && !section) { if (line.some(Boolean)) skipped++; return; }
+    const r = newRow(rows);
+    for (const [k, n] of at) {
+      const v = get(n);
+      if (units.has(k) && v) {
+        const area = parseArea(v), factor = UNITS[units.get(k)!][1];
+        if (area === null) { r[k] = v; bad.push(best + i + 2); } else { const m = area * factor; r[k] = `${m / 1_000_000n}.${String(m % 1_000_000n).padStart(6, "0")}`.replace(/\.?0+$/, ""); }
+      } else r[k] = k === "applied" || k === "visited" ? isoDate(v) : v;
+    }
+    rows.push({ ...r, section, landNo });
+  });
   if (rows.length > MAX_ROWS) throw new Error(`最多 ${MAX_ROWS.toLocaleString("zh-TW")} 筆，請依村里分檔`);
-  return { rows: rows.slice(existing.length), ignored: head.filter((_, i) => ![...at.values()].includes(i)).filter(Boolean) };
+  return { rows: rows.slice(existing.length), ignored: names.filter((h, i) => h && !used.has(i)), skipped, bad: [...new Set(bad)], unit: [...new Set(units.values())].map(u => UNITS[u][0]).join("、") };
 }
 
 const content = (r: Row) => JSON.stringify({ ...r, id: "", conflict: "" });

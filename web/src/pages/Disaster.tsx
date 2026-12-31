@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CaseBar, FileButton, Memory, Notice, Text, type Message } from "../components/Tool";
+import { CaseBar, Choice, FileButton, Memory, Notice, Text, type Message } from "../components/Tool";
 import { download, today } from "../lib/caseFile";
-import { amountOf, checkRows, COLUMNS, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, ready, totals, type DisasterCase, type Row } from "../lib/disaster";
+import { amountOf, checkRows, COLUMNS, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, ready, totals, UNITS, type DisasterCase, type Row, type Unit } from "../lib/disaster";
 import { roc } from "../lib/text";
 import { disasterStore as store } from "../lib/toolStores";
 import { readXlsx, writeXlsx } from "../lib/xlsx";
@@ -12,6 +12,8 @@ const patchRow = (id: string, p: Partial<Row>) => patch({ rows: store.get().rows
 const n2 = (n: number) => n.toLocaleString("zh-TW", { maximumFractionDigits: 2 });
 const SIZE = 30, XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const money = (n: number | null) => n === null ? "未試算" : n.toLocaleString("zh-TW") + " 元";
+/** 匯出與範本的欄名都標明單位，之後可直接再匯入。 */
+const HEAD = COLUMNS.map(([k, n]) => n + (["landArea", "declared", "planted", "damaged"].includes(k) ? "（平方公尺）" : ""));
 const DATES = new Set<keyof Row>(["applied", "visited"]), NUMBERS = new Set<keyof Row>(["landArea", "declared", "planted", "damaged", "loss", "photos"]);
 
 function sample(): DisasterCase {
@@ -36,12 +38,13 @@ export default function Disaster() {
   const [msg, setMsg] = useState<Message>({ text: "" });
   const [paste, setPaste] = useState("");
   const [filter, setFilter] = useState("");
+  const [unit, setUnit] = useState<Unit | "">("");
   const [limit, setLimit] = useState(SIZE);
   const issues = useMemo(() => checkRows(c), [c]);
   const shown = c.rows.filter(r => filter === "issue" ? issues.has(r.id) : filter === "todo" ? !r.visited : true), groups = groupRows(shown), sums = totals(c), all = groupRows(c.rows);
-  const take = (table: string[][]) => { const m = mapRows(table, store.get().rows); if (!m.rows.length) throw new Error("沒有資料列"); patch({ rows: [...store.get().rows, ...m.rows] }); setMsg({ text: `已匯入 ${m.rows.length} 筆。${m.ignored.length ? `未採用的欄位：${m.ignored.join("、")}。` : ""}` }); };
+  const take = (table: string[][]) => { const m = mapRows(table, store.get().rows, unit || undefined); if (!m.rows.length) throw new Error("沒有資料列"); patch({ rows: [...store.get().rows, ...m.rows] }); setMsg({ text: `已匯入 ${m.rows.length} 筆，面積單位依${m.unit}換算為平方公尺。${m.skipped ? `略過 ${m.skipped} 列沒有地段地號的資料（例如合計）。` : ""}${m.bad.length ? `第 ${m.bad.slice(0, 10).join("、")} 列的面積不是有效數字，請核對。` : ""}${m.ignored.length ? `未採用的欄位：${m.ignored.join("、")}。` : ""}` }); };
   const attempt = async (job: () => void | Promise<void>) => { try { await job(); } catch (e) { setMsg({ text: (e as Error).message + "。目前資料未變更。", bad: true }); } };
-  const table = () => [[...COLUMNS.map(x => x[1]), "待查事項", "試算金額", "試算說明"], ...all.flatMap(g => g.rows).map(r => { const a = amountOf(c, r); return [...COLUMNS.map(([k]) => r[k]), (issues.get(r.id) || []).join("；"), a.amount === null ? "" : String(a.amount), a.note]; })];
+  const table = () => [[...HEAD, "待查事項", "試算金額", "試算說明"], ...all.flatMap(g => g.rows).map(r => { const a = amountOf(c, r); return [...COLUMNS.map(([k]) => r[k]), (issues.get(r.id) || []).join("；"), a.amount === null ? "" : String(a.amount), a.note]; })];
   const standard = (i: number, p: object) => patch({ verified: false, standards: c.standards.map((s, n) => n === i ? { ...s, ...p } : s) });
   let left = limit;
   return <>
@@ -62,12 +65,13 @@ export default function Disaster() {
         <label className="area-check"><input type="checkbox" checked={c.verified} disabled={!c.source.trim() || !c.verifiedOn || !c.standards.length} onChange={e => patch({ verified: e.target.checked })} /> 我已對照公告原文，確認上列標準正確</label>
         <p className="small">{ready(c) ? "已核實，會顯示試算金額。修改標準後須重新確認。" : "尚未核實，不會試算金額。"}金額只供核對，核定仍以主管機關為準。</p></section>
       <section className="card"><h2>二、匯入申報清冊</h2>
-        <p className="small">第一列須為欄名，至少要有地段、地號、申報作物、申報面積，面積單位為平方公尺。</p>
+        <p className="small">要有地段、地號、申報作物、申報面積等欄名，前面有標題列也可以。母號、子號可分欄。姓名、電話等欄位不會匯入。</p>
+        <div className="area-fields"><Choice id="d-unit" label="面積單位（清冊沒有標示時才需要選）" value={unit} empty="依清冊標示" options={(Object.keys(UNITS) as Unit[]).map(k => [k, UNITS[k][0]] as const)} set={v => setUnit(v as Unit | "")} /></div>
         <div className="row"><FileButton main label="選擇 Excel 或 CSV" accept=".xlsx,.csv,.txt" on={([f]) => void attempt(async () => {
           if (f.size > 10_000_000) throw new Error("檔案超過 10 MB");
           if (/\.xls$/i.test(f.name)) throw new Error("舊版 .xls 請先另存為 .xlsx");
           take(/\.xlsx$/i.test(f.name) ? readXlsx(new Uint8Array(await f.arrayBuffer())) : parseTable(await f.text()));
-        })} /><button className="btn ghost small" onClick={() => download("申報清冊範本.xlsx", new Uint8Array(writeXlsx([COLUMNS.map(x => x[1])], "申報清冊")), XLSX)}>下載空白範本</button>
+        })} /><button className="btn ghost small" onClick={() => download("申報清冊範本.xlsx", new Uint8Array(writeXlsx([HEAD], "申報清冊")), XLSX)}>下載空白範本</button>
           <button className="btn ghost small" onClick={() => patch({ rows: [...c.rows, newRow(c.rows)] })}>＋ 手動新增一筆</button></div>
         <details><summary>從 Excel 複製貼上</summary><label htmlFor="d-paste">連同欄名一起貼上</label><textarea id="d-paste" rows={4} value={paste} onChange={e => setPaste(e.target.value)} /><button className="btn small" disabled={!paste.trim()} onClick={() => void attempt(() => { take(parseTable(paste)); setPaste(""); })}>匯入貼上的內容</button></details></section>
       <h2>三、勘查清單（{c.rows.length} 筆）</h2>

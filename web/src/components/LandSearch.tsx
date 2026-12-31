@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { COUNTIES, listSections, listTowns, officialUrl, type Option } from "../lib/landsearch";
+import type { Land } from "../lib/overlay";
+import { COUNTIES, landNo8, listSections, listTowns, officialUrl, type Option } from "../lib/landsearch";
 
 /** 地段清單取自官方開放代碼。地號只會寫進使用者自行點開的官方網址。 */
-export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (county: string) => void; onFound: (name: string) => void; onGo: (text: string) => string }) {
+export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (county: string) => void; onFound: (name: string, land: Land) => void; onGo: (text: string) => string }) {
   const [county, setCounty] = useState("");
   const [town, setTown] = useState("");
   const [section, setSection] = useState("");
@@ -23,6 +24,14 @@ export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (cou
   };
   let url = "", wrong = "";
   if (no.trim()) try { url = officialUrl(county, section, no); } catch (e) { wrong = (e as Error).message; }
+  // 地段地號一填好就帶到圖形名稱，不必等開啟官方地圖。
+  const found = useRef(onFound);
+  found.current = onFound;
+  useEffect(() => {
+    if (!url) return;
+    const name = sections.find(s => s[0] === section)?.[1] || "", n8 = landNo8(no);
+    found.current(`${name} ${no.trim()}`, { county: COUNTIES.find(c => c[0] === county)![1], town: towns.find(t => t[0] === town)?.[1] || "", section: name, parent: n8.slice(0, 4), child: n8.slice(4) === "0000" ? "" : n8.slice(4) });
+  }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
   const select = (id: string, text: string, value: string, options: Option[], on: (v: string) => void, code = false) => <div><label htmlFor={id}>{text}</label>
     <select id={id} value={value} disabled={!options.length} onChange={e => on(e.target.value)}><option value="">請選擇</option>{options.map(([k, n]) => <option key={k} value={k}>{code ? `${n}（${k}）` : n}</option>)}</select></div>;
   return <section className="card"><h2>一、用地段地號找土地</h2>
@@ -33,7 +42,7 @@ export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (cou
       <div><label htmlFor="l-no">地號</label><input id="l-no" value={no} autoComplete="off" placeholder="例 200 或 200-1" onChange={e => setNo(e.target.value)} /></div>
     </div>
     <p role="status" className="small">{state || wrong}</p>
-    <div className="row">{url ? <a className="btn" href={url} target="_blank" rel="noopener noreferrer" onClick={() => onFound(`${sections.find(s => s[0] === section)?.[1] || ""} ${no.trim()}`)}>在官方地圖標出這筆土地 ↗</a>
+    <div className="row">{url ? <a className="btn" href={url} target="_blank" rel="noopener noreferrer">在官方地圖標出這筆土地 ↗</a>
       : <button className="btn" disabled>在官方地圖標出這筆土地 ↗</button>}</div>
     <ol className="land-steps">
       <li>按上面的按鈕，官方地圖會用紅色標出這筆土地，並顯示周圍的地號界線。</li>

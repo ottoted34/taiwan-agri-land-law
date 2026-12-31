@@ -33,12 +33,28 @@ it("標準未核實時停算，未達損害程度或無標準時不算", () => {
 });
 it("貼上表格可辨識欄名，缺必要欄位時指出，地號前導零保留", () => {
   const t = parseTable("申請代號\t村里\t地段\t地號\t土地面積\t申報作物\t申報面積\nA1\t虛構里\t測試段\t0012-0001\t1,000\t水稻\t600\n\n");
-  const r = mapRows(t, []);
+  const r = mapRows(t, [], "m2");
   expect(r.rows).toHaveLength(1);
   expect(r.rows[0]).toMatchObject({ applicant: "A1", landNo: "0012-0001", landArea: "1000", crop: "水稻", declared: "600", found: "" });
-  expect(() => mapRows(parseTable("村里,地段\nx,y"), [])).toThrow("地號");
+  expect(() => mapRows(parseTable("村里,地段\nx,y"), [], "m2")).toThrow("地號");
   expect(parseTable('a,"b,""c"""\n1,2')).toEqual([["a", 'b,"c"'], ["1", "2"]]);
-  expect(mapRows(parseTable("申請代號\t地段\t地號\t申報作物\t申報面積\t電話\nA\t測試段\t1\t水稻\t1\t2"), []).ignored).toEqual(["電話"]);
+  expect(mapRows(parseTable("申請代號\t地段\t地號\t申報作物\t申報面積\t電話\nA\t測試段\t1\t水稻\t1\t2"), [], "m2").ignored).toEqual(["電話"]);
+});
+it("公所常見清冊：標題列、公頃、母子號分欄、民國日期與合計列", () => {
+  const t = [["虛構區公所申報清冊"], ["編號", "姓名", "里別", "地段", "小段", "母號", "子號", "土地面積(公頃)", "作物種類", "申報面積(公頃)", "申請日期"],
+    ["1", "王虛構", "虛構里", "測試段", "一小段", "12", "0", "0.1", "水稻", "0.06", "115.10.05"], ["2", "李虛構", "虛構里", "測試段", "", "12", "3", "0.1", "水稻", "0.0512", "1151006"], ["合計", "", "", "", "", "", "", "0.2", "", "0.11", ""]];
+  const r = mapRows(t, []);
+  expect(r.rows.map(x => [x.section, x.landNo, x.landArea, x.declared, x.applied])).toEqual([["測試段一小段", "12", "1000", "600", "2026-10-05"], ["測試段", "12-3", "1000", "512", "2026-10-06"]]);
+  expect(r).toMatchObject({ ignored: ["姓名"], skipped: 1, unit: "公頃" });
+  expect(JSON.stringify(r.rows)).not.toContain("王虛構");
+});
+it("面積單位不猜測：表頭上方的單位可用，未標示時須選擇，不支援或混用時拒絕", () => {
+  const h = ["地段", "地號", "作物", "申報面積"], row = ["測試段", "1", "水稻", "0.5"];
+  expect(mapRows([["", "單位：公頃"], h, row], []).rows[0].declared).toBe("5000");
+  expect(() => mapRows([h, row], [])).toThrow("單位");
+  expect(mapRows([h, row], [], "ha").rows[0].declared).toBe("5000");
+  expect(() => mapRows([["地段", "地號", "作物", "申報面積(甲)"], row], [])).toThrow("甲");
+  expect(mapRows([["地段", "地號", "作物", "申報面積(公頃)", "土地面積(㎡)"], [...row, "900"]], []).rows[0]).toMatchObject({ declared: "5000", landArea: "900" });
 });
 it("分組依村里與地段，統計依作物", () => {
   const c = event({ rows: [row("r1"), row("r2", { section: "他段" }), row("r3", { found: "玉米", crop: "玉米", landNo: "3" })] });

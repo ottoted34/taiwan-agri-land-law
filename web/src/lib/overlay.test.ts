@@ -93,6 +93,12 @@ it("帶入占地試算時保留登記值，圖測另存，分配可平衡", () =
   expect(next.facilities[0]).toMatchObject({ name: "s3", kind: "applied", area: "40", measured: "40", allocations: [{ parcel: "p1", area: "20" }, { parcel: "p2", area: "20" }] });
   expect(checkArea(next).issues.filter(i => i.path.startsWith("facilities"))).toEqual([]);
 });
+it("以地段地號搜尋取名的土地，帶入時一併填好地籍", () => {
+  const land = { county: "臺中市", town: "虛構區", section: "測試段", parent: "342", child: "1" };
+  const next = toAreaCase({ ...sample() }, new Map([["s1", land]]));
+  expect(next.parcels[0]).toMatchObject(land);
+  expect(next.parcels[1].county).toBe("");
+});
 it("分配經四捨五入後仍平衡，超出宗地時保留差額供查核", () => {
   const c = sample();
   c.shapes[2] = make("s3", "applied", "9.003,1\n11.007,1\n11.007,2.337\n9.003,2.337");
