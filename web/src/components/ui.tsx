@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { reportUrl } from "../lib/report";
 import { highlight } from "../lib/search";
 
 export const DISCLAIMER = "本網站為非官方農業法規及技術資訊整理平台，並非農業部或其他政府機關官方網站。資料僅供檢索與研究參考，實際法律適用及行政處分仍應以主管機關現行正式資料與個案審認為準。";
@@ -48,6 +49,10 @@ export function ValidityTag({ status, confirmed }: { status: string; confirmed?:
 export const COURSE_FLAG = "course_summary";
 export function CourseTag({ fl }: { fl?: string[] }) {
   return fl && fl.includes(COURSE_FLAG) ? <span className="tag warn" title="摘自農業部所屬機關教育訓練資料，非函釋原文；引用前請取得官方原文">課程摘錄・非原文</span> : null;
+}
+
+export function Report({ what, path, label = "內容有誤？回報" }: { what: string; path: string; label?: string }) {
+  return <a className="btn ghost small no-print" href={reportUrl(what, path)} target="_blank" rel="noopener noreferrer">{label} ↗</a>;
 }
 
 export function CopyButton({ text, label = "複製" }: { text: string; label?: string }) {

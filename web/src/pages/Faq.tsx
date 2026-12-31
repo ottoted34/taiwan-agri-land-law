@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ErrorBox, Loading, useAsync, ValidityTag } from "../components/ui";
+import { ErrorBox, Loading, Report, useAsync, ValidityTag } from "../components/ui";
 import { getFaq } from "../lib/data";
 import { contains } from "../lib/research";
 import { articleAnchor, articleName, roc } from "../lib/text";
@@ -21,6 +21,7 @@ export default function FaqPage() {
       <button key={g} className="chip" aria-pressed={q === g} onClick={() => set(g ? { q: g } : {}, { replace: true })}>{g || "全部"}</button>)}</div>
     <section className="faq">{hits.map(x => <Item key={x.id} x={x} open={x.id === id} />)}</section>
     <p className="small muted">條文與函釋引文由系統逐字比對站內原文。法規修正後，相關題目會標示待更新。找不到答案可<Link to="/search">搜尋全文</Link>或看<Link to="/disputes">實務爭點庫</Link>。</p>
+    <p><Report what="希望新增的常見問題" path="/faq" label="建議新增題目" /></p>
   </>;
 }
 
@@ -35,6 +36,6 @@ function Item({ x, open }: { x: FaqItem; open: boolean }) {
       : <Link to={"/annex?annex=" + t.annex}>容許使用審查辦法附表{"一二三四五"[t.annex! - 1]}（{t.name}）</Link>}</cite></blockquote>)}
     {x.letters.length > 0 && <><h3>相關函釋</h3>{x.letters.map(l => <blockquote key={l.id}><p><strong>{l.about}：</strong>{l.text}</p>
       <cite><Link to={"/interp/" + l.id}>{roc(l.d)}　{l.no}</Link> <ValidityTag status={l.v} /></cite></blockquote>)}</>}
-    <p className="row small">{x.link && <Link to={x.link[0]}>{x.link[1]} →</Link>}<Link to={"/search?q=" + encodeURIComponent(x.search)}>找更多相關資料 →</Link></p>
+    <p className="row small">{x.link && <Link to={x.link[0]}>{x.link[1]} →</Link>}<Link to={"/search?q=" + encodeURIComponent(x.search)}>找更多相關資料 →</Link><Report what={"常見問題：" + x.q} path={"/faq?id=" + x.id} /></p>
   </details>;
 }

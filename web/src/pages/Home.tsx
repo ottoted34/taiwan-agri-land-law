@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getInterpList, getInterps, getLaws, getManifest } from "../lib/data";
 import { dt, roc, letterDate } from "../lib/text";
-import { DISCLAIMER, ErrorBox, Loading, TypeTag, useAsync, ValidityTag } from "../components/ui";
+import { ErrorBox, Loading, TypeTag, useAsync, ValidityTag } from "../components/ui";
 
 const QUICK = ["農用證明", "部分面積", "休耕", "鋪設水泥", "容許使用", "經營計畫", "資材室", "農機具室", "溫室", "完工檢查", "廢止"];
 
@@ -21,11 +21,6 @@ export default function Home() {
   const man = m.data;
   return <>
     <section className="hero">
-      <div className="desk-links">
-        <Link to="/desk">承辦專區與下載</Link><Link to="/forms">表件中心</Link>
-        <Link to="/quality">查核清單</Link>
-        {county&&<Link to="/regions">{county}規定</Link>}
-      </div>
       <h1>農地法規函釋資料庫</h1>
       <p className="muted" style={{ marginTop: 0 }}>用白話提問，或按發文字號、法規條號及日期查詢。</p>
       <form role="search" onSubmit={(e) => { e.preventDefault(); if(hasPrivateData(q))return; go(q); }}>
@@ -37,6 +32,16 @@ export default function Home() {
       </form>
       {hasPrivateData(q) && <p role="alert" className="callout danger">{privateWarning}</p>}
       <div className="row examples"><span>試試看</span>{["農地鋪水泥能不能核發農證","資材室可以裝廁所嗎","容許過期怎麼辦"].map(t=><button key={t} onClick={()=>go(t)}>{t}？</button>)}</div>
+      <nav aria-label="主要入口" className="entries">
+        {[
+          ["/faq","常見問題","20 題重點，附條文與函釋原文"],
+          ["/annex","設施附表","查面積、高度與申請條件"],
+          ["/land","農地農用認定","農用證明、共有地與例外情形"],
+          ["/permit","設施容許使用","申請、展延、變更與廢止"],
+        ].map(([path,label,hint])=><Link key={path} to={path}><strong>{label}</strong><span>{hint}</span></Link>)}
+      </nav>
+      <p className="row">第一次使用？<a href="./guides/overview.pdf" target="_blank" rel="noreferrer">看一頁說明（PDF）</a>{county&&<Link to="/regions">{county}規定</Link>}</p>
+      <details className="more-tools"><summary>更多查詢工具</summary>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
       <div className="grid cols-2 case-links">
         {(["land","permit"] as const).map(area => <section className="card" key={area}>
@@ -48,19 +53,18 @@ export default function Home() {
       </div>
       <nav aria-label="主題查詢" className="research-links">
         {[
-          ["/faq","常見問題","20 題重點，附條文與函釋原文"],
           ["/afa","農糧署函釋","比對字號與引用來源"],
           ["/disputes","實務爭點庫","找常見疑義及相關函釋"],
-          ["/annex","設施附表速查","查面積、高度、條件與可申請用地"],
           ["/facilities","設施專區","按 10 類設施找審查資料"],
           ["/regions","縣市規定","查地方規範與相關公文"],
+          ["/forms","表件中心","工作紙與申請表件"],
+          ["/desk","承辦專區","操作手冊、離線版下載"],
           ["/remedies","裁判與訴願","追查案號與公文引文"],
           ["/courses","教育訓練","按講義查函釋摘錄"],
         ].map(([path,label,hint])=><Link key={path} to={path}><strong>{label} →</strong><span>{hint}</span></Link>)}
       </nav>
+      </details>
     </section>
-
-    <div className="callout" style={{ margin: "16px 0" }}>{DISCLAIMER}</div>
 
     {m.error && <ErrorBox msg={m.error} />}
     {!man && !m.error && <Loading />}

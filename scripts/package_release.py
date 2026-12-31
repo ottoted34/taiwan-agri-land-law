@@ -61,7 +61,7 @@ def package(out):
                 z.writestr("THIRD-PARTY.txt", licenses())
                 z.writestr("snapshot.js", "window.agriOffline=" +
                            json.dumps({k: v for k, v in data.items() if k != "list-interps.json"}, ensure_ascii=False, separators=(",", ":")) + ";")
-                for pattern in ("assets/*.css", "assets/*.js", "forms/shared-*.docx", "forms/shared-*.pdf", "guides/*.pdf"):
+                for pattern in ("assets/*.css", "assets/*.js", "forms/shared-*.docx", "forms/shared-*.pdf", "guides/*.pdf", "guides/*.png"):
                     files = sorted(DIST.glob(pattern))
                     if not files:
                         raise ValueError(f"Missing {pattern}")

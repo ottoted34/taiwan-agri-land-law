@@ -27,12 +27,31 @@ img {background:#fff;width:30mm;height:30mm}
 a {color:#1c6348;text-decoration:underline;text-underline-offset:3px}
 footer {border-top:1px solid #b9cfc4;padding-top:3mm;position:absolute;left:19mm;right:19mm;bottom:12mm;font-size:9pt}
 """
-overview = [
-    ("查原函，從問題或文號開始", "輸入「其他共有人違規」或完整發文字號，按主旨、機關與日期縮小範圍。查閱原文、後續引述及修法時間軸。", "search?type=interp"),
-    ("核對農用認定與設施容許", "依常見爭點逐項查核。共有土地可核對持分與分管範圍，設施案件可比對經營計畫、面積與完工程序。", "disputes"),
-    ("找地方規定與表件", "選擇常用縣市。查明收錄層級，再到受理機關確認最新表件。本站工作紙可下載 Word、ODT 或列印成 PDF。", "forms"),
-    ("整理審查資料", "只用去識別的事實摘要，勾選查證過的條文與公文。核對案件日期和適用版本，再匯出草稿供複核。", "assist"),
-]
+QUICK_CSS = """
+section {padding:11mm 18mm;font-size:10.6pt;line-height:1.55} h1 {margin:4mm 0 1mm;font-size:23pt} .sub {margin-bottom:2mm} h2 {color:#143d31;margin-top:4mm;font-size:13.5pt}
+ol {margin:0;padding:0;list-style:none} li {display:flex;align-items:baseline;gap:4mm;border-top:1px solid #b9cfc4;padding:2mm 0}
+li b {flex:0 0 50mm;font-size:11.5pt;line-height:1.7;color:#1c6348}
+.tag {display:inline-block;border-radius:1.5mm;padding:0 2.5mm;font-size:10.5pt;font-weight:700;background:#eef0ec;color:#3f4a44}
+.warn {background:#fdebd8;color:#9a4a00} .danger {background:#f9e3e3;color:#a12d2d} aside {margin-top:4mm;padding:3mm} aside h2 {margin:0} img {width:28mm;height:28mm}
+"""
+QUICK = """<section><header>農地法規函釋資料庫<span>一頁使用說明</span></header>
+<h1>查農地規定，從這裡開始</h1><p class="sub">免登入、免安裝，手機和電腦都能用。</p>
+<h2>三種查法</h2><ol>
+<li><b>直接打問題</b><span>農舍可以賣嗎、容許過期怎麼辦、農地蓋圍牆</span></li>
+<li><b>打設施名稱</b><span>資材室、雞舍、冷藏庫。結果最上方會列出附表的面積與條件</span></li>
+<li><b>打文號或條號</b><span>1080232427、農業發展條例第18條</span></li></ol>
+<h2>函釋標示怎麼看</h2><ol>
+<li><b><span class="tag">未查得停止適用</span></b><span>本站還沒查到停止適用的資料，<strong>不代表現在仍有效</strong></span></li>
+<li><b><span class="tag warn">可能受修法影響</span></b><span>引用的法規後來修正過，要比對新條文</span></li>
+<li><b><span class="tag warn">效力待查核</span></b><span>後續公文提到這份函釋，要先查明再引用</span></li>
+<li><b><span class="tag danger">官方停止適用</span></b><span>已有官方依據並經人工確認，不要再引用</span></li></ol>
+<h2>使用時請記得</h2><ol>
+<li><b>引用官方原文</b><span>常見問題的重點是白話整理，公文請引條文或函釋原文</span></li>
+<li><b>一併查縣市規定</b><span>各縣市可能另有高度、面積或程序規定</span></li>
+<li><b>不要輸入個資</b><span>姓名、地號、電話都不要打。共用電腦先開「共用電腦模式」</span></li>
+<li><b>看到錯誤請回報</b><span>按「內容有誤？回報」，會自動帶入是哪一筆</span></li></ol>
+<aside><img alt="QR Code" src="data:image/svg+xml;base64,{code}"><div><h2>掃碼開啟</h2><a href="{site}">{site}</a></div></aside>
+<footer>非官方整理　｜　准駁以主管機關正式資料、縣市規定及個案審認為準。</footer></section>"""
 manual = [
     ("先設定使用環境", "共用電腦請先開啟頁首的共用模式。縣市專區可設定常用縣市，案件審查及表件中心會沿用。避免輸入姓名、地號或未公開資訊。", "regions"),
     ("選擇檢索方式", "有字號就輸入完整字號。只有事實描述時，試搜「分管 違規」，或從農用認定的共有土地進入。結果太少時，移除一個條件再試。", "land/shared"),
@@ -58,7 +77,6 @@ lesson_b = [
     ("講師核對 · 2 分鐘", "合計 200 平方公尺，占假設基地 10%。這是算術結果，仍須核實法定計算範圍與標準。未查明期限依據前應保留待填。", "permit/size"),
 ]
 GUIDES = {
-    "overview": ("功能簡介", [("農地法規函釋資料庫", "從受理疑義到查核原函，提供農業、地政及公所承辦同仁使用。", overview)]),
     "manual": ("承辦操作手冊", [("搜尋與查證", "第一次使用，先熟悉選擇來源和核對時點的順序。", manual),
                           ("比較與匯出", "先檢查引用依據，再整理可供同仁複核的案件資料。", draft)]),
     "training": ("新人實作教材", [("演練一　共有土地農用證明", "15 分鐘分組練習　｜　繳交持分計算、查核清單及引文紀錄。", lesson_a),
@@ -68,8 +86,9 @@ GUIDES = {
 
 def build():
     OUT.mkdir(exist_ok=True)
-    qr = qrcode.make(SITE + "#/desk", image_factory=SvgPathImage)
-    code = base64.b64encode(qr.to_string()).decode()
+    def qr(url):
+        return base64.b64encode(qrcode.make(url, image_factory=SvgPathImage).to_string()).decode()
+    code = qr(SITE + "#/desk")
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=which("chromium"))
         page = browser.new_page()
@@ -88,6 +107,14 @@ def build():
             assert page.evaluate("""[...document.querySelectorAll("aside")].every(a=>
                 a.querySelector("img").naturalWidth && a.getBoundingClientRect().bottom < a.nextElementSibling.getBoundingClientRect().top)"""), slug
             page.pdf(path=OUT / (slug + ".pdf"), prefer_css_page_size=True, print_background=True)
+        page = browser.new_page(viewport={"width": 794, "height": 1122}, device_scale_factor=2)
+        page.set_content(f'<html lang="zh-Hant-TW"><title>農地法規函釋資料庫｜一頁使用說明</title><style>{CSS}{QUICK_CSS}</style>'
+                         + QUICK.format(code=qr(SITE), site=SITE) + "</html>")
+        assert page.evaluate("""document.querySelector("aside").getBoundingClientRect().bottom
+            < document.querySelector("footer").getBoundingClientRect().top""")
+        page.screenshot(path=OUT / "overview.png")
+        page.emulate_media(media="print")
+        page.pdf(path=OUT / "overview.pdf", prefer_css_page_size=True, print_background=True)
         browser.close()
 
 

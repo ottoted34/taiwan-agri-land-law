@@ -16,7 +16,7 @@ import Afa from "./pages/Afa";
 import { routeTitle, useTitle } from "./lib/title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { DISCLAIMER } from "./components/ui";
+import { DISCLAIMER, Report } from "./components/ui";
 import Review from "./pages/Review";
 import Home from "./pages/Home";
 import SearchPage from "./pages/Search";
@@ -31,8 +31,11 @@ import About from "./pages/About";
 import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
-  ["/land", "農地認定"], ["/permit", "設施容許"], ["/search", "搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"],
-  ["/disputes", "爭點庫"], ["/faq", "常見問題"], ["/annex", "設施附表"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/desk", "承辦專區"],
+  ["/search", "搜尋"], ["/faq", "常見問題"], ["/annex", "設施附表"], ["/land", "農地認定"], ["/permit", "設施容許"], ["/laws", "法規"], ["/library", "我的收藏"],
+];
+const MORE: [string, string][] = [
+  ["/search?type=interp", "函釋"], ["/regions", "縣市規定"], ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"],
+  ["/forms", "表件中心"], ["/desk", "承辦專區"], ["/guide", "使用說明"],
 ];
 
 export default function App() {
@@ -42,6 +45,11 @@ export default function App() {
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
   useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
   useEffect(() => { if (loc.pathname === "/search") window.scrollTo(0, 0); }, [loc.pathname, loc.search]);
+  const item = ([to, label]: [string, string]) => {
+    const [path, qs] = to.split("?");
+    const active = (loc.pathname === path || loc.pathname.startsWith(path + "/")) && (qs ? loc.search.includes(qs) : !loc.search.includes("type=") || path !== "/search");
+    return <NavLink key={to} to={to} className={() => (active ? "active" : "")}>{label}</NavLink>;
+  };
   return <>
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();}}>跳到主要內容</a>
     <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
@@ -50,11 +58,8 @@ export default function App() {
         <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋資料庫<small>Taiwan Agricultural Land Law and Interpretation Database</small></span></Link>
         <button className="menu-btn" aria-expanded={open} aria-controls="mainnav" onClick={() => setOpen(!open)}>選單</button>
         <nav id="mainnav" className={`main ${open ? "open" : ""}`} aria-label="主選單">
-          {NAV.map(([to, label]) => {
-            const [path, qs] = to.split("?");
-            const active = (loc.pathname === path || loc.pathname.startsWith(path + "/")) && (qs ? loc.search.includes(qs) : !loc.search.includes("type=") || path !== "/search");
-            return <NavLink key={to} to={to} className={() => (active ? "active" : "")}>{label}</NavLink>;
-          })}
+          {NAV.map(item)}
+          <details className="nav-more" key={loc.key}><summary>更多</summary><div>{MORE.map(item)}</div></details>
         </nav>
       </div>
     </header>
@@ -94,7 +99,7 @@ export default function App() {
     <footer className="site"><div className="inner">
       <p style={{ marginTop: 0 }}><strong>非官方網站聲明：</strong>{DISCLAIMER}</p>
       <p className="row" style={{ gap: 16 }}><Link to="/about">聲明及資料授權</Link><Link to="/sources">資料來源與涵蓋範圍</Link>
-        <Link to="/desk">承辦專區與下載</Link><Link to="/guide">使用說明</Link><Link to="/contribute">補充與勘誤</Link>
+        <Link to="/desk">承辦專區與下載</Link><Link to="/guide">使用說明</Link><Link to="/contribute">補充與勘誤</Link><Report what="網站使用問題或建議" path="/" label="回報問題或建議" />
         <Link to="/search?type=tech">技術書目備查</Link>
         <a href="https://github.com/ottoted34/taiwan-agri-land-law" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a></p>
     </div></footer>

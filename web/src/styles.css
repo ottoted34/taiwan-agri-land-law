@@ -304,3 +304,21 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .faq blockquote { margin:0 0 12px; padding:2px 0 2px 14px; border-left:3px solid var(--line-strong); }
 .faq blockquote p { margin:0 0 4px; }
 .faq cite { font-style:normal; font-size:.88rem; }
+
+.entries { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0 10px; }
+.entries a { display:grid; gap:4px; padding:16px; background:var(--surface); border:1px solid var(--line-strong); border-radius:10px; text-decoration:none; }
+.entries a:hover { background:var(--brand-soft); border-color:var(--brand); }
+.entries strong { font-size:1.15rem; }
+.entries span { color:var(--ink-2); font-size:.88rem; line-height:1.5; }
+.more-tools { margin:14px 0; }
+.more-tools > summary { cursor:pointer; color:var(--brand); padding:6px 0; }
+.nav-more { position:relative; }
+.nav-more > summary { cursor:pointer; list-style:none; padding:6px 10px; border-radius:6px; color:var(--ink-2); font-size:.93rem; }
+.nav-more > summary::after { content:" ▾"; }
+.nav-more > summary::-webkit-details-marker { display:none; }
+.nav-more > summary:hover { background:var(--brand-soft); color:var(--brand); }
+.nav-more > div { position:absolute; right:0; top:100%; z-index:6; display:grid; min-width:150px; padding:6px; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; box-shadow:var(--shadow); }
+@media(max-width:860px) {
+  .nav-more > div { position:static; border:0; box-shadow:none; padding:0 0 0 12px; }
+}
+@media(max-width:760px) { .entries { grid-template-columns:1fr 1fr; gap:10px; } .entries a { padding:12px; } }
