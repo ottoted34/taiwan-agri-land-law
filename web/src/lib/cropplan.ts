@@ -10,6 +10,8 @@ export const RATES: { name: string; kind: string; rate: [number, number]; crops:
   { name: "牧草、青割玉米", kind: "轉（契）作", rate: [45000, 55000], crops: /牧草|青割玉米/ }, { name: "地方特色作物（基本類）", kind: "轉（契）作", rate: [35000, 45000], crops: null },
   { name: "綠肥、景觀", kind: ENV, rate: [55000, 55000], crops: /綠肥|景觀/ }, { name: "翻耕、蓄水", kind: ENV, rate: [44000, 44000], crops: /翻耕|蓄水/ },
 ];
+/** 公告載明須附登錄經營主體契約的類別。 */
+const CONTRACT = ["契作戰略作物", "牧草、青割玉米"];
 /** 只自動辨識公告明列的作物，其餘由承辦人選。 */
 export const classOf = (r: Cell) => r.class || RATES.find(x => x.kind === r.kind && x.crops?.test(clean(r.crop)))?.name || "";
 export function payOf(c: ListCase, r: Cell, issues: string[]): { amount: number | null; note: string } {
@@ -20,6 +22,9 @@ export function payOf(c: ListCase, r: Cell, issues: string[]): { amount: number 
   if (!rate) return no("請選獎勵類別");
   if (rate.kind !== r.kind) return no("獎勵類別和措施不符");
   if (rate.rate[0] !== rate.rate[1] && !r.pro) return no("請選是否為大專業農");
+  if (CONTRACT.includes(rate.name) && !r.party) return no("這類作物須有登錄的契作主體，請先填寫");
+  if (r.kind !== ENV && !r.bonus) return no("請選是否適用二期作不種稻加碼");
+  if (r.kind !== ENV && r.bonus === "是" && !(r.from.slice(5, 7) > "04")) return no("加碼限二期作，請核對耕作起日");
   if (issues.length) return no("先處理待查事項");
   const each = rate.rate[r.pro === "是" ? 1 : 0] + (r.bonus === "是" && r.kind !== ENV ? BONUS : 0);
   return { amount: Math.round(area * each), note: `${rate.name} ${each.toLocaleString("zh-TW")} 元／公頃` };
@@ -30,7 +35,7 @@ export const PLAN: Spec = {
   id: "crop-plan", title: "轉作休耕申報檢核", intro: "匯入申報清冊，檢查耕作期間、次數、面積、契作主體與重複申報，再記錄勘查結果。",
   need: ["section", "landNo", "kind", "area"], version: 2,
   settings: [{ key: "year", label: "計畫年度（民國）", init: "116" }, { key: "open", label: "申報開始日", type: "date", init: "2027-01-04" }, { key: "close", label: "申報截止日", type: "date", init: "2027-02-12" },
-    { key: "contract", label: "須有登錄契作主體的作物", rows: 2, init: "硬質玉米、非基改大豆、洋蔥、青花菜" }, { key: "parties", label: "已登錄的契作主體（從農糧署名單貼上，一行一個）", rows: 3 }],
+    { key: "contract", label: "須有登錄契作主體的作物", rows: 2, init: "硬質玉米、非基改大豆、小麥、蕎麥、高粱、牧草、青割玉米、洋蔥、青花菜" }, { key: "parties", label: "已登錄的契作主體（從農糧署名單貼上，一行一個）", rows: 3 }],
   cols: [
     { key: "applicant", name: "申報代號", re: /^(?:申報|申請|農戶)?(?:代號|編號|序號|戶號|檔號)$/ }, { key: "applied", name: "申報日期", re: /^(?:申報|受理)日期?$/, kind: "date" },
     { key: "section", name: "地段", re: /^(?:地段|段別|段名|段小段|段)$/ }, { key: "landNo", name: "地號", re: /^地號$/ }, { key: "farm", name: "可耕面積", re: /^(?:可耕|耕地|土地)(?:地)?面積$/, kind: "area" },

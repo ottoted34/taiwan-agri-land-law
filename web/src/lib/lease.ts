@@ -128,12 +128,15 @@ export function compensation(value: string, tax: string, improve: string, crop: 
 }
 /** 114 年度臺中市最低生活費，每人每月（衛生福利部低收入戶類別條件一覽表，2026-12-31 查核）。期滿前一年為採計年度。 */
 export const LIVING = { year: "114", taichung: "16077" };
-/** 收支審核，依內政部 109 年底工作手冊格式 11、13。結餘為正表示足以維持一家生活。 */
+/** 收支審核，依內政部 109 年底工作手冊格式 11、13。結餘為正表示足以維持一家生活。
+ *  收入未填不計算。open 表示結餘為正，但還有會減少結餘的欄位未填，不能下結論。 */
 export function householdBalance(v: Record<"self" | "family" | "leased" | "people" | "month" | "rent" | "medical" | "insurance" | "loss", string>) {
+  if (!v.self.trim() || !v.family.trim()) return null;
   const n = (s: string) => s.trim() ? num(s) : 0, people = num(v.people), month = num(v.month), parts = [v.self, v.family, v.leased, v.rent, v.medical, v.insurance, v.loss].map(n);
   if (!people || !Number.isInteger(people) || !month || parts.some(x => x === null)) return null;
   const [self, family, leased, ...extra] = parts as number[], income = self + family - leased, living = people * month * 12, spend = living + extra.reduce((a, b) => a + b, 0);
-  return { income, living, spend, left: income - spend };
+  const left = income - spend, blank = [v.leased, v.rent, v.medical, v.insurance, v.loss].some(s => !s.trim());
+  return { income, living, spend, left, open: left >= 0 && blank };
 }
 /** 期滿申請的應附文件，取自內政部 109 年底處理工作手冊。115 年底的手冊尚未取得，年度與份數須另行核對。 */
 export const EXPIRY_DOCS: [string, string[]][] = [

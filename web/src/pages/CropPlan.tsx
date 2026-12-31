@@ -8,7 +8,7 @@ import { leaseStore, planStore as store } from "../lib/toolStores";
 
 function sample(): ListCase {
   const c = emptyList(PLAN), base = { section: "測試段", farm: "0.3", area: "0.3", applied: "2027-01-11" };
-  const rows: Cell[] = [{ applicant: "A01", landNo: "0012", kind: "轉（契）作", crop: "硬質玉米", party: "虛構農會", from: "2027-02-15", to: "2027-06-30", visited: "2027-04-10", found: "硬質玉米", real: "0.28", pass: "是", pro: "否" }, { applicant: "A01", landNo: "0012", kind: ENV, crop: "田菁", from: "2027-07-01", to: "2027-10-31" }, { applicant: "A02", landNo: "0013", kind: "轉（契）作", crop: "南瓜", from: "2027-02-01", to: "2027-05-10" }, { applicant: "A03", landNo: "0013", kind: ENV, crop: "田菁", from: "2027-10-01", to: "2028-01-31" }];
+  const rows: Cell[] = [{ applicant: "A01", landNo: "0012", kind: "轉（契）作", crop: "硬質玉米", party: "虛構農會", from: "2027-02-15", to: "2027-06-30", visited: "2027-04-10", found: "硬質玉米", real: "0.28", pass: "是", pro: "否", bonus: "否" }, { applicant: "A01", landNo: "0012", kind: ENV, crop: "田菁", from: "2027-07-01", to: "2027-10-31" }, { applicant: "A02", landNo: "0013", kind: "轉（契）作", crop: "南瓜", from: "2027-02-01", to: "2027-05-10" }, { applicant: "A03", landNo: "0013", kind: ENV, crop: "田菁", from: "2027-10-01", to: "2028-01-31" }];
   return { ...c, title: "虛構申報清冊", settings: { ...c.settings, parties: "虛構農會" }, rows: rows.map((r, i) => ({ ...blankRow(PLAN, []), ...base, ...r, id: "r" + (i + 1) })) };
 }
 export default function CropPlan() {

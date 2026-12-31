@@ -24,7 +24,7 @@ function Household() {
   const [v, set] = useState(BLANK), r = householdBalance(v), touched = !!(v.self || v.people);
   return <section className="card"><h2>收支審核試算</h2><p className="small">判斷「收益是否足以維持一家生活」。出租人、承租人分開各算一次，單位為元。採計期滿前一年，115 年底期滿者為 {LIVING.year} 年。</p>
     <div className="area-fields">{MONEY.map(([k, n]) => <Text key={k} id={"m-" + k} label={n} decimal value={v[k]} set={x => set({ ...v, [k]: x })} />)}</div>
-    {touched && (r ? <div className={"callout" + (r.left > 0 ? " info" : "")} role="status">收入 {money(r.income)} － 支出 {money(r.spend)}（生活費 {money(r.living)}）＝ <strong>{money(r.left)} 元</strong>。{r.left > 0 ? "結餘為正，足以維持一家生活。" : r.left < 0 ? "結餘為負，不足以維持一家生活。" : "收支相等，手冊沒有寫明這種情形，請洽地政局確認。"}</div> : <p role="alert" className="area-notes"><span className="warn">請填有效數字，人數須為整數。</span></p>)}
+    {touched && (r ? <div className={"callout" + (r.left > 0 && !r.open ? " info" : "")} role="status">收入 {money(r.income)} － 支出 {money(r.spend)}（生活費 {money(r.living)}）＝ <strong>{money(r.left)} 元</strong>。{r.open ? "還有欄位沒填，暫不下結論。沒有這項收支請填 0。" : r.left > 0 ? "結餘為正，足以維持一家生活。" : r.left < 0 ? "結餘為負，不足以維持一家生活。" : "收支相等，手冊沒有寫明這種情形，請洽地政局確認。"}</div> : <p role="alert" className="area-notes"><span className="warn">收入兩欄、人數與最低生活費都要填，沒有收入請填 0。人數須為整數。</span></p>)}
     <p className="small muted">算法依內政部 109 年底工作手冊格式 11 與 13。預設為 {LIVING.year} 年臺中市最低生活費，其他縣市請改數字。房租、醫療、災損須有證明，健保給付與已領救濟金不可列入。115 年底手冊如有不同，以新手冊為準。</p></section>;
 }
 function Helpers() {
