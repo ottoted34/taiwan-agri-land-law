@@ -1,0 +1,156 @@
+import { parseArea } from "./area";
+import { openCase, packCase } from "./caseFile";
+
+/** 檢核項目對照官方原文的查核版本。條文修正日期不同時，頁面會提示項目待更新。 */
+export const REVIEWED = "2025-12-31";
+export const REVIEWED_ON = "2026-12-31";
+export const GROUPS = { docs: "一、檢附文件（第 4 條）", plan: "二、經營計畫應敘明事項（第 12 條）", rule: "三、設施基準與面積", fact: "四、生產事實、必要性與其他不予同意事由" } as const;
+export type Group = keyof typeof GROUPS;
+export type Item = { id: string; group: Group; name: string; ask: string; articles: string[] };
+const item = (group: Group, id: string, name: string, ask: string, ...articles: string[]): Item => ({ id, group, name, ask, articles });
+const doc = (n: number, name: string, ask: string) => item("docs", "doc-" + n, name, ask, "4");
+const plan = (n: number, name: string, ask: string) => item("plan", "plan-" + n, name, ask, "12");
+export const ITEMS: Item[] = [
+  doc(1, "申請人身分證明", "自然人或法人證明是否與申請書一致。"),
+  doc(2, "經營計畫", "是否依所申請設施種類的條文敘明事項。"),
+  doc(3, "土地登記謄本、地籍圖謄本及分區證明", "是否為最近一個月內。能申請網路電子謄本者免附，都市土地另附分區證明。"),
+  doc(4, "設施配置圖", "比例尺不得小於五百分之一，畜牧設施不得小於一千二百分之一。"),
+  doc(5, "土地使用同意書", "土地為申請人單獨所有者免附。核對同意的地號與設施。"),
+  doc(6, "其他主管機關規定之文件", "依縣市規定核對。"),
+  plan(1, "設施名稱", "是否採用附表的細目名稱，並與圖面一致。"),
+  plan(2, "設置目的", "每一座設施是否分別說明現有不足之處與用途。"),
+  plan(3, "生產計畫", "作物、面積、期作與產量是否可以重算，並與設施有關聯。"),
+  plan(4, "興建設施之基地地號及興建面積", "逐地號列出長、寬、面積與合計，並列出既有設施。"),
+  plan(5, "現耕農業用地及經營概況", "各地號現在種什麼、實際耕作面積及使用權源。"),
+  plan(6, "現有農機具名稱及其數量", "名稱、數量、規格，自有或委託代耕。"),
+  plan(7, "設施建造方式", "屋頂、牆面、結構、地面材質與樓層是否和圖說一致。"),
+  plan(8, "引用水之來源及廢、污水處理計畫", "灌溉、設施內用水與排水是否分別說明。"),
+  plan(9, "對周邊農業環境之影響", "排水方向、鄰地灌排與通行如何維持。"),
+  plan(10, "農業事業廢棄物處理及再利用計畫", "會產生哪些種類，各自如何處理。"),
+  item("rule", "land-use", "使用分區、用地別與細目", "對照附表「可申請用地」與謄本、分區證明。", "6", "13"),
+  item("rule", "authority", "受理及核定權限", "依縣市規定確認由公所或縣市政府核定。", "5"),
+  item("rule", "annex", "附表面積及設置條件", "逐項核對附表基準。算式見下方尺寸與面積。", "13", "6"),
+  item("rule", "height", "高度及樓層", "先查附表與縣市規定，未規定高度者不得超過 14 公尺。", "8"),
+  item("rule", "total", "農業設施總面積", "先確認是否屬第 7 條的例外，再計算占比。農舍及水土保持設施應一併計入。", "7"),
+  item("rule", "same", "相同項目新舊合計", "原有與新增合計不得超過該項基準。", "11"),
+  item("fact", "fact", "農業生產事實", "以現勘為準。未見作物時先查季節、休耕與災損。", "6"),
+  item("fact", "need", "設施必要性", "沒有這座設施，生產會受到什麼影響。", "6"),
+  item("fact", "scale", "設施規模相當性", "由存放或作業需求推算，不從法定上限倒推。", "6"),
+  item("fact", "others", "其他農地或設施使用情形", "申請人其他農業用地或設施有無閒置或未依規定使用。", "6"),
+  item("fact", "road", "道路通行", "是否妨礙道路通行。", "6"),
+  item("fact", "water", "農田灌溉、排水", "是否妨礙灌溉或排水功能。", "6"),
+  item("fact", "law", "其他土地使用管制法令", "建管、水保、農舍套繪等由權責機關認定。", "6", "31"),
+];
+/** 第 12 條只適用農作產銷設施。其他種類的計畫應敘明事項不同，不套用這十項。 */
+export const itemsFor = (annex: number) => ITEMS.filter(i => i.group !== "plan" || annex === 1);
+
+export const VERDICTS = { "": "未判定", ok: "符合", fix: "補正", check: "待查", fail: "不符", na: "不適用" } as const;
+export type Verdict = keyof typeof VERDICTS;
+export type Entry = { id: string; verdict: Verdict; evidence: string; date: string; statement: string; reason: string; action: string };
+export type Material = { id: string; name: string; count: string; length: string; width: string; layers: string };
+export type Machine = { id: string; name: string; count: string; length: string; width: string; own: boolean; permit: boolean };
+export type Version = { label: string; date: string; data: string };
+export type PermitCase = {
+  title: string; annexItem: string; facility: string; received: string; visited: string; land: string; existing: string; applied: string; height: string; areaNote: string; zones: string; capacity: string;
+  materials: Material[]; machines: Machine[]; entries: Entry[]; versions: Version[];
+};
+const nextId = (rows: { id: string }[], p: string) => p + (Math.max(0, ...rows.map(r => Number(r.id.slice(1)) || 0)) + 1);
+export const newMaterial = (rows: Material[]): Material => ({ id: nextId(rows, "m"), name: "", count: "", length: "", width: "", layers: "1" });
+export const newMachine = (rows: Machine[]): Machine => ({ id: nextId(rows, "k"), name: "", count: "1", length: "", width: "", own: true, permit: false });
+export const emptyPermit = (): PermitCase => ({
+  title: "", annexItem: "", facility: "", received: "", visited: "", land: "", existing: "", applied: "", height: "", areaNote: "", zones: "", capacity: "", materials: [], machines: [], versions: [],
+  entries: ITEMS.map(i => ({ id: i.id, verdict: "", evidence: "", date: "", statement: "", reason: "", action: "" })),
+});
+export const annexOf = (c: PermitCase) => Number(c.annexItem.split("-")[0]) || 1;
+const active = (c: PermitCase) => { const ids = new Set(itemsFor(annexOf(c)).map(i => i.id)); return c.entries.filter(e => ids.has(e.id)); };
+
+/** 證據不足不得直接判為不符，因此不符須四項齊備。 */
+export function entryIssues(e: Entry): string[] {
+  const need = (pairs: [string, string][]) => pairs.filter(([v]) => !v.trim()).map(([, n]) => n);
+  if (e.verdict === "fail") return need([[e.evidence, "證據"], [e.date, "證據日期"], [e.statement, "當事人說明或通知情形"], [e.reason, "理由"]]);
+  if (e.verdict === "fix") return need([[e.action, "應補正事項"]]);
+  if (e.verdict === "check") return need([[e.action, "待查事項"]]);
+  return [];
+}
+export function summary(c: PermitCase) {
+  const rows = active(c), n = (v: Verdict) => rows.filter(e => e.verdict === v).length;
+  return { none: n(""), ok: n("ok"), fix: n("fix"), check: n("check"), fail: n("fail"), na: n("na"), incomplete: rows.filter(e => entryIssues(e).length).length };
+}
+
+const num = (s: string) => { const n = parseArea(s); return n === null ? null : Number(n) / 1e6; };
+export function materialLimit(land: string): { area: number; note: string } | null {
+  const n = num(land);
+  if (n === null) return null;
+  if (n < 1000) return { area: 0, note: "坐落農業用地未達 0.1 公頃。" };
+  return { area: Math.min(200, n * 0.02), note: n < 10000 && n % 1000 ? "附表未明定不足 0.1 公頃零數的算法，此處按面積比例換算，請確認受理機關見解。" : "" };
+}
+export function machineArea(rows: Machine[]) {
+  let projected = 0, skipped = 0;
+  for (const r of rows) {
+    const [l, w, k] = [num(r.length), num(r.width), num(r.count)];
+    if (!r.own || !r.permit || !l || !w || !k) skipped++; else projected += l * w * k;
+  }
+  return { projected, base: projected * 2.5, skipped };
+}
+export function materialNeed(rows: Material[]) {
+  let area = 0, skipped = 0;
+  for (const r of rows) {
+    const [l, w, k, h] = [num(r.length), num(r.width), num(r.count), num(r.layers)];
+    if (!l || !w || !k || !h) skipped++; else area += l * w * Math.ceil(k / h);
+  }
+  return { area, skipped };
+}
+
+const blank = (s: string, name = "待填") => s.trim() || `【${name}】`;
+const nameOf = (id: string) => ITEMS.find(i => i.id === id)!;
+const cite = (i: Item) => i.articles.map(a => `第${a}條`).join("、");
+const RULE = "申請農業用地作農業設施容許使用審查辦法";
+export function drafts(c: PermitCase) {
+  const rows = active(c), pick = (v: Verdict) => rows.filter(e => e.verdict === v), s = summary(c);
+  const list = (es: Entry[], line: (e: Entry, i: Item) => string) => es.length ? es.map((e, n) => `${n + 1}. ${line(e, nameOf(e.id))}`).join("\n") : "（無）";
+  const facility = blank(c.facility, "設施名稱");
+  const correction = ["【待核定】補正通知草稿", `主旨：臺端申請農業用地作農業設施「${facility}」容許使用案，請於【核定期限】前補正，詳如說明，請查照。`,
+    "說明：", `一、依據${RULE}及臺端${blank(c.received, "收件日期")}申請書辦理。`, "二、應補正事項如下：",
+    list(pick("fix"), (e, i) => `${i.name}（${cite(i)}）：${blank(e.action, "應補正事項")}${e.evidence.trim() ? `　現有資料：${e.evidence.trim()}` : ""}`),
+    "三、如無法於期限內完成，請於期限屆滿前敘明理由申請展延。", "四、逾期未補正之處理【請核對依據後填列】。"].join("\n");
+  const visit = ["現勘紀錄單", `案件　${blank(c.title)}　　設施　${facility}`, `現勘日期　${blank(c.visited)}　　出席人員　【待填】`, "待確認事項",
+    list(pick("check"), (e, i) => `${i.name}：${blank(e.action, "待查事項")}\n   現場情形　【待填】　　照片編號　【待填】`),
+    `申請面積　${blank(c.applied)} 平方公尺　　實測　【待填】`, "現況作物及面積　【待填】", "當事人陳述　【待填】", "（只記錄客觀事實，不在現場紀錄寫判斷）"].join("\n");
+  const memo = ["【待核定】簽稿草稿", `主旨：有關「${facility}」容許使用申請案審查情形，簽請核示。`, "一、審查結果",
+    `符合 ${s.ok} 項、補正 ${s.fix} 項、待查 ${s.check} 項、不符 ${s.fail} 項、未判定 ${s.none} 項。`, "二、需處理事項",
+    list(rows.filter(e => ["fix", "check", "fail"].includes(e.verdict)), (e, i) => `${i.name}（${VERDICTS[e.verdict]}，${cite(i)}）：${e.reason.trim() || e.action.trim() || "【待填】"}`),
+    "三、面積核算", c.areaNote.trim() || "【待填】", "四、擬辦　【待填】"].join("\n");
+  const fail = pick("fail"), open = s.none + s.fix + s.check;
+  const decision = open || s.incomplete || !fail.length
+    ? `尚不產生決定理由草稿。${open ? `尚有 ${open} 項未判定、補正或待查。` : ""}${s.incomplete ? `尚有 ${s.incomplete} 項欄位未填齊。` : ""}${!open && !s.incomplete ? "目前沒有判定不符的項目。" : ""}`
+    : ["【待核定】決定理由草稿（准駁由有權機關決定）", ...fail.flatMap((e, n) => { const i = nameOf(e.id); return [`${n + 1}. ${i.name}`, `   依據　${RULE}${cite(i)}【請填列項、款】`, `   證據　${e.evidence.trim()}（${e.date}）`, `   當事人說明　${e.statement.trim()}`, `   理由　${e.reason.trim()}`]; }),
+      "作成前請確認已給予陳述意見機會，並載明救濟方法、期間及受理機關【待填】。"].join("\n");
+  return { correction, visit, memo, decision };
+}
+
+const NAMES: Partial<Record<keyof PermitCase, string>> = { title: "案件代稱", annexItem: "附表細目", facility: "設施名稱", received: "收件日期", visited: "現勘日期", land: "土地面積", existing: "既有設施面積", applied: "申請面積", height: "高度", areaNote: "面積核算", zones: "分區尺寸及作業空間", capacity: "既有可用容量", materials: "資材清單", machines: "農機具清單" };
+export const saveVersion = (c: PermitCase, label: string, date: string): PermitCase => {
+  const { versions, ...rest } = c;
+  return { ...c, versions: [...versions, { label, date, data: JSON.stringify(rest) }] };
+};
+export function readVersion(v: Version): PermitCase {
+  return openCase(JSON.stringify({ format: FILE.format, version: FILE.version, case: { ...JSON.parse(v.data), versions: [] } }), FILE);
+}
+export function compare(now: PermitCase, v: Version) {
+  const old = readVersion(v), show = (x: unknown) => typeof x === "string" ? x : Array.isArray(x) ? x.map(r => r.name || "未命名").join("、") : "";
+  const out = (Object.keys(NAMES) as (keyof PermitCase)[]).filter(k => JSON.stringify(old[k]) !== JSON.stringify(now[k])).map(k => ({ name: NAMES[k]!, from: show(old[k]) || "未填", to: show(now[k]) || "未填" }));
+  for (const e of now.entries) {
+    const o = old.entries.find(x => x.id === e.id)!;
+    if (o.verdict !== e.verdict) out.push({ name: nameOf(e.id).name, from: VERDICTS[o.verdict], to: VERDICTS[e.verdict] });
+  }
+  return out;
+}
+const FILE = { format: "agri-permit-review", version: 1, maxText: 200_000, checks: { verdict: Object.keys(VERDICTS) },
+  model: { ...emptyPermit(), materials: [newMaterial([])], machines: [newMachine([])], entries: [emptyPermit().entries[0]], versions: [{ label: "", date: "", data: "" }] } as PermitCase };
+export const savePermit = (c: PermitCase) => packCase(c, FILE);
+export function loadPermit(text: string): PermitCase {
+  const c = openCase(text, FILE);
+  if (c.entries.map(e => e.id).join() !== ITEMS.map(i => i.id).join()) throw new Error("檢核項目與目前版本不符");
+  try { c.versions.forEach(readVersion); } catch { throw new Error("另存版本的內容不符"); }
+  return c;
+}

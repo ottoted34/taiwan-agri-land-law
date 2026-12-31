@@ -9,6 +9,7 @@ export function memoryStore<T>(empty: () => T) {
   return {
     get,
     set(next: T) { state = next; listeners.forEach(fn => fn()); },
+    clear() { state = empty(); listeners.forEach(fn => fn()); },
     use: () => useSyncExternalStore(subscribe, get),
     isBlank: (value: T) => JSON.stringify(value) === JSON.stringify(empty()),
   };

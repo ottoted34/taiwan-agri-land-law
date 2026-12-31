@@ -1,0 +1,63 @@
+import { expect, it } from "vitest";
+import { amountOf, checkRows, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, totals, type DisasterCase, type Row } from "./disaster";
+
+const row = (id: string, o: Partial<Row> = {}): Row => ({ ...newRow([]), id, applicant: id, village: "虛構里", section: "測試段", landNo: "0012", landArea: "1000", crop: "水稻", found: "水稻", declared: "500", planted: "500", damaged: "400", loss: "30", photos: "2", visited: "2026-10-05", ...o });
+const event = (o = {}): DisasterCase => ({ ...emptyDisaster(), name: "虛構颱風", deadline: "2026-10-20", standards: [{ crop: "水稻", amount: "18000", minLoss: "20" }], verified: true, source: "虛構公告", verifiedOn: "2026-10-01", ...o });
+
+it("驗收：兩人共報 1,100 ㎡、土地 1,000 ㎡，提示差額 100 ㎡並保留兩筆", () => {
+  const c = event({ rows: [row("r1", { declared: "600" }), row("r2", { declared: "500", landNo: "12" })] });
+  const issues = checkRows(c);
+  for (const id of ["r1", "r2"]) {
+    expect(issues.get(id)!.some(m => m.includes("差額 100 平方公尺"))).toBe(true);
+    expect(issues.get(id)!.some(m => m.includes("多人申報"))).toBe(true);
+  }
+  expect(c.rows).toHaveLength(2);
+});
+it("同人同地分報不同作物不列為多人申報，仍核對合計", () => {
+  const issues = checkRows(event({ rows: [row("r1", { applicant: "A" }), row("r2", { applicant: "A", crop: "玉米", found: "玉米" })] }));
+  expect(issues.get("r1") || []).toEqual([]);
+});
+it("作物不一致、缺照、逾期、面積矛盾、同地號登記面積不一均列待查", () => {
+  const c = event({ rows: [row("r1", { found: "玉米", photos: "", applied: "2026-10-21", planted: "300" }), row("r2", { landArea: "900", declared: "1" })] });
+  const m = checkRows(c).get("r1")!.join("；");
+  for (const word of ["作物不一致", "缺照片", "逾申請期限", "受災面積大於種植面積", "土地面積不一致"]) expect(m).toContain(word);
+});
+it("標準未核實時停算，未達損害程度或無標準時不算", () => {
+  const c = event();
+  expect(amountOf(c, row("r1"))).toEqual({ amount: 720, note: "" });
+  expect(amountOf({ ...c, verified: false }, row("r1"))).toEqual({ amount: null, note: "救助標準未核實，停算" });
+  expect(amountOf({ ...c, source: "" }, row("r1")).amount).toBeNull();
+  expect(amountOf(c, row("r1", { loss: "19.9" }))).toEqual({ amount: 0, note: "未達損害程度 20%" });
+  expect(amountOf(c, row("r1", { found: "玉米" })).note).toContain("無對應標準");
+  expect(amountOf(c, row("r1", { found: "" })).note).toContain("尚未勘查");
+});
+it("貼上表格可辨識欄名，缺必要欄位時指出，地號前導零保留", () => {
+  const t = parseTable("申請代號\t村里\t地段\t地號\t土地面積\t申報作物\t申報面積\nA1\t虛構里\t測試段\t0012-0001\t1,000\t水稻\t600\n\n");
+  const r = mapRows(t, []);
+  expect(r.rows).toHaveLength(1);
+  expect(r.rows[0]).toMatchObject({ applicant: "A1", landNo: "0012-0001", landArea: "1000", crop: "水稻", declared: "600", found: "" });
+  expect(() => mapRows(parseTable("村里,地段\nx,y"), [])).toThrow("地號");
+  expect(parseTable('a,"b,""c"""\n1,2')).toEqual([["a", 'b,"c"'], ["1", "2"]]);
+  expect(mapRows(parseTable("申請代號\t地段\t地號\t申報作物\t申報面積\t電話\nA\t測試段\t1\t水稻\t1\t2"), []).ignored).toEqual(["電話"]);
+});
+it("分組依村里與地段，統計依作物", () => {
+  const c = event({ rows: [row("r1"), row("r2", { section: "他段" }), row("r3", { found: "玉米", crop: "玉米", landNo: "3" })] });
+  expect(groupRows(c.rows).map(g => [g.village, g.section, g.rows.length])).toEqual([["虛構里", "他段", 1], ["虛構里", "測試段", 2]]);
+  expect(totals(c)).toMatchObject([{ crop: "水稻", count: 2, damaged: 800, amount: 1440 }, { crop: "玉米", count: 1, damaged: 400, amount: null }]);
+});
+it("合併時相同者略過、新資料加入，內容不同則保留兩個版本", () => {
+  const mine = event({ rows: [row("r1"), row("r2")] });
+  const other = event({ rows: [row("r1"), row("r2", { damaged: "450" }), row("r3")] });
+  const r = merge(mine, other);
+  expect(r).toMatchObject({ added: 1, same: 1, conflicts: 1 });
+  expect(r.next.rows).toHaveLength(4);
+  const both = r.next.rows.filter(x => x.conflict);
+  expect(both.map(x => x.damaged).sort()).toEqual(["400", "450"]);
+  expect(new Set(r.next.rows.map(x => x.id)).size).toBe(4);
+  expect(checkRows(r.next).get(both[0].id)!.join()).toContain("版本衝突");
+  expect(merge(r.next, other)).toMatchObject({ added: 0, conflicts: 0 });
+  // 同一案件的兩個版本只算一筆，面積待確認
+  expect(totals(r.next)[0]).toMatchObject({ count: 3, damaged: 800, pending: 1, amount: null });
+  expect(() => merge(mine, { ...other, name: "別的災害" })).toThrow("不同災害");
+});
+it("匯出再匯入一致", () => { const c = event({ rows: [row("r1")] }); expect(importDisaster(exportDisaster(c))).toEqual(c); });
