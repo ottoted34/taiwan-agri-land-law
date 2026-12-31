@@ -15,37 +15,50 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   await p.goto(site+'#/desk');await p.getByRole('link',{name:/地籍套繪量測/}).click();await p.getByRole('heading',{level:1,name:'地籍套繪量測'}).waitFor();
   p.on('request',r=>reqs.push(r.method()+' '+r.url()));
   const id=s=>p.locator(`[id="${s}"]`),btn=(n,o={})=>p.getByRole('button',{name:n,...o});
-  const add=async(n,pts)=>{await id('o-name').fill(n);await id('o-points').fill(pts);await btn('完成並加入圖形').click();};
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+  let broken=false;
+  await p.route('https://wms.nlsc.gov.tw/**',r=>broken?r.abort():r.fulfill({contentType:'image/png',body:png}));
+  await p.route('https://api.nlsc.gov.tw/**',r=>r.fulfill({contentType:'text/xml',headers:{'access-control-allow-origin':'*'},body:r.request().url().includes('ListTown')?'<townItems><townItem><towncode>B01</towncode><townname>虛構區</townname></townItem></townItems>':'<sectItems><sectItem><sectcode>2013</sectcode><sectstr>虛構段</sectstr></sectItem></sectItems>'}));
+  // 地段地號搜尋：開官方圖臺，再貼回經緯度
+  assert(!reqs.some(r=>r.includes('nlsc')),'未操作前不應連線');
+  await id('l-county').selectOption('B');await id('l-town').selectOption('B01');await id('l-section').selectOption('2013');
+  await id('l-no').fill('12345');await p.getByText('地號請填').waitFor();await id('l-no').fill('342');
+  assert.equal(await p.getByRole('link',{name:'在官方地圖標出這筆土地'}).getAttribute('href'),'https://maps.nlsc.gov.tw/goland/B/201303420000/PHOTO2_B/DMAPS');
+  assert.equal(await id('o-zone').inputValue(),'121');assert(!reqs.some(r=>r.includes('0342')),'地號不應自動送出');
+  await id('o-go').fill('虛構');await btn('到這個位置並開啟航照').click();await p.getByRole('alert').getByText('請貼上經緯度').waitFor();
+  await id('o-go').fill('經緯度WGS84:120.634131,24.153282 (度)');await btn('到這個位置並開啟航照').click();
+  const map=p.locator('.area-tool .parcel-map');await p.waitForFunction(()=>decodeURIComponent(document.querySelector('.area-tool .parcel-map image')?.getAttribute('href')||'').includes('BBOX=212'));
+  assert(await p.getByLabel('航照圖').isChecked());
+  const tap=async(...pts)=>{for(const [x,y] of pts){await map.scrollIntoViewIfNeeded();const b=await map.boundingBox();await map.click({position:{x:b.width*x,y:b.height*y}});}};
+  await btn('量長度（畫線段）').click();await tap([.3,.6],[.5,.6]);await p.getByText('目前長度').waitFor();await btn('完成線段').click();await p.getByText('已記錄線段').waitFor();
+  await btn('量面積（畫圖形）').click();await tap([.3,.6],[.5,.6],[.5,.8]);await p.getByText('目前面積').waitFor();
+  // 拖曳只移動地圖，不會多點一個點
+  const box=await map.boundingBox();const before=await p.locator('.area-tool .parcel-map image').first().getAttribute('href');
+  await p.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await p.mouse.down();await p.mouse.move(box.x+box.width*.5,box.y+box.height*.45,{steps:4});await p.mouse.up();
+  await p.waitForFunction(h=>document.querySelector('.area-tool .parcel-map image').getAttribute('href')!==h,before);assert.equal(await p.locator('.area-tool .draft-point').count(),3,'拖曳不應加點');
+  await btn('完成圖形').click();await id('s.s1.name').waitFor();assert.equal(await id('s.s1.source').inputValue(),'依國土測繪中心航照圖點選');
+  assert.equal(await p.locator('.line-list li').count(),1);await btn('清除暫存').click();
+  const add=async(n,pts)=>{if(await btn('量面積（畫圖形）').getAttribute('aria-pressed')!=='true')await btn('量面積（畫圖形）').click();await id('o-name').fill(n);if(!await id('o-points').isVisible())await p.getByText('改用輸入坐標').click();await id('o-points').fill(pts);await btn('完成圖形').click();};
   // 兩個 100 ㎡重疊 20 ㎡
-  assert.equal(await id('o-points').count(),0);await id('o-zone').selectOption('local');
+  await id('o-zone').selectOption('local');
   await add('甲','0,0\n10,0\n10,10\n0,10');await add('乙','8,0\n18,0\n18,10\n8,10');
   await p.getByLabel('選取運算').nth(0).check();await p.getByLabel('選取運算').nth(1).check();
   for(const [op,v] of [['union','180'],['intersection','20'],['difference','80']]){await id('o-op').selectOption(op);await btn('計算',{exact:true}).click();await p.locator('.area-tool .area-status').getByText(`面積　${v} 平方公尺`).waitFor();}
   await p.getByText('重疊 20 平方公尺').first().waitFor();
-  await add('錯','0,0\n10,10\n10,0\n0,10');await p.getByRole('alert').getByText('交叉').waitFor();await id('o-points').fill('');
-  // 圖上點選
-  await btn('在圖上點選').click();const map=p.locator('.area-tool .parcel-map');await map.scrollIntoViewIfNeeded();const box=await map.boundingBox();
-  for(const [x,y] of [[.2,.2],[.4,.2],[.4,.4]])await map.click({position:{x:box.width*x,y:box.height*y}});
-  assert.equal((await id('o-points').inputValue()).split('\n').length,3);await id('o-name').fill('手繪');await btn('完成並加入圖形').click();await id('s.s3.name').waitFor();
+  await add('錯','0,0\n10,10\n10,0\n0,10');await p.getByRole('alert').getByText('交叉').waitFor();await btn('取消',{exact:true}).click();
   // KML 固定 WGS84，GeoJSON 未標示時須自行選擇
   await btn('清除暫存').click();await id('o-zone').selectOption('121');
   const inp=p.locator('.area-file input');await inp.nth(1).setInputFiles(kml);await p.getByText('讀到 1 個面').waitFor();assert(await id('o-crs').isDisabled());await btn('加入 1 個圖形').click();
   const shown=await p.locator('.overlay-shape strong').first().innerText();const area=Number(shown.replace(/[^\d.]/g,''));assert(area>11000&&area<11300,shown);
   await inp.nth(1).setInputFiles(geo);await p.getByText('沒有標示坐標系').waitFor();assert(await btn('加入 1 個圖形').isDisabled());
-  await id('o-role').selectOption('applied');await id('o-crs').selectOption('wgs84');await btn('加入 1 個圖形').click();await p.getByRole('alert').getByText('經緯度範圍').waitFor();
+  await id('o-frole').selectOption('applied');await id('o-crs').selectOption('wgs84');await btn('加入 1 個圖形').click();await p.getByRole('alert').getByText('經緯度範圍').waitFor();
   await id('o-crs').selectOption('twd97-121');await btn('加入 1 個圖形').click();await p.locator('.overlay-shape').nth(1).getByText('圖測 100 平方公尺').waitFor();
-  assert.equal(await id('o-source').inputValue(),'','匯入後須清空圖資來源');
-  // 底圖預設關閉，開啟後只向國土測繪中心取圖，不帶案件內容
-  assert(!reqs.some(r=>r.includes('nlsc')),'未開啟前不應連線');
-  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
-  await p.route('https://wms.nlsc.gov.tw/**',r=>r.request().url().includes('LANDSECT')?r.abort():r.fulfill({contentType:'image/png',body:png}));
-  await p.getByLabel('航照圖').check();await p.locator('.area-tool .parcel-map image').first().waitFor();await p.getByText('底圖來源').first().waitFor();
-  await p.getByLabel('地段界線').check();await p.getByText('底圖載入失敗').waitFor();
-  const base=reqs.filter(r=>r.includes('nlsc'));assert(base.length>0&&base.every(r=>r.startsWith('GET https://wms.nlsc.gov.tw/wms?')&&!decodeURIComponent(r).includes('虛構')));
-  await id('o-go').fill('23.7, 120.45');await btn('前往').click();await p.waitForFunction(()=>[...document.querySelectorAll('.area-tool .parcel-map image')].some(i=>decodeURIComponent(i.getAttribute('href')).includes('BBOX=19')));
-  await id('o-go').fill('120.45, 23.7');await btn('前往').click();await p.getByRole('alert').getByText('緯度在前').waitFor();
+  await btn('量面積（畫圖形）').click();await add('手填','250100,2655033\n250110,2655033\n250110,2655043');assert.equal(await id('s.s3.source').inputValue(),'自行繪製或輸入坐標');
+  // 底圖預設關閉，只帶畫面範圍。載入失敗時仍可量測
+  assert.equal(await p.locator('.parcel-map image').count(),0);broken=true;await p.getByLabel('地段界線').check();await p.getByText('底圖載入失敗').waitFor();
+  assert(reqs.filter(r=>r.includes('nlsc')).every(r=>/^GET https:\/\/(wms\.nlsc\.gov\.tw\/wms\?|api\.nlsc\.gov\.tw\/other\/List)/.test(r)&&!decodeURIComponent(r).includes('虛構')));
   // 範例、匯出入、帶入試算
-  await btn('載入虛構範例').click();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
+  await btn('載入虛構範例').click();await p.locator('.line-list').getByText('9 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
   await p.getByText('圖測比登記少 5 平方公尺').waitFor();assert.equal(await p.locator('.parcel-map image').count(),0,'本地平面不可疊底圖');
   const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('匯出 JSON').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
   const q=await dl();await btn('清除暫存').click();await inp.nth(0).setInputFiles(q);await p.getByText('已匯入 4 個圖形').waitFor();assert.equal(fs.readFileSync(q,'utf8'),fs.readFileSync(await dl(),'utf8'));
@@ -54,6 +67,6 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   await btn('帶到設施占地比例試算 →').click();await p.getByRole('heading',{level:1,name:'設施占地比例試算'}).waitFor();
   assert.equal(await id('parcels.p2.registered').inputValue(),'1005');assert.equal(await id('parcels.p2.measured').inputValue(),'1000');assert.equal(await id('facilities.f1.allocations.p2').inputValue(),'150');
   await p.reload();assert.equal(unload,1);await p.goto(site+'#/overlay');assert.equal(await p.locator('.overlay-shape').count(),0);
-  assert(reqs.every(r=>r.startsWith('GET '+site)||r.includes('blob:')||r.startsWith('GET https://wms.nlsc.gov.tw/wms?')),reqs.join());assert.deepEqual(errs.filter(e=>!e.includes('ERR_FAILED')),[]);console.log(name,'通過');
+  assert(reqs.every(r=>r.startsWith('GET '+site)||r.includes('blob:')||r.includes('nlsc.gov.tw/')),reqs.join());assert.deepEqual(errs.filter(e=>!e.includes('ERR_FAILED')),[]);console.log(name,'通過');
  }));await b.close();console.log('截圖與列印稿',S);
 })().catch(e=>{console.error(e);process.exit(1)});

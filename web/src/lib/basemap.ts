@@ -16,9 +16,11 @@ export function baseUrl(layer: Layer, zone: Exclude<Zone, "local">, { x, y, w }:
   });
 }
 
-/** 一般網路地圖複製的格式為緯度在前。順序相反時請使用者修正，不代為對調。 */
+/** 接受官方圖臺「點查詢」的整段文字，或一般網路地圖複製的兩個數字。臺灣經度與緯度的範圍不重疊，順序可以確定。 */
 export function parseLatLon(text: string, zone: Zone): Point {
-  const m = /^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(text.normalize("NFKC"));
-  if (!m || Math.abs(Number(m[1])) > 90) throw new Error("請填緯度在前、經度在後的數字，例如 23.7, 120.45");
-  return toWork([Number(m[2]), Number(m[1])], "wgs84", zone);
+  const t = text.normalize("NFKC");
+  const m = /WGS84\s*:\s*(\d+\.\d+)\s*,\s*(\d+\.\d+)/i.exec(t) || /^\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*$/.exec(t);
+  if (!m) throw new Error("請貼上經緯度，例如 120.634131,24.153282");
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return toWork(a > b ? [a, b] : [b, a], "wgs84", zone);
 }

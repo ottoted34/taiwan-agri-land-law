@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+<ITEM>
+<YEAR>113</YEAR>
+<LYEAR>2024</LYEAR>
+<LMONTH>11</LMONTH>
+<Lcode_C1>01</Lcode_C1>
+<Lname_C1>農業利用土地</Lname_C1>
+<Lcode_C2>0101</Lcode_C2>
+<Lname_C2>農業使用</Lname_C2>
+<Lcode_C3>010101</Lcode_C3>
+<LCODE>010101</LCODE>
+<NAME>水田</NAME>
+</ITEM>
+</root>

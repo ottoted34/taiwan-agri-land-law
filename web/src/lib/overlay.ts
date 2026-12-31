@@ -8,17 +8,20 @@ export const ROLES = { parcel: "土地", existing: "既有設施", applied: "本
 export type Role = keyof typeof ROLES;
 /** coords 保存原始坐標，量測時才轉換，來源可以回查。 */
 export type Shape = { id: string; name: string; role: Role; crs: Crs; coords: Multi; registered: string; source: string; date: string; accuracy: string };
-export type OverlayCase = { title: string; note: string; zone: Zone | ""; shapes: Shape[] };
+export type Line = { id: string; name: string; crs: Crs; points: Point[] };
+export type OverlayCase = { title: string; note: string; zone: Zone | ""; shapes: Shape[]; lines: Line[] };
 export type Op = "union" | "intersection" | "difference";
 export const OPS: Record<Op, string> = { union: "聯集（合起來的範圍）", intersection: "交集（重疊的範圍）", difference: "扣除（從第一個圖形減去其他）" };
 
 export const MAX_SHAPES = 200;
 const MAX_POINTS = 20_000, MAX_RING = 3_000;
-const FORMAT = "agri-overlay", VERSION = 1;
+const FORMAT = "agri-overlay", VERSION = 2;
 /** 小於此面積的重疊或超出視為坐標捨入誤差。 */
 export const TOLERANCE = 0.01;
 
-export const emptyOverlay = (): OverlayCase => ({ title: "", note: "", zone: "", shapes: [] });
+export const emptyOverlay = (): OverlayCase => ({ title: "", note: "", zone: "", shapes: [], lines: [] });
+export const newLine = (rows: Line[], crs: Crs, points: Point[]): Line => ({ id: "l" + (Math.max(0, ...rows.map(s => Number(s.id.slice(1)) || 0)) + 1), name: "", crs, points });
+export const lengthOf = (points: Point[]) => points.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0);
 export const newShape = (rows: Shape[], role: Role, crs: Crs, coords: Multi): Shape => ({
   id: "s" + (Math.max(0, ...rows.map(s => Number(s.id.slice(1)) || 0)) + 1), name: "", role, crs, coords, registered: "", source: "", date: "", accuracy: "",
 });
@@ -61,7 +64,7 @@ export function multiOf(raw: unknown): Multi {
   return raw.map(poly => { if (!Array.isArray(poly) || !poly.length) throw new Error("坐標格式不符"); return poly.map(ringOf); });
 }
 
-export function parsePoints(text: string): Multi {
+function readPoints(text: string) {
   const pts: Point[] = [];
   text.normalize("NFKC").split(/\r?\n/).forEach((line, i) => {
     if (!line.trim()) return;
@@ -69,8 +72,15 @@ export function parsePoints(text: string): Multi {
     if (v.length !== 2 || !v.every(x => /^-?\d+(\.\d+)?$/.test(x))) throw new Error(`第 ${i + 1} 行請填兩個數字，例如 10, 20`);
     pts.push([Number(v[0]), Number(v[1])]);
   });
-  return multiOf([[pts]]);
+  return pts;
 }
+export const parsePoints = (text: string): Multi => multiOf([[readPoints(text)]]);
+function lineOf(raw: unknown): Point[] {
+  if (!Array.isArray(raw) || raw.length > MAX_RING || !raw.every(p => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === "number" && Number.isFinite(v)))) throw new Error("線段坐標格式不符");
+  if (!lengthOf(raw)) throw new Error("線段至少需要 2 個不同的點");
+  return raw.map(([x, y]) => [x, y]);
+}
+export const parseLine = (text: string) => lineOf(readPoints(text));
 
 export type Found = { name: string; coords: Multi };
 export type Reading = { items: Found[]; skipped: number; declared: Crs | null };
@@ -177,6 +187,10 @@ export function allocate(c: OverlayCase): Allocation {
   return { rows, overlaps };
 }
 
+export function lineIn(l: Line, zone: Zone): { points: Point[] | null; error: string } {
+  try { return { points: l.points.map(p => toWork(p, l.crs, zone)), error: "" }; }
+  catch (e) { return { points: null, error: (e as Error).message }; }
+}
 /** 圖測值另存在圖測欄，登記面積與要計入的面積不受影響。 */
 export function toAreaCase(c: OverlayCase): AreaCase {
   if (!c.zone) throw new Error("請先選擇量測坐標系");
@@ -210,7 +224,7 @@ export function importOverlay(text: string): OverlayCase {
   let root: Rec;
   try { root = rec(JSON.parse(text)); } catch { throw new Error("檔案不是有效的 JSON"); }
   if (root.format !== FORMAT) throw new Error("格式不符，請選擇由本工具匯出的檔案");
-  if (root.version !== VERSION) throw new Error(`不支援的格式版本 ${String(root.version)}，目前支援版本 ${VERSION}`);
+  if (root.version !== VERSION && root.version !== 1) throw new Error(`不支援的格式版本 ${String(root.version)}，目前支援版本 ${VERSION}`);
   const strict = (v: unknown, keys: string[], at: string) => {
     const o = rec(v);
     const extra = Object.keys(o).find(k => !keys.includes(k)), missing = keys.find(k => !(k in o));
@@ -219,7 +233,8 @@ export function importOverlay(text: string): OverlayCase {
   };
   const str = (o: Rec, k: string, at: string) => { const v = o[k]; if (typeof v !== "string" || v.length > 2000) throw new Error(`${at} 的 ${k} 欄位不符`); return v; };
   const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
-  const c = strict(root.case, ["title", "note", "zone", "shapes"], "案件");
+  // 版本 1 沒有線段。
+  const c = strict(root.version === 1 ? { ...rec(root.case), lines: [] } : root.case, ["title", "note", "zone", "shapes", "lines"], "案件");
   const zone = str(c, "zone", "案件");
   if (zone && !has(ZONES, zone)) throw new Error("案件的 zone 欄位不符");
   if (!Array.isArray(c.shapes)) throw new Error("案件的 shapes 欄位不符");
@@ -235,5 +250,12 @@ export function importOverlay(text: string): OverlayCase {
   });
   if (new Set(shapes.map(s => s.id)).size !== shapes.length) throw new Error("圖形編號重複");
   checkLimits(shapes);
-  return { title: str(c, "title", "案件"), note: str(c, "note", "案件"), zone: zone as Zone | "", shapes };
+  if (!Array.isArray(c.lines) || c.lines.length > MAX_SHAPES) throw new Error(`線段須為清單，最多 ${MAX_SHAPES} 條`);
+  const lines = c.lines.map((v, i): Line => {
+    const at = `第 ${i + 1} 條線段`, o = strict(v, ["id", "name", "crs", "points"], at), id = str(o, "id", at), crs = str(o, "crs", at);
+    if (!has(CRS, crs) || !/^l\d{1,9}$/.test(id)) throw new Error(`${at} 的編號或坐標系不符`);
+    return { id, name: str(o, "name", at), crs: crs as Crs, points: lineOf(o.points) };
+  });
+  if (new Set(lines.map(l => l.id)).size !== lines.length) throw new Error("線段編號重複");
+  return { title: str(c, "title", "案件"), note: str(c, "note", "案件"), zone: zone as Zone | "", shapes, lines };
 }
