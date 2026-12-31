@@ -378,6 +378,12 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .shape.applied { fill:rgba(176,96,0,.3); stroke:#9a4a00; stroke-dasharray:6 3; --c:#9a4a00; }
 .shape.other { fill:rgba(90,90,90,.12); stroke:#555; stroke-dasharray:2 3; --c:#555; }
 .shape.result { fill:rgba(161,45,45,.35); stroke:#a12d2d; stroke-width:3; --c:#a12d2d; }
+.on-photo .shape.parcel { stroke:#ffe14d; fill:rgba(255,225,77,.08); }
+.on-photo .map-scale path { stroke:#fff; }
+.on-photo .shape.applied { stroke:#ff9d3c; }
+.on-photo .shape.existing { stroke:#8fc1ff; }
+.map-base { margin-bottom:12px; }
+.area-tool #o-go { width:auto; flex:0 1 220px; min-width:0; margin:0; }
 .map-tools { margin:10px 0; }
 .area-tool > section.card { margin-bottom:14px; }
 .area-tool .scroll-x + .btn, .area-tool p + .btn { margin-top:10px; }

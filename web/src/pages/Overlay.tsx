@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import ParcelMap, { fit, type Drawn, type View } from "../components/ParcelMap";
+import ParcelMap, { fit, type Base, type Drawn } from "../components/ParcelMap";
 import { parseArea } from "../lib/area";
 import { areaCase, isBlank, setAreaCase } from "../lib/areaStore";
+import { LAYERS, parseLatLon, type Layer, type View } from "../lib/basemap";
 import { CRS, ZONES } from "../lib/crs";
 import {
   allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, newShape, OPS, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE,
@@ -66,6 +67,9 @@ export default function Overlay() {
   const [form, setForm] = useState({ role: "parcel", crs: "", name: "", source: "", date: "", accuracy: "", points: "" });
   const [drawing, setDrawing] = useState(false);
   const [custom, setView] = useState<View | null>(null);
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [baseFailed, setBaseFailed] = useState(false);
+  const [place, setPlace] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [op, setOp] = useState<Op>("union");
   const [result, setResult] = useState<{ from: OverlayCase["shapes"]; zone: string; op: Op; ids: string[]; geometry: Multi } | null>(null);
@@ -77,12 +81,13 @@ export default function Overlay() {
   const calc = result && result.zone === c.zone && result.ids.every(id => c.shapes.find(s => s.id === id)?.coords === result.from.find(s => s.id === id)?.coords) ? result : null;
   const drawn: Drawn[] = [...ready].sort((a, b) => Number(b.s.role === "parcel") - Number(a.s.role === "parcel")).map(({ s, geometry }) => ({ id: s.id, name: label(s), role: s.role, geometry }));
   if (calc) drawn.push({ id: "result", name: "", role: "result", geometry: calc.geometry });
-  const auto = fit(ready.map(x => x.geometry));
+  const auto = fit(ready.map(x => x.geometry), c.zone);
+  const base: Base | undefined = c.zone && c.zone !== "local" && layers.length ? { zone: c.zone, layers, onError: () => setBaseFailed(true) } : undefined;
   const view = custom || auto;
   const chosen = picked.filter(id => ready.some(x => x.s.id === id));
   const draft: Point[] = form.points.normalize("NFKC").split(/\n/).map(l => l.trim().split(/[\s,]+/)).filter(v => v.length === 2 && v.every(x => /^-?\d+(\.\d+)?$/.test(x))).map(v => [Number(v[0]), Number(v[1])]);
   const replaceOk = () => isOverlayBlank(overlayCase()) || confirm("目前的圖形會被取代，且無法復原。要繼續嗎？");
-  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setDrawing(false); setReading(null); setMsg({ text }); };
+  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setDrawing(false); setReading(null); setMsg({ text }); };
 
   const add = (items: { name: string; coords: Multi }[], crs: Crs) => {
     const zone = c.zone as Zone;
@@ -182,12 +187,20 @@ export default function Overlay() {
       </section>
 
       <h2>三、套繪圖</h2>
+      {c.zone && c.zone !== "local" ? <div className="card map-base">
+        <div className="row"><strong>官方底圖</strong>{(["photo", "section"] as const).map(k => <label className="area-check" key={k}><input type="checkbox" checked={layers.includes(k)} onChange={e => { setBaseFailed(false); setLayers((["photo", "section"] as const).filter(x => x === k ? e.target.checked : layers.includes(x))); }} /> {LAYERS[k].name}</label>)}</div>
+        <p className="small">開啟後，瀏覽器會向內政部國土測繪中心要目前畫面範圍的圖片，該中心會知道您查看的位置。圖形、地號和案件內容不會送出。底圖只供對位，不影響量測面積。</p>
+        <div className="row"><label htmlFor="o-go">前往位置（緯度, 經度）</label><input id="o-go" value={place} placeholder="例 23.7, 120.45" autoComplete="off" onChange={e => setPlace(e.target.value)} />
+          <button className="btn ghost small" disabled={!place.trim()} onClick={() => { try { const [x, y] = parseLatLon(place, c.zone as Zone); setBaseFailed(false); setView({ x, y, w: 400 }); setMsg({ text: "" }); } catch (e) { fail(e); } }}>前往</button></div>
+        {baseFailed && <p className="callout" role="status">底圖載入失敗，可能是網路受限或官方服務暫停。量測功能不受影響。</p>}
+      </div> : c.zone === "local" && <p className="small muted">本地平面沒有實際位置，不能疊官方底圖。</p>}
       {drawing && <p className="callout info" role="status">依序點選邊界上的轉角，靠近既有轉角會自動對齊。已點 {draft.length} 點，至少 3 點後按「完成並加入圖形」。</p>}
-      <ParcelMap shapes={drawn} view={view} draft={draft} onPick={drawing ? p => {
+      <ParcelMap shapes={drawn} view={view} base={base} draft={draft} onPick={drawing ? p => {
         const near = ready.flatMap(x => x.geometry.flat(2)).map(q => ({ q, d: Math.hypot(q[0] - p[0], q[1] - p[1]) })).sort((a, b) => a.d - b.d)[0];
         const [x, y] = near && near.d < view.w * 0.02 ? near.q : p.map(v => Math.round(v * 100) / 100);
         put({ points: (form.points.trimEnd() ? form.points.trimEnd() + "\n" : "") + `${x}, ${y}` });
       } : undefined} />
+      {base && <p className="small muted">底圖來源　內政部國土測繪中心國土測繪圖資服務雲。航照年份見圖上浮水印，航照與地籍的位置可能有落差。</p>}
       <div className="row map-tools">{([["放大", () => move(0, 0, 0.7)], ["縮小", () => move(0, 0, 1 / 0.7)], ["←", () => move(-1, 0), "往西移"], ["→", () => move(1, 0), "往東移"], ["↑", () => move(0, 1), "往北移"], ["↓", () => move(0, -1), "往南移"], ["顯示全部", () => setView(drawing ? auto : null)]] as [string, () => void, string?][]).map(([text, go, aria]) =>
         <button key={text} className="btn ghost small" aria-label={aria} onClick={go}>{text}</button>)}</div>
       <div className="chips map-legend">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}{calc && <span><i className="shape result" />運算結果</span>}</div>
@@ -238,18 +251,18 @@ export default function Overlay() {
         <p className="small">帶入後，圖測面積會放在圖測欄，登記面積保留您填的數值，地籍欄位和要計入的面積仍須自行填寫。<Link to="/area-check">直接開啟試算</Link></p>
       </section>
     </div>
-    <PrintMap c={c} drawn={drawn} view={auto} calc={calc && `${OPS[calc.op].slice(0, 2)}　${calc.ids.map(id => label(c.shapes.find(s => s.id === id)!)).join(calc.op === "difference" ? " － " : "、")}　${m2(areaOf(calc.geometry))}`} />
+    <PrintMap c={c} drawn={drawn} view={auto} base={base} calc={calc && `${OPS[calc.op].slice(0, 2)}　${calc.ids.map(id => label(c.shapes.find(s => s.id === id)!)).join(calc.op === "difference" ? " － " : "、")}　${m2(areaOf(calc.geometry))}`} />
   </>;
 }
 
-function PrintMap({ c, drawn, view, calc }: { c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
+function PrintMap({ c, drawn, view, calc, base }: { base?: Base; c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
   const cell = (s: string): ReactNode => s.trim() || "未填";
   return <section className="area-print" aria-hidden>
     <h1>地籍套繪量測圖</h1>
     <p>案件　{cell(c.title)}　　列印日　{new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })}<br />量測坐標系　{c.zone ? ZONES[c.zone] : "未選擇"}<br />備註　{c.note.trim() || "—"}</p>
-    <ParcelMap shapes={drawn} view={view} />
+    <ParcelMap shapes={drawn} view={view} base={base} />
     <div className="map-legend chips">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}</div>
-    <p>北方為坐標北，圖面未按固定比例尺列印，請依圖上比例尺判讀。</p>
+    <p>北方為坐標北，圖面未按固定比例尺列印，請依圖上比例尺判讀。{base && "底圖來源為內政部國土測繪中心國土測繪圖資服務雲，僅供對位參考。"}</p>
     <h2>圖形與圖資</h2>
     <table className="t"><thead><tr>{["圖形", "類別", "圖測（平方公尺）", "登記（平方公尺）", "來源", "日期", "精度", "原始坐標系"].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{c.shapes.map(s => { const g = c.zone && shapeOf(s, c.zone).geometry; return <tr key={s.id}><td>{label(s)}</td><td>{ROLES[s.role]}</td><td>{g ? show(areaOf(g)) : "未量測"}</td><td>{s.role === "parcel" ? cell(s.registered) : "—"}</td>
