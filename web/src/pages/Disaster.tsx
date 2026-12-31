@@ -88,7 +88,7 @@ export default function Disaster() {
 }
 const PrintSheet = memo(function PrintSheet({ c }: { c: DisasterCase }) {
   const issues = checkRows(c), sums = totals(c), all = groupRows(c.rows);
-  return <section className="area-print" aria-hidden><h1>農業天然災害勘查表</h1><p>災害　{c.name || "—"}　　公告　{c.notice || "—"}　　地區　{c.region || "—"}　　列印日　{cnDate(today())}</p>
+  return <section className="area-print" aria-hidden><p className="print-title">農業天然災害勘查表</p><p>災害　{c.name || "—"}　　公告　{c.notice || "—"}　　地區　{c.region || "—"}　　列印日　{cnDate(today())}</p>
       {all.map(g => <div key={g.village + g.section}><h2>{g.village || "未填村里"}　{g.section || "未填地段"}</h2><table className="t"><thead><tr>{["地號", "代號", "土地", "申報作物", "申報", "現勘作物", "種植", "受災", "損害%", "照片", "待查事項"].map(h => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{g.rows.map(r => <tr key={r.id}><td>{r.landNo}</td><td>{r.applicant}</td><td>{r.landArea}</td><td>{r.crop}</td><td>{r.declared}</td><td>{r.found}</td><td>{r.planted}</td><td>{r.damaged}</td><td>{r.loss}</td><td>{r.photos}</td><td>{(issues.get(r.id) || []).join("；")}</td></tr>)}</tbody></table></div>)}
       <h2>統計</h2><Totals sums={sums} /><p>面積單位為平方公尺。{ready(c) ? `標準依據　${c.source}（${cnDate(c.verifiedOn)}核對）。` : "救助標準未核實，未試算金額。"}</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p></section>;

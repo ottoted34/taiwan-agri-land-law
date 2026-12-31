@@ -154,7 +154,7 @@ function PrintSheet({ c, r, issues, unit }: { c: AreaCase; r: Result | null; iss
   const table = (head: string[], rows: ReactNode[][]) => <table className="t"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead>
     <tbody>{rows.map((row, i) => <tr key={i}>{row.map((x, j) => <td key={j}>{x}</td>)}</tr>)}</tbody></table>;
   return <section className="area-print" aria-hidden>
-    <h1>設施占地比例試算工作單</h1>
+    <p className="print-title">設施占地比例試算工作單</p>
     <p>案件　{cell(c.title)}　　列印日　{cnDate(today())}<br />計算範圍　{cell(c.scope)}<br />備註　{cell(c.note)}</p>
     <h2>一、土地（平方公尺）</h2>
     {table(["序", "地籍", "登記", "圖測", "申報", "審查採認", "計入", "是否計入", "備註"], c.parcels.map((p, i) =>
@@ -211,7 +211,7 @@ export default function AreaCheck() {
     link.download = `面積檢核_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" })}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    setMsg({ text: "已匯出 JSON。檔案含所填地籍資料，請依機關規定保管。" });
+    setMsg({ text: "已存成案件檔。檔案含所填地籍資料，請依機關規定保管。" });
   };
   const go = (path: string) => {
     const el = document.getElementById(path);
@@ -225,11 +225,11 @@ export default function AreaCheck() {
       <h1>設施占地比例試算</h1>
       <p>一案有多筆土地或多棟設施時，算出設施合計占土地的比例，以及距離上限還剩多少或超過多少。</p>
       <p className="small">有地籍圖或設施圖檔時，可先用<Link to="/overlay">地籍套繪量測</Link>量出面積，再帶到這裡。</p>
-      <div className="callout"><strong>試辦階段請用虛構案件。</strong>內容只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。重新整理或關閉分頁就會消失，需要保留請匯出 JSON。</div>
+      <div className="callout"><strong>試辦階段請用虛構案件。</strong>內容只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。重新整理或關閉分頁就會消失，需要保留請存成案件檔。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) { setAreaCase(importCase(JSON.stringify(example))); setMsg({ text: "已載入虛構範例。40% 只是示範輸入。" }); } }}>載入虛構範例</button>
-        <label className="btn ghost small area-file">匯入 JSON<input type="file" accept=".json,application/json" onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void load(f); }} /></label>
-        <button className="btn ghost small" onClick={save}>匯出 JSON</button>
+        <label className="btn ghost small area-file">開啟案件檔<input type="file" accept=".json,application/json" onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void load(f); }} /></label>
+        <button className="btn ghost small" onClick={save}>存成案件檔</button>
         <button className="btn ghost small" onClick={() => window.print()}>列印工作單</button>
         <button className="btn ghost small" onClick={() => { if (blank || confirm("清除這個案件的全部內容？清除後無法復原。")) { setAreaCase(emptyCase()); setMsg({ text: "已清除暫存。" }); } }}>清除暫存</button>
       </div>

@@ -6,7 +6,7 @@ import { issues, titles, type Area } from "./review";
 export const SITE = "農地法規函釋資料庫";
 const PAGES: Record<string, string> = {
   annex: "設施附表速查", faq: "常見問題", updates: "最近更新",  desk: "機關承辦專區", work: "業務總覽", overlay: "地籍套繪量測", "permit-review": "容許使用審查工作單", survey: "現勘照片紀錄", disaster: "農業天然災害勘查助手", "area-check": "設施占地比例試算", forms: "農地表件中心", quality: "函釋查核清單", contribute: "補充公開資料與勘誤",
-  disputes: "實務爭點庫", library: "我的資料夾", remedies: "行政裁判與訴願追查", regions: "縣市法規與相關公文",
+  disputes: "實務爭點庫", library: "我的收藏", remedies: "行政裁判與訴願追查", regions: "縣市法規與相關公文",
   courses: "教育訓練講義索引", afa: "農糧署函釋與引文追查", laws: "法規", sources: "資料來源與更新狀態",
   guide: "使用說明", about: "非官方聲明及資料授權", assist: "案件審查輔助",
 };

@@ -47,7 +47,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   await f('parcels.p1.included','0');await f('parcels.p2.included','0');await p.getByText('分母不可為零').first().waitFor();
   await f('parcels.p1.included','1500');await f('parcels.p2.included','1000');await f('parcels.p2.child','0001');
   // 匯出/匯入
-  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'匯出 JSON'}).click()]);const q=S+`/${name}-${Date.now()}.json`;await d.saveAs(q);return q;};
+  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'存成案件檔'}).click()]);const q=S+`/${name}-${Date.now()}.json`;await d.saveAs(q);return q;};
   const q=await dl();const before=await p.locator('.area-tool dl.kv').innerText();
   await p.getByRole('button',{name:'清除暫存'}).click();assert.equal(await p.locator('[id="parcels.p1.parent"]').inputValue(),'');
   await p.locator('.area-file input').setInputFiles(q);await p.getByText('已匯入 2 筆土地').waitFor();

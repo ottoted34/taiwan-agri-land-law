@@ -58,7 +58,7 @@ export default function Library() {
     finally {setBusy(false);}
   }
   return <>
-    <h1>我的資料夾</h1>
+    <h1>我的收藏</h1>
     <div className="chips">{[["saved","收藏",Object.keys(saved).length],["history","最近瀏覽",history.length],["selected","比較與匯出",selected.length]].map(([v,name,n])=>
       <Link className={view===v?"btn small":"chip"} to={"/library?view="+v} key={v}>{name} {n}</Link>)}</div>
     <p className="small">只保存在這個瀏覽器，換裝置不會同步。共用電腦可暫停並清除瀏覽紀錄。{shared?"共用模式下只暫存，不記錄瀏覽。":temporary && "儲存空間無法使用，目前僅暫存。"}</p>

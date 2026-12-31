@@ -5,6 +5,17 @@ export default function Guide() {
     <h1>使用說明</h1>
     <p><Link to="/desk">承辦操作手冊、新人訓練及離線下載</Link>　<Link to="/forms">表件中心</Link></p>
     <section className="card" style={{ marginBottom: 14 }}>
+      <h2>辦案件用的工具</h2>
+      <p>不確定從哪裡開始，先到<Link to="/work">業務總覽</Link>選自己承辦的業務。每個工具都有「載入虛構範例」，可以先看填好的樣子。</p>
+      <ul>
+        <li><strong>審查工作單</strong>：<Link to="/worksheet/cert">農用證明</Link>、<Link to="/permit-review">設施容許</Link>、<Link to="/worksheet/house">農舍資格</Link>、<Link to="/worksheet/violation">違規查報</Link>、<Link to="/worksheet/inspect">設施抽查</Link>。逐項按判定、補證據，再下載通知、現勘單和簽稿的 Word。</li>
+        <li><strong><Link to="/overlay">地籍套繪量測</Link></strong>：用地段地號找土地，在航照上量長度和面積，再帶到<Link to="/area-check">設施占地比例試算</Link>。</li>
+        <li><strong><Link to="/survey">現勘照片紀錄</Link></strong>：拍照、記位置和方向，匯出 Word 照片附件。</li>
+        <li><strong><Link to="/disaster">天然災害勘查助手</Link></strong>：匯入 Excel 清冊，找出重複申報、超過土地面積和缺照片的案件。</li>
+      </ul>
+      <p className="callout">工具的內容只留在目前分頁，重新整理或關閉就會消失。離開前請按「存成案件檔」，下次用「開啟案件檔」接著做。</p>
+    </section>
+    <section className="card" style={{ marginBottom: 14 }}>
       <h2>找函釋與整理案件</h2>
       <ol>
         <li>試搜<Link to="/search?type=interp&q=容許過期怎麼辦">容許過期怎麼辦</Link>，查看拆出的延伸詞，或到<Link to="/disputes">實務爭點庫</Link>選擇情境。不同用語只供延伸檢索，法律效果仍須個別判斷。</li>
@@ -15,7 +26,7 @@ export default function Guide() {
       </ol>
       <h2>搜尋方式</h2>
       <table className="t"><tbody>
-        <tr><th>關鍵字</th><td>直接輸入，如「資材室」。多個詞以空白分隔時全部須符合。常見設施名稱會自動帶入同義詞（如 資材室＝農業資材室）。</td></tr>
+        <tr><th>關鍵字</th><td>直接輸入，如「資材室」。多個詞以空白分隔時，除「農地」「申請」等通用字外須全部符合。常見設施名稱會自動帶入同義詞（如 資材室＝農業資材室）。</td></tr>
         <tr><th>發文字號</th><td>「農保規字第1150230515號」，或只輸入數字「1150230515」。</td></tr>
         <tr><th>法規條號</th><td>「農業發展條例第8條之1」「申請農業用地作農業設施容許使用審查辦法 第29-1條」。</td></tr>
         <tr><th>日期</th><td>民國「115/7/28」「115年7月28日」或西元「2026-07-28」。篩選區可輸入起迄期間。</td></tr>

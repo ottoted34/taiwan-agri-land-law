@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { getManifest } from "../lib/data";
 import { useAsync } from "../components/ui";
+import { dt } from "../lib/text";
 
 const repo="https://github.com/ottoted34/taiwan-agri-land-law";
 const sections=[
@@ -24,11 +25,11 @@ export default function Desk(){
       <a className="chip" href="./guides/overview.png">一頁使用說明 · 圖片（可傳群組）</a></div>
     <h2>離線使用與資料介接</h2>
     <section className="card">
-      <p>本站資料建置於 {man?.built_at||"讀取中"}。離線版為固定快照，請先比對日期。內網部署前請取得機關資訊單位同意。</p>
+      <p>本站資料建置於 {man ? dt(man.built_at) : "讀取中"}。離線版為固定快照，請先比對日期。內網部署前請取得機關資訊單位同意。</p>
       <div className="chips">
-        <a className="chip" href={repo+"/releases/latest"}>下載離線版與 JSON 資料包 ↗</a>
+        <a className="chip" href={repo+"/releases/latest"}>下載離線版與資料包 ↗</a>
         <a className="chip" href={repo+"/blob/main/docs/deployment.md"}>內網部署及 API 說明 ↗</a>
-        <a className="chip" href="./data/api/v1/index.json">唯讀 JSON 目錄</a>
+        <a className="chip" href="./data/api/v1/index.json">程式介接用資料目錄（JSON）</a>
         <a className="chip" href={repo+"/blob/main/CHANGELOG.md"}>版本紀錄 ↗</a>
       </div>
     </section>

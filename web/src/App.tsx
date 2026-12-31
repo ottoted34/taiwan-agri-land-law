@@ -62,7 +62,7 @@ export default function App() {
   };
   return <>
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();}}>跳到主要內容</a>
-    <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
+    <div className="notice-bar" role="region" aria-label="網站聲明與隱私工具">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
     <header className="site">
       <div className="site-inner">
         <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋資料庫<small>Taiwan Agricultural Land Law and Interpretation Database</small></span></Link>

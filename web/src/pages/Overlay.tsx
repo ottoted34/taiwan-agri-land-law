@@ -136,7 +136,7 @@ export default function Overlay() {
     link.download = `地籍套繪_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" })}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    setMsg({ text: "已匯出 JSON。檔案含圖形位置，請依機關規定保管。" });
+    setMsg({ text: "已存成案件檔。檔案含圖形位置，請依機關規定保管。" });
   };
   const start = (next: "line" | "area") => { if (!drawing) setView(view); if (mode && mode !== next) put({ points: "" }); setMode(next); setMsg({ text: "" }); };
   const finish = () => {
@@ -180,8 +180,8 @@ export default function Overlay() {
       <div className="callout"><strong>試辦階段請用虛構案件。</strong>您畫的圖形只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。量測結果只供查核，不能取代地政機關的登記或鑑界成果。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) reset(example(), "已載入虛構範例。"); }}>載入虛構範例</button>
-        {file("匯入 JSON", ".json,application/json", f => void load(f))}
-        <button className="btn ghost small" onClick={save}>匯出 JSON</button>
+        {file("開啟案件檔", ".json,application/json", f => void load(f))}
+        <button className="btn ghost small" onClick={save}>存成案件檔</button>
         <button className="btn ghost small" onClick={() => window.print()}>列印圖面</button>
         <button className="btn ghost small" onClick={() => { if (isOverlayBlank(c) || confirm("清除全部圖形？清除後無法復原。")) reset({ ...emptyOverlay(), zone: c.zone }, "已清除暫存。"); }}>清除暫存</button>
       </div>
@@ -300,7 +300,7 @@ export default function Overlay() {
 function PrintMap({ c, drawn, lines, view, calc, base }: { base?: Base; lines: DrawnLine[]; c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
   const cell = (s: string): ReactNode => s.trim() || "未填";
   return <section className="area-print" aria-hidden>
-    <h1>地籍套繪量測圖</h1>
+    <p className="print-title">地籍套繪量測圖</p>
     <p>案件　{cell(c.title)}　　列印日　{cnDate(today())}<br />量測坐標系　{c.zone ? ZONES[c.zone] : "未選擇"}<br />備註　{c.note.trim() || "—"}</p>
     <ParcelMap shapes={drawn} lines={lines} view={view} base={base} />
     <div className="map-legend chips">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}</div>

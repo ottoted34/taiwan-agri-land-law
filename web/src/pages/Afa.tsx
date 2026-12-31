@@ -53,7 +53,7 @@ export default function Afa() {
       {visible.map(({ no, group, record, context, citations, law }) =>
         <article className="card" key={record?.id || (law ? law.id + no + context : no)}>
           <div className="meta"><span className="tag neutral">{groups[group]}</span>
-            <strong>{no}</strong> <CopyButton text={no} label="複製文號" />
+            <h2 className="annex-title">{no}</h2> <CopyButton text={no} label="複製文號" />
             {record?.fl.includes("course_summary") && group !== "mention" &&
               <CopyButton label="複製洽詢範本" text={`您好，從${record.courses?.join("、") || "教育訓練講義"}查得「${no}」摘錄。敬請協助確認發文日期、主旨及是否有後續變更，並提供可公開之原函及附件或查閱網址。如涉及個資，請提供遮蔽後版本。謝謝。`}/>}
             {group === "cited" && <CopyButton label="複製洽詢範本"
@@ -66,7 +66,7 @@ export default function Afa() {
           </>}
           {law && <h3><Link to={"/law/" + law.id}>{law.n}　查看法規沿革</Link></h3>}
           {context && <p className="callout">{context}</p>}
-          {citations.length > 0 && <h4>引用此文號的文件（{citations.length}）</h4>}
+          {citations.length > 0 && <h3>引用此文號的文件（{citations.length}）</h3>}
           {citations.map(({ source, excerpt, date, alternates, lead }) => <div key={source.id}>
             {date && <div className="small"><strong>引文所載日期　{roc(date,true)}</strong>{!record && "（原函待核對）"}</div>}
             {dateWarning(source, date) && <p className="callout small">{dateWarning(source, date)}</p>}

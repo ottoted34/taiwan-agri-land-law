@@ -10,15 +10,15 @@ export function AnnexCard({ data, hit, open }: { data: AnnexData; hit: AnnexHit;
   const complete = hit.lines.length === item.rule.split("\n").length;
   return <article className="result annex">
     <div className="meta"><span className="tag law">附表{"一二三四五"[item.annex - 1]}</span><span>{item.category || annex.title}</span></div>
-    <h3>{annexTitle(item)}</h3>
+    <h2 className="annex-title">{annexTitle(item)}</h2>
     {hit.note && <p className="callout small">{hit.note}</p>}
     {annex.outdated && <p role="alert" className="callout danger small">官方附表已更換檔案，以下可能是舊內容，請以下方連結的官方資料為準。</p>}
     {hit.lines.length > 0 && <div className="doc">{hit.lines.join("\n")}</div>}
     {!complete && <p className="small muted">{hit.lines.length ? "以上為節錄。全部條件請展開下方查看。" : "本項條件較多，請展開下方查看全文。"}</p>}
     <details open={open}><summary>{complete ? "可申請用地" : "完整條件與可申請用地"}</summary>
-      {/\n|^指/.test(item.name) && <><h4>包含細目</h4><div className="doc">{item.name}</div></>}
-      {!complete && <><h4>申請基準或條件</h4><div className="doc">{item.rule}</div></>}
-      <h4>可申請用地別</h4><div className="doc">{item.land}</div>
+      {/\n|^指/.test(item.name) && <><h3>包含細目</h3><div className="doc">{item.name}</div></>}
+      {!complete && <><h3>申請基準或條件</h3><div className="doc">{item.rule}</div></>}
+      <h3>可申請用地別</h3><div className="doc">{item.land}</div>
     </details>
     <div className="row small"><span>{annex.url
       ? <ExtLink href={annex.url}>官方附表 PDF{!annex.outdated && `（第 ${item.pages.join("、")} 頁）`}</ExtLink>

@@ -51,7 +51,7 @@ function Sheet({ id }: { id: WorkId }) {
       <DraftList drafts={workDrafts(w)} />
       <p className="small muted">檢核項目於{roc(CHECKED_ON)}依下列版本核對：{laws.map((l, n) => <span key={l.id}>{n > 0 && "、"}<ExtLink href={l.official_url || "https://law.moj.gov.tw/"}>{l.name}</ExtLink>（{roc(work.laws[l.id])}）</span>)}。縣市另有規定者請併查<Link to="/regions">縣市規定</Link>。</p>
     </div>
-    <section className="area-print" aria-hidden><h1>{work.title}</h1><p>案件　{w.title || "—"}　　土地　{w.place || "—"}　　列印日　{cnDate(today())}<br />{w.note}</p>
+    <section className="area-print" aria-hidden><p className="print-title">{work.title}</p><p>案件　{w.title || "—"}　　土地　{w.place || "—"}　　列印日　{cnDate(today())}<br />{w.note}</p>
       <table className="t"><thead><tr>{["待證事實及要件", "證據與日期", "當事人說明", "理由及判定"].map(x => <th key={x}>{x}</th>)}</tr></thead><tbody>{work.items.map(i => { const e = w.entries.find(x => x.id === i.id)!; return <tr key={i.id}><td>{i.name}<br />{i.cite}</td><td>{e.evidence || "—"}<br />{cnDate(e.date)}</td><td>{e.statement || "—"}</td><td>【{names[e.verdict]}】{e.reason}{e.action && <><br />{e.action}</>}</td></tr>; })}</tbody></table>
       <p>本單為承辦人工作紀錄，不構成准駁或違規認定。</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p></section>
   </>;

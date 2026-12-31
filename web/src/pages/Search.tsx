@@ -163,9 +163,10 @@ export default function SearchPage() {
         {!showTech ? <>
         <label htmlFor="f-from">發布期間（民國或西元）</label>
         <div className="row" style={{ flexWrap: "nowrap" }}>
-          <input id="f-from" placeholder="起 例 105/1/1" defaultValue={sp.get("from") || ""} onBlur={(e) => set("from", e.target.value.trim() || null)} />
-          <input aria-label="迄" placeholder="迄" defaultValue={sp.get("to") || ""} onBlur={(e) => set("to", e.target.value.trim() || null)} />
+          <input id="f-from" aria-label="起日" key={"from" + (sp.get("from") || "")} placeholder="105/1/1" defaultValue={sp.get("from") || ""} onBlur={(e) => set("from", e.target.value.trim() || null)} />
+          <input aria-label="迄日" key={"to" + (sp.get("to") || "")} placeholder="115/12/31" defaultValue={sp.get("to") || ""} onBlur={(e) => set("to", e.target.value.trim() || null)} />
         </div>
+        {["from", "to"].some(k => sp.get(k) && !rocToIso(sp.get(k)!)) && <p role="alert" className="area-notes"><span className="error">日期要填完整年月日，例如 105/1/1。填錯的日期沒有套用。</span></p>}
         <label htmlFor="f-tp">函釋業務主題（系統自動標記）</label>
         <select id="f-tp" value={sp.get("topic") || ""} onChange={(e) => set("topic", e.target.value || null)}>
           <option value="">不限</option>{Object.entries(man.topics.legal_topics).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -273,7 +274,7 @@ function NoResults({ q }: { q: string }) {
   return <div className="card"><h2>查無符合資料</h2>
     <ul className="small">
       <li>改用較短或較通用的詞，例如「資材」而非「農業資材室申請」。</li>
-      <li>多個詞以空白分隔時須全部符合，可刪減詞彙。</li>
+      <li>多個詞以空白分隔時，除「農地」「申請」等通用字外須全部符合，可刪減詞彙。</li>
       <li>發文字號請輸入完整字號，如「農保規字第1150230515號」，或僅輸入數字部分。</li>
       <li>條號查詢請同時輸入法規名稱，如「農業發展條例第8條之1」。</li>
       <li>查無資料不代表官方無相關規定；本站收錄範圍見 <Link to="/sources">資料來源</Link>。</li>

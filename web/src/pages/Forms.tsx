@@ -1,3 +1,4 @@
+import { roc } from "../lib/text";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getManifest, getLaw } from "../lib/data";
@@ -34,20 +35,20 @@ export default function Forms(){
       <div className="searchbox"><input type="search" aria-label="搜尋表件" value={q} onChange={e=>search(e.target.value)} placeholder="試試看「分管」、「經營計畫」或「展延」"/></div>
       <div className="chips research-tools">{[["","全部"],["land","農用證明"],["permit","設施容許"]].map(([k,label])=>
         <button key={k} className={"chip"+(area===k?" on":"")} aria-pressed={area===k} onClick={()=>set(k?{area:k}:{})}>{label}</button>)}
-        <label>常用縣市　<select value={county} onChange={e=>updateShelf({county:e.target.value})}>
+        <label>常用縣市　<select className="field" value={county} onChange={e=>updateShelf({county:e.target.value})}>
           <option value="">全部縣市</option>{counties.map(c=><option key={c.name}>{c.name}</option>)}</select></label>
       </div>
     </div>
     <h2>官方申辦與表件</h2>
     {town.length>0 && <section className="card">
       <h3><a href={sanxia} target="_blank" rel="noreferrer">新北市三峽區公所下載頁 ↗</a></h3>
-      <p className="small">2026-12-26 查閱 · 依公所附件編號選取 Word、ODT 或 PDF，其他轄區請向受理機關確認。</p>
+      <p className="small">115/12/26 查閱 · 依公所附件編號選取 Word、ODT 或 PDF，其他轄區請向受理機關確認。</p>
       <ul>{town.map(s=><li key={s}><a href={sanxia} target="_blank" rel="noreferrer">{s}</a></li>)}</ul>
     </section>}
     <ul>{links.map(x=><li key={x.url}>{x.provider}　<a href={x.url} target="_blank" rel="noreferrer">{x.title} ↗</a></li>)}</ul>
     {!town.length&&!links.length&&<p>尚無符合的地方表件。<Link to="/regions">查縣市政府入口</Link></p>}
     {!!attachments.length&&<details className="card"><summary>中央法規附件（{attachments.length}）</summary>
-      <ul>{attachments.map(x=><li key={x.url}><a href={x.url!} target="_blank" rel="noreferrer">{x.name}</a> · {x.law} 修正 {x.md}</li>)}</ul></details>}
+      <ul>{attachments.map(x=><li key={x.url}><a href={x.url!} target="_blank" rel="noreferrer">{x.name}</a> · {x.law} 修正 {roc(x.md)}</li>)}</ul></details>}
     <h2>本站參考範本及工作紙</h2>
     {templates.map(([file,title])=><p className="row" key={file}>{title}
       {["docx","pdf"].map(ext=><a className="chip" key={ext} href={"./forms/"+file+"."+ext} download>{ext==="docx"?"Word":"PDF"}</a>)}<Link to="/land/shared">使用提醒及持分試算</Link></p>)}

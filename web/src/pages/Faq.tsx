@@ -30,11 +30,11 @@ function Item({ x, open }: { x: FaqItem; open: boolean }) {
     <summary>{x.q}{x.stale.length > 0 && <span className="tag warn">待更新</span>}</summary>
     {x.stale.length > 0 && <p role="alert" className="callout small">{x.stale.join("；")}。以下整理可能是舊內容，請先看現行原文。</p>}
     <p className="faq-point">{x.point}</p>
-    <h3>規定原文</h3>
+    <h2>規定原文</h2>
     {x.quotes.map((t, i) => <blockquote key={i}><p>{t.text}</p><cite>{t.law
       ? <Link to={`/law/${t.law}#${articleAnchor(t.key!)}`}>{t.name} {articleName(t.key!)}</Link>
       : <Link to={"/annex?annex=" + t.annex}>容許使用審查辦法附表{"一二三四五"[t.annex! - 1]}（{t.name}）</Link>}</cite></blockquote>)}
-    {x.letters.length > 0 && <><h3>相關函釋</h3>{x.letters.map(l => <blockquote key={l.id}><p><strong>{l.about}：</strong>{l.text}</p>
+    {x.letters.length > 0 && <><h2>相關函釋</h2>{x.letters.map(l => <blockquote key={l.id}><p><strong>{l.about}：</strong>{l.text}</p>
       <cite><Link to={"/interp/" + l.id}>{roc(l.d)}　{l.no}</Link> <ValidityTag status={l.v} /></cite></blockquote>)}</>}
     <p className="row small">{x.link && <Link to={x.link[0]}>{x.link[1]} →</Link>}<Link to={"/search?q=" + encodeURIComponent(x.search)}>找更多相關資料 →</Link><Report what={"常見問題：" + x.q} path={"/faq?id=" + x.id} /></p>
   </details>;

@@ -1,3 +1,4 @@
+import { compareArticles } from "../lib/compare";
 import { useTitle } from "../lib/title";
 import { diffChars } from "diff";
 import { useEffect, useMemo, useState } from "react";
@@ -28,15 +29,7 @@ export default function Compare() {
   const rows = useMemo(() => {
     if (!vs) return [];
     const [va, vb] = vs;
-    const ma = new Map(va.articles.map((x) => [x.key, x.text]));
-    const mb = new Map(vb.articles.map((x) => [x.key, x.text]));
-    const keys = Array.from(new Set([...va.articles.map((x) => x.key), ...vb.articles.map((x) => x.key)]));
-    keys.sort((x, y) => { const [a1, a2] = x.replace("P", "").split("-").map(Number); const [b1, b2] = y.replace("P", "").split("-").map(Number); return a1 - b1 || (a2 || 0) - (b2 || 0); });
-    return keys.map((k) => {
-      const ta = ma.get(k), tb = mb.get(k);
-      const kind = ta == null ? "added" : tb == null ? "removed" : ta.replace(/\s/g, "") === tb.replace(/\s/g, "") ? "same" : "changed";
-      return { k, ta, tb, kind };
-    });
+    return compareArticles(va.articles, vb.articles);
   }, [vs]);
   if (law.error || err) return <ErrorBox msg={law.error || err!} />;
   if (!law.data) return <Loading />;
@@ -61,7 +54,7 @@ export default function Compare() {
             diffChars(r.ta!, r.tb!).map((p, i) => p.added ? <ins key={i}>{p.value}</ins> : p.removed ? <del key={i}>{p.value}</del> : <span key={i}>{p.value}</span>)}</div>
         </div>)}
       </div>
-      <p className="small muted">綠底為新增文字、紅底刪除線為刪除文字。</p>
+      <p className="small muted">綠底為新增文字、紅底刪除線為刪除文字。換行、空白，以及舊版把「一」誤植為「ㄧ」等打字差異不列為修正。</p>
     </>}
   </>;
 }

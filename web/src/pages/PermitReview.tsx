@@ -126,7 +126,7 @@ export default function PermitReview() {
       <DraftList drafts={[["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision]]} />
       <p className="small muted">檢核項目依{roc(REVIEWED)}修正之容許辦法整理，{roc(REVIEWED_ON)}查核。引用前請核對<ExtLink href={law.official_url || "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022"}>官方現行原文</ExtLink>及<Link to="/regions">縣市規定</Link>。</p>
     </div>
-    <section className="area-print" aria-hidden><h1>容許使用審查工作單</h1>
+    <section className="area-print" aria-hidden><p className="print-title">容許使用審查工作單</p>
       <p>案件　{c.title || "—"}　　土地　{c.place || "—"}　　設施　{c.facility || "—"}　　列印日　{cnDate(today())}<br />土地 {c.land || "—"}、既有 {c.existing || "—"}、申請 {c.applied || "—"}（平方公尺）<br />{areaFacts(c)}{c.areaNote}</p>
       <table className="t"><thead><tr>{["待證事實及要件", "證據與日期", "當事人說明", "理由及判定"].map(h => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{items.map(i => { const e = c.entries.find(x => x.id === i.id)!; return <tr key={i.id}><td>{i.name}<br />{cite(i)}</td><td>{e.evidence || "—"}<br />{cnDate(e.date)}</td><td>{e.statement || "—"}</td><td>【{VERDICTS[e.verdict]}】{e.reason}{e.action && <><br />{e.action}</>}</td></tr>; })}</tbody></table>

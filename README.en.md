@@ -25,6 +25,10 @@ Whether a farmer may build a storage shed, sell a farmhouse or claim a tax exemp
 
 As of 31 December 2026 the database holds 52 laws and regulations (1,639 articles), 4,148 agency letters and course excerpts, and 233 law versions. Municipal rules cover Taichung, Tainan and Kaohsiung.
 
+### Casework tools
+
+[Work overview](https://ottoted34.github.io/taiwan-agri-land-law/#/work) lists 18 township agriculture duties with the matching tools, laws and searches. The tools cover review worksheets, facility coverage calculation, parcel overlay and measurement on official aerial imagery, site photo records, and disaster survey lists. Case content stays in the browser tab and is never uploaded. Use fictional cases while the tools are on trial.
+
 ## Reuse the data
 
 No account or API key is needed.

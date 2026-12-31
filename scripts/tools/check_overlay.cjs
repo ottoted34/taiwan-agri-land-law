@@ -63,7 +63,7 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   // 範例、匯出入、帶入試算
   await btn('載入虛構範例').click();await p.locator('.line-list').getByText('50 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
   await p.getByText('圖測比登記少 5 平方公尺').waitFor();assert.equal(await p.locator('.parcel-map image').count(),0,'本地平面不可疊底圖');
-  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('匯出 JSON').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
+  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('存成案件檔').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
   const q=await dl();await btn('清除暫存').click();await inp.nth(0).setInputFiles(q);await p.getByText('已匯入 4 個圖形').waitFor();assert.equal(fs.readFileSync(q,'utf8'),fs.readFileSync(await dl(),'utf8'));
   const wide=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(wide<=0,'寬度超出 '+wide);
   await p.screenshot({path:path.join(S,name+'.png'),fullPage:true});if(name==='desktop')await p.pdf({path:path.join(S,'print.pdf'),preferCSSPageSize:true});

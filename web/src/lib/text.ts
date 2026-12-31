@@ -5,6 +5,7 @@ export function norm(s: string): string {
     .normalize("NFKC")
     .replace(/[０-９]/g, (c) => String(FW.indexOf(c)))
     .replace(/台/g, "臺")
+    .replace(/ㄧ/g, "一")
     .replace(/\s+/g, "")
     .toLowerCase();
 }
@@ -34,7 +35,8 @@ export function dt(isoTs: string | null | undefined): string {
   if (!isoTs) return "—";
   const d = new Date(isoTs);
   if (isNaN(+d)) return isoTs;
-  return d.toLocaleString("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  const [day, time] = d.toLocaleString("sv-SE", { timeZone: "Asia/Taipei" }).split(" ");
+  return `${roc(day)} ${time.slice(0, 5)}`;
 }
 
 const CN = "零一二三四五六七八九";
