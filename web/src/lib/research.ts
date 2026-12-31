@@ -68,11 +68,7 @@ export function remedies(rows: InterpIdx[]) {
 }
 
 // Keep exact legal citations and dates on the ordinary query path.
-export function questionWords(input:string) {
-  if (!/能否|可以|可否|能不能|是否|嗎|如何|怎麼|怎樣|可不可以|要不要|有沒有|一小塊|只有部分|農地上放|得否|[?？]/.test(input)
-      || /字第|第.+條|\d{7}|\d+[./年-]\d+/.test(input)) return [];
-  const f = facilities.find(x=>x.match.test(input));
-  const topics = [
+export const topics = [
     ["廁所","衛生設備","衛浴","洗手間"],["鋪面","水泥","混凝土","硬鋪面","柏油","鋪設"],
     ["貨車","卡車","車輛"],["外購","自產","原料來源"],["兩間","二間","重複申請","同一筆"],
     ["夾層","樓層","二樓"],["高度","層高"],["面積","坪數"],["住宿","居住","住宅"],
@@ -82,7 +78,11 @@ export function questionWords(input:string) {
     ["部分違規","一小塊","只有部分","部分面積","違規面積","部分違反","部分土地"], ["共有人","共有土地","持分","分管","應有部分"],
     ["建照","建築執照","建造執照"], ["固定基礎","基座"], ["完工","報竣","竣工"], ["資材倉庫","農業資材室","資材室"],
     ["農舍","農宅"], ["停車","停放","停車場"], ["增建","擴建","擴充"], ["變更用途","變更使用","改作"],
-  ];
+];
+export function questionWords(input:string) {
+  if (!/能否|可以|可否|能不能|是否|嗎|如何|怎麼|怎樣|可不可以|要不要|有沒有|一小塊|只有部分|農地上放|得否|[?？]/.test(input)
+      || /字第|第.+條|\d{7}|\d+[./年-]\d+/.test(input)) return [];
+  const f = facilities.find(x=>x.match.test(input));
   const result = f ? [f.match.source.split("|")] : [];
   for (const g of topics) {
     if (g.some(t=>input.includes(t)) && !result.some(row=>row.some(x=>g.includes(x)))) result.push(g);

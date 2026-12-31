@@ -1,13 +1,15 @@
 import { LetterTools, Choose } from "../components/LibraryTools";
 import { articleId, sourceNames } from "../lib/library";
+import { AnnexCard, AnnexNotice } from "../components/Annex";
+import { findAnnex } from "../lib/annex";
 import { disputes } from "../lib/review";
 import { afaEntries, afaQuery, dateWarning } from "../lib/afa";
 import { questionWords } from "../lib/research";
 import { LocalTag } from "../components/county";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getInterps, getLaws, getManifest, getTech } from "../lib/data";
-import { groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
+import { getAnnexes, getInterps, getLaws, getManifest, getTech } from "../lib/data";
+import { splitQuery, groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
 import type { ParsedQuery } from "../lib/search";
 import { articleAnchor, articleName, dt, letterDate, roc, rocToIso } from "../lib/text";
 import type { Manifest } from "../lib/types";
@@ -36,6 +38,7 @@ export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
   const showTech = sp.get("type") === "tech";
   const d = useAsync(() => loadAll(showTech), [showTech]);
+  const annexes = useAsync(() => showTech ? Promise.resolve(null) : getAnnexes(), [showTech]);
   const q = sp.get("q") || "";
   const tab = (sp.get("type") as Tab) || "all";
   const page = Number(sp.get("page") || 1);
@@ -58,9 +61,9 @@ export default function SearchPage() {
     const key = afaQuery(q);
     const isAfaNo = /^(?:農(?:授糧|糧[一-龥]{0,3})字第)?[0-9]{7,12}[A-Z]?號?$/.test(key);
     const field = sp.get("field");
-    const pq = field === "number"
+    let pq = field === "number"
       ? parseQuery(isAfaNo ? key : q, [], {})
-      : parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names, man.law_aliases);
+      : parseQuery(isAfaNo ? key : q, man.synonyms, man.law_names, man.law_aliases, man.related);
     const cited = isAfaNo && !field ? afaEntries(interps.map(p=>p.r)).filter(e => e.group === "cited" &&
       (e.no === key || e.no.endsWith("第"+key+"號"))) : [];
     const from = rocToIso(sp.get("from") || "") || (sp.get("from") ? undefined : undefined);
@@ -68,16 +71,19 @@ export default function SearchPage() {
     const candidates = sp.get("source") ? interps.filter(x=>x.r.kind===sp.get("source")) : interps;
     const filter = { field:sp.get("field") || undefined, agency: sp.get("agency") || undefined, from: from || undefined, to, topic: sp.get("topic") || undefined,
       validity: sp.get("validity") || undefined, law: sp.get("law") || undefined, historical: (sp.get("hist") as "only" | "exclude") || undefined };
-    const iHits = groupListings(searchInterps(candidates, pq, filter).sort((a,b)=>b.score-a.score));
-    const relaxed = !showTech && !iHits.length && questionWords(q).length>1
-      ? pq.terms.map(g=>({term:g[0], count:groupListings(searchInterps(candidates,parseQuery(g[0],man.synonyms,man.law_names,man.law_aliases),filter)).length})).filter(x=>x.count>0) : [];
+    const find = (query: ParsedQuery) => groupListings(searchInterps(candidates, query, filter).sort((a,b)=>b.score-a.score));
+    let iHits = find(pq), split: ReturnType<typeof splitQuery> = null;
+    if (!showTech && field !== "number" && !iHits.length && !searchArticles(laws, pq, sp.get("law") || undefined).length
+        && (split = splitQuery(pq, man.synonyms, man.related))) { pq = split.pq; iHits = find(pq); }
+    const relaxed = !showTech && !iHits.length && pq.terms.length>1 && (split || questionWords(q).length>1)
+      ? pq.terms.map(g=>({term:g[0], count:groupListings(searchInterps(candidates,parseQuery(g[0],man.synonyms,man.law_names,man.law_aliases,man.related),filter)).length})).filter(x=>x.count>0) : [];
     const aHits = (field || sp.get("source") || sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
       searchArticles(laws, pq, sp.get("law") || undefined);
     const tHits = !showTech ? [] : searchTech(tech, pq, { agency: sp.get("agency") || undefined, topic: sp.get("ttopic") || undefined });
     const byDate = <T,>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => (get(b) || "").localeCompare(get(a) || ""));
     const bySc = <T extends { score: number },>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => b.score - a.score || (get(b) || "").localeCompare(get(a) || ""));
     return {
-      pq, man, cited, relaxed,
+      pq, man, cited, relaxed, split,
       interps: sort === "seen" ? byDate(iHits, x=>x.r.seen || null) : sort === "date" || !q ? byDate(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)) : bySc(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)),
       arts: bySc(aHits, (x) => x.a.law.md),
       tech: sort === "date" || !q ? byDate(tHits, (x) => x.r.d) : bySc(tHits, (x) => x.r.d),
@@ -90,6 +96,7 @@ export default function SearchPage() {
   const suggested = disputes.map(p=>({p, n:pq.terms.filter(g=>g.some(t=>p.words.includes(t))).length}))
     .filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,4);
   const counts = { law: res.arts.length, interp: res.interps.length, tech: res.tech.length };
+  const annexHits = annexes.data && tab !== "interp" && !activeFilters ? findAnnex(annexes.data, q) : [];
   const showLaw = tab === "all" || tab === "law", showInterp = tab === "all" || tab === "interp";
 
   return <>
@@ -115,7 +122,8 @@ export default function SearchPage() {
       </select></label>
       <Link to="/disputes">實務爭點庫 →</Link>
     </div>}
-    {!showTech && questionWords(q).length>0 && <p className="small">已將提問拆成主題詞，請核對原文及個案條件。</p>}
+    {!showTech && res.split ? <p className="small">沒有資料完整包含「{q}」，已拆成主題詞查詢。{res.split.ignored.length>0 && <>「{res.split.ignored.join("」「")}」未納入比對。</>}</p>
+      : !showTech && questionWords(q).length>0 && <p className="small">已將提問拆成主題詞，請核對原文及個案條件。</p>}
     {!showTech && suggested.length>0 && <div className="chips research-tools"><strong>相關爭點</strong>{suggested.map(({p})=>
       <Link className="chip" to={p.url} key={p.label}>{p.label}</Link>)}</div>}
     {showInterp && res.relaxed.length>0 && <div className="callout">沒有同時符合所有主題的函釋，以下可放寬為單一主題查詢。
@@ -182,8 +190,13 @@ export default function SearchPage() {
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => set("type", k === "all" ? null : k)}>{l}</button>)}
         </div>}
         {showTech && !counts.tech && <p>查無相符書目。</p>}
-        {!showTech && (showLaw ? counts.law : 0) + (showInterp ? counts.interp : 0) === 0 && !(showInterp && res.cited.length) && <NoResults q={q} />}
-        {showLaw && res.arts.length === 0 && pq.terms.length > 0 && FACILITY_WORDS.some((w) => q.includes(w)) && <div className="callout info small" style={{ marginBottom: 10 }}>
+        {!showTech && (showLaw ? counts.law : 0) + (showInterp ? counts.interp : 0) === 0 && !annexHits.length && !(showInterp && res.cited.length) && <NoResults q={q} />}
+        {annexHits.length > 0 && page === 1 && <ResultBlock title="設施附表" total={annexHits.length}>
+          <AnnexNotice data={annexes.data!} />
+          {annexHits.map(h => <AnnexCard key={h.item.id} data={annexes.data!} hit={h} />)}
+          <Link to={"/annex?q=" + encodeURIComponent(q)}>在附表速查中看全部 →</Link>
+        </ResultBlock>}
+        {showLaw && !annexHits.length && res.arts.length === 0 && pq.terms.length > 0 && FACILITY_WORDS.some((w) => q.includes(w)) && <div className="callout info small" style={{ marginBottom: 10 }}>
           農業設施之種類、名稱、面積與條件多規定於「申請農業用地作農業設施容許使用審查辦法」<strong>附表一至附表五</strong>（官方 PDF），條文本文不一定出現設施名稱。
           請至 <Link to="/law/M0020022">審查辦法</Link> 頁面下方「附表／附件」開啟官方附表查閱。</div>}
         {tab === "all" && <p className="small muted">主題與法規關聯含系統比對，請核對原文、修法及適用條件。</p>}

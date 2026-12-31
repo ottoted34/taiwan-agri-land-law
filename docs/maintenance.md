@@ -243,3 +243,13 @@ Google 表單目前沿用地方規定欄位。若表單擁有者要擴大受理�
 - 農企字第0960124685號函的日期線索為 2007-05-09。[112 年後函](https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=5939)說明五列名，說明一另載桃園市政府府農管字第1120080663號來函。可循公開附件追查。兩件公文及後函轉載內容均須分辨，不能代替 96 年原函。
 
 請依 CONTRIBUTING.md 保留兩位不同查核者的紀錄。待查附件、後函引文及講義均不會自動變更效力。
+
+## 容許辦法附表更新
+
+健康檢查顯示「附表的官方檔案已更換」時：
+
+1. 從 `data/laws/M0020022.json` 的附件網址下載附表一至五，存成 `1.pdf` 至 `5.pdf`。
+2. 執行 `python scripts/tools/extract_annexes.py <資料夾>`（需 `pdfplumber` 與 `pdftotext`）。工具比對兩套程式讀出的每個字，不符即停止且不寫檔。
+3. 對照官方 PDF 檢查類別與跨頁項目，再跑測試。
+
+俗稱放在 `config/facilities/aliases.yaml`（附表）與 `config/synonyms/search_synonyms.yaml` 的 `related`（全站搜尋），只影響搜尋。
