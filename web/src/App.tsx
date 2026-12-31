@@ -1,4 +1,5 @@
 import Desk from "./pages/Desk";
+import AreaCheck from "./pages/AreaCheck";
 import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
 import Contribute from "./pages/Contribute";
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/annex" element={<Annexes />} />
         <Route path="/desk" element={<Desk />} />
+        <Route path="/area-check" element={<AreaCheck />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />
         <Route path="/contribute" element={<Contribute />} />
