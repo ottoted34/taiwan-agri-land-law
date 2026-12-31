@@ -367,7 +367,8 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 }
 
 .parcel-map { display:block; width:100%; max-height:70vh; border:1px solid var(--line-strong); border-radius:var(--radius); background:#fff; }
-.parcel-map.drawing { cursor:crosshair; touch-action:manipulation; outline:3px solid var(--brand); }
+.parcel-map { cursor:grab; user-select:none; -webkit-user-select:none; }
+.parcel-map.drawing { cursor:crosshair; touch-action:none; outline:3px solid var(--brand); }
 .parcel-map path { vector-effect:non-scaling-stroke; }
 .parcel-map text { fill:#1f2420; paint-order:stroke; stroke:#fff; stroke-width:3px; vector-effect:non-scaling-stroke; }
 .parcel-map .draft { fill:rgba(12,99,149,.12); stroke:#0c6395; stroke-width:2; }
@@ -383,7 +384,7 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .on-photo .shape.applied { stroke:#ff9d3c; }
 .on-photo .shape.existing { stroke:#8fc1ff; }
 .map-base { margin-bottom:12px; }
-.area-tool #o-go { width:auto; flex:0 1 220px; min-width:0; margin:0; }
+.area-tool #o-go { width:auto; flex:1 1 220px; max-width:420px; min-width:0; margin:0; }
 .map-tools { margin:10px 0; }
 .area-tool > section.card { margin-bottom:14px; }
 .area-tool .scroll-x + .btn, .area-tool p + .btn { margin-top:10px; }
@@ -401,3 +402,20 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
   .area-print .parcel-map { max-height:110mm; }
   .area-print .map-legend i { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }
+
+.parcel-map .measure { fill:none; stroke:#d6006c; stroke-width:3; }
+.parcel-map .edge { font-size:calc(var(--u) * 1.9px); fill:#0b3d5c; font-weight:600; }
+@media screen and (max-width:600px) { .parcel-map .edge { font-size:calc(var(--u) * 3.4px); } }
+.map-legend .measure-key { height:0; border:0; border-top:3px solid #d6006c; background:none; }
+.map-draw { margin:0 0 10px; }
+.map-draw .btn[aria-pressed=true] { background:var(--brand-soft); color:var(--brand); outline:2px solid var(--brand); }
+.live { display:block; font-size:1.15rem; margin-top:4px; }
+.draw-form { margin-top:12px; }
+.land-steps { margin:12px 0; padding-left:1.4em; }
+.area-tool > details.card { margin:14px 0; }
+.line-list { list-style:none; margin:0; padding:0; }
+.line-list li { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:6px 0; }
+.area-tool .line-list input { width:auto; flex:0 1 240px; min-width:0; margin:0; }
+.on-photo .draft { stroke:#4de1ff; fill:rgba(77,225,255,.15); stroke-width:3; }
+.on-photo .draft-point { fill:#4de1ff; }
+.on-photo .measure { stroke:#ff5cab; }

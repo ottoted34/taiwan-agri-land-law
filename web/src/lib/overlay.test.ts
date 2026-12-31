@@ -3,7 +3,7 @@ import { checkArea } from "./area";
 import { areaCase, setAreaCase } from "./areaStore";
 import { clearApp } from "./library";
 import {
-  allocate, areaOf, combine, emptyOverlay, exportOverlay, importOverlay, newShape, parsePoints, readGeoJson, shapeOf, toAreaCase, toWork, type Crs, type OverlayCase, type Shape, type Zone,
+  allocate, areaOf, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, newLine, parseLine, newShape, parsePoints, readGeoJson, shapeOf, toAreaCase, toWork, type Crs, type OverlayCase, type Shape, type Zone,
 } from "./overlay";
 import { overlayCase, setOverlayCase } from "./overlayStore";
 
@@ -110,6 +110,21 @@ it("匯出再匯入一致，格式不符時拒絕", () => {
   expect(bad(d => { d.case.shapes[0].coords = [[[["a", 1]]]]; })).toThrow("坐標");
   expect(bad(d => { d.case.shapes[1].id = "s1"; })).toThrow("編號");
   expect(bad(d => { d.case.zone = "120"; })).toThrow("zone");
+});
+it("線段量長度，至少兩點", () => {
+  expect(lengthOf(parseLine("0,0\n3,4\n3,10"))).toBe(11);
+  expect(() => parseLine("0,0")).toThrow("2 個");
+  expect(() => parseLine("0,0\n0,0")).toThrow("2 個");
+});
+it("線段隨案件匯出入，舊版檔案補上空清單", () => {
+  const c = sample();
+  c.lines = [{ ...newLine([], "local", parseLine("0,0\n3,4")), name: "退縮" }];
+  expect(importOverlay(exportOverlay(c))).toEqual(c);
+  const old = JSON.parse(exportOverlay(sample()));
+  old.version = 1; delete old.case.lines;
+  expect(importOverlay(JSON.stringify(old))).toEqual(sample());
+  const bad = JSON.parse(exportOverlay(c)); bad.case.lines[0].points = [[0, 0]];
+  expect(() => importOverlay(JSON.stringify(bad))).toThrow("2 個");
 });
 it("清除本站紀錄時清除套繪暫存", () => {
   setOverlayCase(sample()); setAreaCase(toAreaCase(sample())); clearApp();

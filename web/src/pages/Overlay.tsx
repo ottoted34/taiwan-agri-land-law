@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import ParcelMap, { fit, type Base, type Drawn } from "../components/ParcelMap";
+import LandSearch from "../components/LandSearch";
+import ParcelMap, { fit, type Base, type Drawn, type DrawnLine } from "../components/ParcelMap";
 import { parseArea } from "../lib/area";
 import { areaCase, isBlank, setAreaCase } from "../lib/areaStore";
 import { LAYERS, parseLatLon, type Layer, type View } from "../lib/basemap";
+import { zoneOf } from "../lib/landsearch";
 import { CRS, ZONES } from "../lib/crs";
 import {
-  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, newShape, OPS, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE,
+  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, lineIn, MAX_SHAPES, newLine, newShape, OPS, parseLine, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE,
   type Crs, type Multi, type Op, type OverlayCase, type Point, type Reading, type Role, type Shape, type Zone,
 } from "../lib/overlay";
 import { isOverlayBlank, overlayCase, setOverlayCase, useOverlayCase } from "../lib/overlayStore";
@@ -24,7 +26,7 @@ function example(): OverlayCase {
   const rows: [string, Role, Multi, string][] = [["測試段 0012-0000", "parcel", box(0, 0, 50, 30), "1500"], ["測試段 0012-0001", "parcel", box(50, 0, 50, 20), "1005"],
     ["既有農機具室", "existing", box(30, 5, 35, 10), ""], ["申請資材室", "applied", box(70, 5, 10, 6), ""]];
   for (const [name, role, coords, registered] of rows) shapes.push({ ...newShape(shapes, role, "local", coords), name, registered, source: "虛構範例", date: "2026-12-31", accuracy: "虛構" });
-  return { title: "虛構套繪案", note: "", zone: "local", shapes };
+  return { title: "虛構套繪案", note: "", zone: "local", shapes, lines: [{ ...newLine([], "local", [[80, 11], [80, 20]]), name: "資材室到地界" }] };
 }
 
 function Input({ id, text, value, set, placeholder, type, decimal }: { id: string; text: string; value: string; set: (v: string) => void; placeholder?: string; type?: string; decimal?: boolean }) {
@@ -65,11 +67,11 @@ export default function Overlay() {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: "" });
   const [reading, setReading] = useState<(Reading & { file: string }) | null>(null);
   const [form, setForm] = useState({ role: "parcel", crs: "", name: "", source: "", date: "", accuracy: "", points: "" });
-  const [drawing, setDrawing] = useState(false);
+  const [mode, setMode] = useState<"" | "line" | "area">("");
+  const drawing = mode !== "";
   const [custom, setView] = useState<View | null>(null);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [baseFailed, setBaseFailed] = useState(false);
-  const [place, setPlace] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [op, setOp] = useState<Op>("union");
   const [result, setResult] = useState<{ from: OverlayCase["shapes"]; zone: string; op: Op; ids: string[]; geometry: Multi } | null>(null);
@@ -81,26 +83,27 @@ export default function Overlay() {
   const calc = result && result.zone === c.zone && result.ids.every(id => c.shapes.find(s => s.id === id)?.coords === result.from.find(s => s.id === id)?.coords) ? result : null;
   const drawn: Drawn[] = [...ready].sort((a, b) => Number(b.s.role === "parcel") - Number(a.s.role === "parcel")).map(({ s, geometry }) => ({ id: s.id, name: label(s), role: s.role, geometry }));
   if (calc) drawn.push({ id: "result", name: "", role: "result", geometry: calc.geometry });
-  const auto = fit(ready.map(x => x.geometry), c.zone);
+  const lines: DrawnLine[] = c.zone ? c.lines.flatMap(l => { const { points } = lineIn(l, c.zone as Zone); return points ? [{ id: l.id, name: l.name, points }] : []; }) : [];
+  const auto = fit([...ready.map(x => x.geometry), ...lines.map(l => [[l.points]])], c.zone);
   const base: Base | undefined = c.zone && c.zone !== "local" && layers.length ? { zone: c.zone, layers, onError: () => setBaseFailed(true) } : undefined;
   const view = custom || auto;
   const chosen = picked.filter(id => ready.some(x => x.s.id === id));
   const draft: Point[] = form.points.normalize("NFKC").split(/\n/).map(l => l.trim().split(/[\s,]+/)).filter(v => v.length === 2 && v.every(x => /^-?\d+(\.\d+)?$/.test(x))).map(v => [Number(v[0]), Number(v[1])]);
   const replaceOk = () => isOverlayBlank(overlayCase()) || confirm("目前的圖形會被取代，且無法復原。要繼續嗎？");
-  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setDrawing(false); setReading(null); setMsg({ text }); };
+  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setMode(""); setReading(null); setMsg({ text }); };
 
-  const add = (items: { name: string; coords: Multi }[], crs: Crs) => {
+  const add = (items: { name: string; coords: Multi; source?: string }[], crs: Crs, keep: View | null = null) => {
     const zone = c.zone as Zone;
     const shapes = [...c.shapes];
     for (const item of items) {
-      const s = { ...newShape(shapes, form.role as Role, crs, item.coords), name: item.name, source: form.source, date: form.date, accuracy: form.accuracy };
+      const s = { ...newShape(shapes, form.role as Role, crs, item.coords), name: item.name, source: item.source ?? form.source, date: form.date, accuracy: form.accuracy };
       const { error } = shapeOf(s, zone);
       if (error) throw new Error((item.name ? `「${item.name}」` : "") + error);
       shapes.push(s);
     }
     checkLimits(shapes);
     patch({ shapes });
-    setView(null);
+    setView(keep);
     setMsg({ text: `已加入 ${items.length} 個圖形。` });
   };
   // 來源、日期與精度屬於該檔案，結束匯入後清空，避免誤記到下一個圖形。
@@ -131,6 +134,32 @@ export default function Overlay() {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     setMsg({ text: "已匯出 JSON。檔案含圖形位置，請依機關規定保管。" });
   };
+  const start = (next: "line" | "area") => { if (!drawing) setView(view); if (mode && mode !== next) put({ points: "" }); setMode(next); setMsg({ text: "" }); };
+  const finish = () => {
+    try {
+      if (mode === "line") {
+        if (c.lines.length >= MAX_SHAPES) throw new Error(`最多 ${MAX_SHAPES} 條線段`);
+        const line = { ...newLine(c.lines, workCrs(c.zone as Zone), parseLine(form.points)), name: form.name.trim() };
+        patch({ lines: [...c.lines, line] });
+        setMsg({ text: `已記錄線段，長度 ${show(lengthOf(line.points))} 公尺。` });
+      } else add([{ name: form.name.trim(), coords: parsePoints(form.points), source: layers.includes("photo") ? "依國土測繪中心航照圖點選" : "自行繪製或輸入坐標" }], workCrs(c.zone as Zone), view);
+      put({ points: "", name: "" });
+    } catch (e) { fail(e); }
+  };
+  // 繪製中即時顯示，邊界交叉等問題在完成前就先提示。
+  let live = "";
+  if (mode === "line" && draft.length > 1) live = `目前長度　${show(lengthOf(draft))} 公尺`;
+  if (mode === "area" && draft.length > 2) try { live = "目前面積　" + m2(areaOf(parsePoints(form.points))); } catch (e) { live = (e as Error).message; }
+  const go = (text: string) => {
+    const zone = c.zone === "local" ? "" : c.zone;
+    if (!zone) return c.zone === "local" ? "目前使用本地平面，沒有實際位置。請先把量測坐標系改為 121 或 119。" : "請先在上面選擇縣市，或在「量測設定」選擇坐標系。";
+    try {
+      const [x, y] = parseLatLon(text, zone);
+      setBaseFailed(false); setView({ x, y, w: 200 }); setLayers(["photo", "section"]);
+      document.getElementById("o-map")?.scrollIntoView();
+      return "";
+    } catch (e) { return (e as Error).message + "。"; }
+  };
   const pick = (id: string, on: boolean) => setPicked(on ? [...picked.filter(x => x !== id), id] : picked.filter(x => x !== id));
   const move = (dx: number, dy: number, k = 1) => setView({ x: view.x + dx * view.w / 4, y: view.y + dy * view.w / 4, w: view.w * k });
   const file = (text: string, accept: string, on: (f: File) => void) => <label className="btn ghost small area-file">{text}<input type="file" accept={accept} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) on(f); }} /></label>;
@@ -143,8 +172,8 @@ export default function Overlay() {
   return <>
     <div className="area-tool intake no-print">
       <h1>地籍套繪量測</h1>
-      <p>把土地和設施的圖形疊在一起，量出面積、重疊範圍，以及設施跨到每筆土地各多少。</p>
-      <div className="callout"><strong>試辦階段請用虛構案件。</strong>圖形只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。量測結果只供查核，不能取代地政機關的登記或鑑界成果。</div>
+      <p>用地段地號找到土地，在航照上畫線量長度、畫圖形量面積，再看設施壓到哪幾筆土地。</p>
+      <div className="callout"><strong>試辦階段請用虛構案件。</strong>您畫的圖形只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。量測結果只供查核，不能取代地政機關的登記或鑑界成果。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) reset(example(), "已載入虛構範例。"); }}>載入虛構範例</button>
         {file("匯入 JSON", ".json,application/json", f => void load(f))}
@@ -154,58 +183,67 @@ export default function Overlay() {
       </div>
       <p role={msg.bad ? "alert" : "status"} className={msg.bad ? "callout danger" : "small"}>{msg.text}</p>
 
-      <section className="card"><h2>一、選擇量測坐標系</h2>
+      <LandSearch onCounty={k => { if (!c.zone) patch({ zone: zoneOf(k) }); }} onFound={name => put({ name, role: "parcel" })} onGo={go} />
+
+      <h2 id="o-map" className="anchor">二、畫圖量測</h2>
+      <div className="card map-base">
         <div className="area-fields">
-          <Select id="o-zone" text="量測坐標系" value={c.zone} empty="請選擇" options={(["121", "119", "local"] as const).map(z => [z, ZONES[z]])} set={v => { patch({ zone: v as Zone | "" }); setView(null); setDrawing(false); put({ points: "" }); }} />
+          <Select id="o-zone" text="量測坐標系" value={c.zone} empty="請選擇" options={(["121", "119", "local"] as const).map(z => [z, ZONES[z]])} set={v => { patch({ zone: v as Zone | "" }); setView(null); setMode(""); put({ points: "" }); }} />
           <Input id="o-title" text="案件代稱" value={c.title} set={title => patch({ title })} placeholder="例 虛構案件甲" />
           <Input id="o-note" text="備註" value={c.note} set={note => patch({ note })} />
         </div>
-        <p className="small">臺灣本島選 121，澎湖、金門、馬祖選 119。只有尺寸、沒有實際坐標時選本地平面。面積按平面坐標計算，未作投影尺度改正，二度分帶內的影響約在萬分之二以內。</p>
-      </section>
-
-      <section className="card"><h2>二、加入圖形</h2>
-        {!c.zone ? <p>請先選擇量測坐標系。</p> : <>
-          <div className="row">{file("從檔案加入（GeoJSON、KML）", ".geojson,.json,.kml,application/geo+json", f => void open(f))}
-            <span className="small muted">或在下方填坐標、直接在圖上點選。</span></div>
-          <div className="area-fields"><Select id="o-role" text="圖形類別" value={form.role} options={roles} set={role => put({ role })} />{meta}</div>
-          {reading ? <div className="callout info">
-            <p><strong>{reading.file}</strong>　讀到 {reading.items.length} 個面{reading.skipped > 0 && `，另有 ${reading.skipped} 個點、線或空白項目未採用`}。</p>
-            <Select id="o-crs" text={reading.declared ? "檔案坐標系（依檔案標示或格式規範）" : "檔案沒有標示坐標系，請向圖資單位確認後選擇"} value={form.crs} empty="請選擇" disabled={!!reading.declared} options={Object.entries(CRS).map(([k, v]) => [k, v.name])} set={crs => put({ crs })} />
-            {form.crs && <p className="small">轉換方法　{CRS[form.crs as Crs].method}</p>}
-            <div className="row"><button className="btn small" disabled={!form.crs} onClick={() => { try { add(reading.items, form.crs as Crs); closeFile(); } catch (e) { fail(e); } }}>加入 {reading.items.length} 個圖形</button>
-              <button className="btn ghost small" onClick={closeFile}>取消</button></div>
-          </div> : <>
-            <Input id="o-name" text="圖形名稱" value={form.name} set={name => put({ name })} placeholder="例 測試段 0012-0001、申請資材室" />
-            <label htmlFor="o-points">邊界點坐標（每行一點，先東西向 X，再南北向 Y，單位公尺）</label>
-            <textarea id="o-points" rows={5} value={form.points} placeholder={c.zone === "local" ? "0, 0\n10, 0\n10, 10\n0, 10" : "250000, 2655000\n250010, 2655000\n…"} onChange={e => put({ points: e.target.value })} />
-            <div className="row">
-              <button className="btn ghost small" aria-pressed={drawing} onClick={() => { if (!drawing) setView(view); setDrawing(!drawing); }}>{drawing ? "停止在圖上點選" : "在圖上點選"}</button>
-              <button className="btn ghost small" disabled={!form.points.trim()} onClick={() => put({ points: form.points.trimEnd().split("\n").slice(0, -1).join("\n") })}>移除最後一點</button>
-              <button className="btn small" disabled={!form.points.trim()} onClick={() => { try { add([{ name: form.name.trim(), coords: parsePoints(form.points) }], workCrs(c.zone as Zone)); put({ points: "", name: "" }); setDrawing(false); } catch (e) { fail(e); } }}>完成並加入圖形</button>
-            </div></>}
-        </>}
-      </section>
-
-      <h2>三、套繪圖</h2>
-      {c.zone && c.zone !== "local" ? <div className="card map-base">
-        <div className="row"><strong>官方底圖</strong>{(["photo", "section"] as const).map(k => <label className="area-check" key={k}><input type="checkbox" checked={layers.includes(k)} onChange={e => { setBaseFailed(false); setLayers((["photo", "section"] as const).filter(x => x === k ? e.target.checked : layers.includes(x))); }} /> {LAYERS[k].name}</label>)}</div>
-        <p className="small">開啟後，瀏覽器會向內政部國土測繪中心要目前畫面範圍的圖片，該中心會知道您查看的位置。圖形、地號和案件內容不會送出。底圖只供對位，不影響量測面積。</p>
-        <div className="row"><label htmlFor="o-go">前往位置（緯度, 經度）</label><input id="o-go" value={place} placeholder="例 23.7, 120.45" autoComplete="off" onChange={e => setPlace(e.target.value)} />
-          <button className="btn ghost small" disabled={!place.trim()} onClick={() => { try { const [x, y] = parseLatLon(place, c.zone as Zone); setBaseFailed(false); setView({ x, y, w: 400 }); setMsg({ text: "" }); } catch (e) { fail(e); } }}>前往</button></div>
+        <p className="small">選了縣市會自動帶入坐標系。臺灣本島用 121，澎湖、金門、馬祖用 119。只有尺寸、沒有實際位置時選本地平面。</p>
+        {c.zone && c.zone !== "local" && <><div className="row"><strong>官方底圖</strong>{(["photo", "section"] as const).map(k => <label className="area-check" key={k}><input type="checkbox" checked={layers.includes(k)} onChange={e => { setBaseFailed(false); setLayers((["photo", "section"] as const).filter(x => x === k ? e.target.checked : layers.includes(x))); }} /> {LAYERS[k].name}</label>)}</div>
+          <p className="small">開啟後，瀏覽器會向內政部國土測繪中心要目前畫面範圍的圖片，該中心會知道您查看的位置。您畫的圖形和案件內容不會送出。</p></>}
         {baseFailed && <p className="callout" role="status">底圖載入失敗，可能是網路受限或官方服務暫停。量測功能不受影響。</p>}
-      </div> : c.zone === "local" && <p className="small muted">本地平面沒有實際位置，不能疊官方底圖。</p>}
-      {drawing && <p className="callout info" role="status">依序點選邊界上的轉角，靠近既有轉角會自動對齊。已點 {draft.length} 點，至少 3 點後按「完成並加入圖形」。</p>}
-      <ParcelMap shapes={drawn} view={view} base={base} draft={draft} onPick={drawing ? p => {
-        const near = ready.flatMap(x => x.geometry.flat(2)).map(q => ({ q, d: Math.hypot(q[0] - p[0], q[1] - p[1]) })).sort((a, b) => a.d - b.d)[0];
-        const [x, y] = near && near.d < view.w * 0.02 ? near.q : p.map(v => Math.round(v * 100) / 100);
+      </div>
+      <div className="row map-draw">
+        <button className="btn" aria-pressed={mode === "line"} disabled={!c.zone} onClick={() => start("line")}>量長度（畫線段）</button>
+        <button className="btn" aria-pressed={mode === "area"} disabled={!c.zone} onClick={() => start("area")}>量面積（畫圖形）</button>
+        {drawing && <><button className="btn ghost small" disabled={!form.points.trim()} onClick={() => put({ points: form.points.trimEnd().split("\n").slice(0, -1).join("\n") })}>退回一點</button>
+          <button className="btn ghost small" onClick={() => { put({ points: "" }); setMode(""); }}>取消</button></>}
+      </div>
+      {!c.zone && <p className="small">先選縣市或坐標系，才能開始畫。</p>}
+      {drawing && <div className="callout info" role="status">{mode === "line" ? "沿著要量的路線依序點選。" : "沿著邊界依序點選每個轉角，不必點回起點。"}靠近既有轉角會自動對齊，按住拖曳可移動地圖。{live && <strong className="live">{live}</strong>}</div>}
+      <ParcelMap shapes={drawn} view={view} base={base} draft={drawing ? draft : []} closed={mode !== "line"} lines={lines} onPan={(dx, dy) => setView({ ...view, x: view.x + dx, y: view.y + dy })} onPick={drawing ? p => {
+        const near = [...ready.flatMap(x => x.geometry.flat(2)), ...lines.flatMap(l => l.points)].map(q => ({ q, d: Math.hypot(q[0] - p[0], q[1] - p[1]) })).sort((a, b) => a.d - b.d)[0];
+        const [x, y] = near && near.d < view.w * 0.015 ? near.q : p.map(v => Math.round(v * 100) / 100);
         put({ points: (form.points.trimEnd() ? form.points.trimEnd() + "\n" : "") + `${x}, ${y}` });
       } : undefined} />
       {base && <p className="small muted">底圖來源　內政部國土測繪中心國土測繪圖資服務雲。航照年份見圖上浮水印，航照與地籍的位置可能有落差。</p>}
       <div className="row map-tools">{([["放大", () => move(0, 0, 0.7)], ["縮小", () => move(0, 0, 1 / 0.7)], ["←", () => move(-1, 0), "往西移"], ["→", () => move(1, 0), "往東移"], ["↑", () => move(0, 1), "往北移"], ["↓", () => move(0, -1), "往南移"], ["顯示全部", () => setView(drawing ? auto : null)]] as [string, () => void, string?][]).map(([text, go, aria]) =>
         <button key={text} className="btn ghost small" aria-label={aria} onClick={go}>{text}</button>)}</div>
-      <div className="chips map-legend">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}{calc && <span><i className="shape result" />運算結果</span>}</div>
+      <div className="chips map-legend">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}<span><i className="measure-key" />線段</span>{calc && <span><i className="shape result" />運算結果</span>}</div>
 
-      <h2>四、圖形清單</h2>
+      {drawing && <section className="card draw-form"><h3>{mode === "line" ? "記錄這條線段" : "記錄這個圖形"}</h3>
+        <div className="area-fields"><Input id="o-name" text="名稱" value={form.name} set={name => put({ name })} placeholder={mode === "line" ? "例 退縮距離" : "例 測試段 200-1、申請資材室"} />
+          {mode === "area" && <Select id="o-role" text="類別" value={form.role} options={roles} set={role => put({ role })} />}</div>
+        <details><summary>改用輸入坐標，或修正點的位置</summary>
+          <label htmlFor="o-points">每行一點，先東西向 X，再南北向 Y，單位公尺</label>
+          <textarea id="o-points" rows={5} value={form.points} placeholder={c.zone === "local" ? "0, 0\n10, 0\n10, 10\n0, 10" : "250000, 2655000\n250010, 2655000\n…"} onChange={e => put({ points: e.target.value })} /></details>
+        <button className="btn" disabled={draft.length < (mode === "line" ? 2 : 3)} onClick={finish}>{mode === "line" ? "完成線段" : "完成圖形"}</button>
+      </section>}
+
+      <details className="card" open={!!reading || undefined}><summary>有圖檔？從 GeoJSON 或 KML 加入圖形</summary>
+        {!c.zone ? <p>請先選擇量測坐標系。</p> : <>
+          <p>{file("選擇圖檔", ".geojson,.json,.kml,application/geo+json", f => void open(f))}</p>
+          {reading && <div className="callout info">
+            <p><strong>{reading.file}</strong>　讀到 {reading.items.length} 個面{reading.skipped > 0 && `，另有 ${reading.skipped} 個點、線或空白項目未採用`}。</p>
+            <div className="area-fields"><Select id="o-frole" text="圖形類別" value={form.role} options={roles} set={role => put({ role })} />{meta}</div>
+            <Select id="o-crs" text={reading.declared ? "檔案坐標系（依檔案標示或格式規範）" : "檔案沒有標示坐標系，請向圖資單位確認後選擇"} value={form.crs} empty="請選擇" disabled={!!reading.declared} options={Object.entries(CRS).map(([k, v]) => [k, v.name])} set={crs => put({ crs })} />
+            {form.crs && <p className="small">轉換方法　{CRS[form.crs as Crs].method}</p>}
+            <div className="row"><button className="btn small" disabled={!form.crs} onClick={() => { try { add(reading.items, form.crs as Crs); closeFile(); } catch (e) { fail(e); } }}>加入 {reading.items.length} 個圖形</button>
+              <button className="btn ghost small" onClick={closeFile}>取消</button></div>
+          </div>}
+        </>}
+      </details>
+
+      {c.lines.length > 0 && <><h2>線段長度</h2><section className="card"><ul className="line-list">{c.lines.map(l => { const { points, error } = c.zone ? lineIn(l, c.zone) : { points: null, error: "尚未選擇量測坐標系" }; return <li key={l.id}>
+        <label className="sr-only" htmlFor={"l." + l.id}>線段名稱</label><input id={"l." + l.id} value={l.name} placeholder={"線段 " + l.id.slice(1)} maxLength={2000} onChange={e => patch({ lines: c.lines.map(x => x.id === l.id ? { ...x, name: e.target.value } : x) })} />
+        <strong>{points ? show(lengthOf(points)) + " 公尺" : "未量測：" + error}</strong>
+        <button className="btn ghost small" aria-label={"刪除" + (l.name || "線段 " + l.id.slice(1))} onClick={() => patch({ lines: c.lines.filter(x => x.id !== l.id) })}>刪除</button></li>; })}</ul></section></>}
+
+      <h2>三、圖形面積</h2>
       {!c.shapes.length && <p className="muted">尚未加入圖形。</p>}
       {c.shapes.map(s => {
         const { geometry, error } = c.zone ? shapeOf(s, c.zone) : { geometry: null, error: "尚未選擇量測坐標系" };
@@ -227,7 +265,7 @@ export default function Overlay() {
         </section>;
       })}
 
-      {c.shapes.length > 1 && <section className="card"><h2>五、重疊運算</h2>
+      {c.shapes.length > 1 && <section className="card"><h2>四、重疊運算</h2>
         <p className="small">先在清單勾選至少兩個圖形。扣除時，最先勾選的圖形是被扣除者。</p>
         <div className="area-fields"><Select id="o-op" text="運算方式" value={op} options={Object.entries(OPS)} set={v => setOp(v as Op)} /></div>
         <p>{chosen.length ? "已選　" + chosen.map(id => label(c.shapes.find(s => s.id === id)!)).join(op === "difference" ? " － " : "、") : "尚未選取圖形"}</p>
@@ -251,22 +289,23 @@ export default function Overlay() {
         <p className="small">帶入後，圖測面積會放在圖測欄，登記面積保留您填的數值，地籍欄位和要計入的面積仍須自行填寫。<Link to="/area-check">直接開啟試算</Link></p>
       </section>
     </div>
-    <PrintMap c={c} drawn={drawn} view={auto} base={base} calc={calc && `${OPS[calc.op].slice(0, 2)}　${calc.ids.map(id => label(c.shapes.find(s => s.id === id)!)).join(calc.op === "difference" ? " － " : "、")}　${m2(areaOf(calc.geometry))}`} />
+    <PrintMap c={c} drawn={drawn} lines={lines} view={auto} base={base} calc={calc && `${OPS[calc.op].slice(0, 2)}　${calc.ids.map(id => label(c.shapes.find(s => s.id === id)!)).join(calc.op === "difference" ? " － " : "、")}　${m2(areaOf(calc.geometry))}`} />
   </>;
 }
 
-function PrintMap({ c, drawn, view, calc, base }: { base?: Base; c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
+function PrintMap({ c, drawn, lines, view, calc, base }: { base?: Base; lines: DrawnLine[]; c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
   const cell = (s: string): ReactNode => s.trim() || "未填";
   return <section className="area-print" aria-hidden>
     <h1>地籍套繪量測圖</h1>
     <p>案件　{cell(c.title)}　　列印日　{new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })}<br />量測坐標系　{c.zone ? ZONES[c.zone] : "未選擇"}<br />備註　{c.note.trim() || "—"}</p>
-    <ParcelMap shapes={drawn} view={view} base={base} />
+    <ParcelMap shapes={drawn} lines={lines} view={view} base={base} />
     <div className="map-legend chips">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}</div>
     <p>北方為坐標北，圖面未按固定比例尺列印，請依圖上比例尺判讀。{base && "底圖來源為內政部國土測繪中心國土測繪圖資服務雲，僅供對位參考。"}</p>
     <h2>圖形與圖資</h2>
     <table className="t"><thead><tr>{["圖形", "類別", "圖測（平方公尺）", "登記（平方公尺）", "來源", "日期", "精度", "原始坐標系"].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{c.shapes.map(s => { const g = c.zone && shapeOf(s, c.zone).geometry; return <tr key={s.id}><td>{label(s)}</td><td>{ROLES[s.role]}</td><td>{g ? show(areaOf(g)) : "未量測"}</td><td>{s.role === "parcel" ? cell(s.registered) : "—"}</td>
         <td>{cell(s.source)}</td><td>{cell(s.date)}</td><td>{cell(s.accuracy)}</td><td>{CRS[s.crs].name}</td></tr>; })}</tbody></table>
+    {lines.length > 0 && <><h2>線段長度</h2><ul>{lines.map(l => <li key={l.id}>{l.name.trim() || "線段 " + l.id.slice(1)}　{show(lengthOf(l.points))} 公尺</li>)}</ul></>}
     <h2>設施坐落各筆土地面積</h2>
     <Results c={c} />
     {calc && <p>圖形運算　{calc}</p>}
