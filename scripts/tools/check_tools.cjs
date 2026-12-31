@@ -37,6 +37,11 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   await btn('記錄目前位置').first().click();await p.getByText('誤差約 8 公尺。').waitFor();assert.equal(await id('v.h1.lat').inputValue(),'24.100000');
   await id('v.h1.note').fill('虛構說明 A&B');await id('v.h1.heading').selectOption('東');await save('匯出 Word 附件','survey.docx');const v=await save('存成案件檔','survey.json');await wide();await shot('survey');
   await btn('清除暫存').click();assert.equal(await p.locator('.survey-photo').count(),0);await p.locator('.area-file input').first().setInputFiles(v);await p.locator('.survey-photo').nth(1).waitFor();
+  // 臺中市公所承辦流程
+  await p.goto(site+'#/work');await p.getByText('我的縣市').waitFor();await p.locator('main select').selectOption('臺中市');await p.getByText('臺中市規定').first().waitFor();
+  await p.goto(site+'#/permit-review');await id('p-item').selectOption('1-13');await id('p-applied').fill('45');await id('p-height').fill('4');await id('p-special').selectOption('no');
+  await p.locator('#txg').getByText('公所核定',{exact:true}).waitFor();await p.getByText('申請高度 4 公尺，超過農業資材室 3.5 公尺').waitFor();await id('p-applied').fill('331');await p.locator('#txg').getByText('送市府核定',{exact:true}).waitFor();await wide();await shot('taichung');
+  await p.goto(site+'#/search?q='+encodeURIComponent('水稻 資材室'));await p.getByText('沒有資料同時提到所有的詞').waitFor();
   // 災害勘查
   await p.goto(site+'#/disaster');
   if(sheet){await p.locator('.area-file input[accept*=".xlsx"]').setInputFiles(sheet);await p.getByRole('alert').getByText('沒有標示面積單位').waitFor();assert.equal(await p.locator('.disaster-row').count(),0);await id('d-unit').selectOption('m2');await p.locator('.area-file input[accept*=".xlsx"]').setInputFiles(sheet);await p.getByText('已匯入 2 筆').waitFor();await p.getByText('未採用的欄位：電話').waitFor();}

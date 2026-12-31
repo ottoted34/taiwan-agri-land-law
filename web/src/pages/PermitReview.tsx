@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import CheckRow from "../components/CheckRow";
 import DraftList from "../components/DraftList";
+import TaichungPanel from "../components/TaichungPanel";
 import { CaseBar, Choice, Memory, Notice, Text, type Message } from "../components/Tool";
 import { ErrorBox, ExtLink, Loading, useAsync } from "../components/ui";
 import { annexTitle } from "../lib/annex";
@@ -14,6 +15,7 @@ import {
   annexOf, areaFacts, badNumbers, cite, compare, drafts, emptyPermit, GROUPS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, passRest, readVersion, REVIEWED, REVIEWED_ON, savePermit, saveVersion, summary, VERDICTS,
   type Entry, type Group, type PermitCase, 
 } from "../lib/permit";
+import { useShelf } from "../lib/library";
 import { rules } from "../lib/review";
 import { roc } from "../lib/text";
 import { emptySurvey } from "../lib/survey";
@@ -63,7 +65,9 @@ function Sizes({ c }: { c: PermitCase }) {
 }
 
 export default function PermitReview() {
-  const c = store.use();
+  const raw = store.use(), preferred = useShelf().county;
+  // 沒有指定時沿用本機的常用縣市。
+  const c = { ...raw, county: raw.county || (preferred === "臺中市" ? preferred : "") };
   const d = useAsync(() => Promise.all([getLaw(rules.permit), getAnnexes()]), []);
   const [msg, setMsg] = useState<Message>({ text: "" });
   const [label, setLabel] = useState("");
@@ -86,12 +90,13 @@ export default function PermitReview() {
       <h1>容許使用審查工作單</h1>
       <p>逐項對照條文、記錄證據與判定，再產生補正通知、現勘單、簽稿和決定理由的草稿。</p>
       <Memory />
-      <CaseBar store={store} file="容許審查" pack={savePermit} open={loadPermit} sample={sample} print="列印工作單" />
+      <CaseBar store={store} file="容許審查" pack={x => savePermit({ ...x, county: x.county || c.county })} open={loadPermit} sample={sample} print="列印工作單" />
       <Notice msg={msg} />
       {law.modified_date !== REVIEWED && <p className="callout danger" role="alert">容許辦法已於 {roc(law.modified_date)} 修正，檢核項目仍依 {roc(REVIEWED)} 版本整理，請逐項核對現行條文。</p>}
 
       <section className="card"><h2>案件資料</h2>
         <div className="area-fields"><Text id="p-title" label="案件代稱" value={c.title} set={title => patch({ title })} placeholder="例 虛構案件乙" /><Text id="p-place" label="土地地段地號" value={c.place} set={place => patch({ place })} placeholder="例 測試段 0012-0001 地號" />
+          <Choice id="p-county" label="適用的縣市規定" value={c.county || "其他"} set={county => patch({ county })} options={[["臺中市", "臺中市"], ["其他", "其他縣市（只用中央規定）"]]} />
           <Choice id="p-item" label="附表細目" value={c.annexItem} empty="請選擇" options={annexes.items.map(i => [i.id, `附表${"一二三四五"[i.annex - 1]}　${annexTitle(i).slice(0, 24)}`] as const)} set={v => { const i = annexes.items.find(x => x.id === v); patch({ annexItem: v, facility: i ? annexTitle(i).slice(0, 60) : c.facility }); }} />
           <Text id="p-facility" label="設施名稱" value={c.facility} set={facility => patch({ facility })} />
           <Text id="p-received" label="收件日期" type="date" value={c.received} set={received => patch({ received })} /><Text id="p-visited" label="現勘日期" type="date" value={c.visited} set={visited => patch({ visited })} />
@@ -106,6 +111,8 @@ export default function PermitReview() {
         {annex !== 1 && <p className="callout">這是附表{"一二三四五"[annex - 1]}的設施，經營計畫應敘明事項和農作產銷設施不同，因此不套用第 12 條十項。請依該類條文核對「經營計畫」。</p>}
       </section>
 
+      {c.county === "臺中市" && <TaichungPanel c={c} patch={patch} />}
+
       <section className="card research-head"><strong>進度</strong>　符合 {s.ok}　補正 {s.fix}　待查 {s.check}　不符 {s.fail}　不適用 {s.na}　未判定 {s.none}
         <label className="area-check progress-only"><input type="checkbox" checked={only} onChange={e => setOnly(e.target.checked)} /> 只看需處理的項目</label>
         <div className="chips">{[...(Object.entries(GROUPS)).filter(([g]) => items.some(i => i.group === g)).map(([g, n]) => ["g-" + g, n.replace(/（.*/, "")]), ["g-drafts", "文件草稿"]].map(([k, n]) => <button key={k} className="chip" onClick={() => document.getElementById(k)?.scrollIntoView()}>{n}</button>)}</div></section>
@@ -117,13 +124,13 @@ export default function PermitReview() {
       <section className="card"><h2>另存版本</h2>
         <p className="small">申請人補正或變更前，先把目前內容另存一版，之後可比對差異。</p>
         <div className="row"><label className="sr-only" htmlFor="p-label">版本名稱</label><input id="p-label" className="inline" value={label} placeholder="例 初次送件" maxLength={100} onChange={e => setLabel(e.target.value)} />
-          <button className="btn ghost small" onClick={() => { store.set(saveVersion(c, label.trim() || `版本 ${c.versions.length + 1}`, today())); setLabel(""); }}>另存目前版本</button></div>
-        {c.versions.map((v, i) => { const diff = compare(c, v); return <details key={i}><summary>{v.label}（{roc(v.date)}）　與目前相差 {diff.length} 處</summary>
+          <button className="btn ghost small" onClick={() => { store.set(saveVersion(raw, label.trim() || `版本 ${c.versions.length + 1}`, today())); setLabel(""); }}>另存目前版本</button></div>
+        {c.versions.map((v, i) => { const diff = compare(raw, v); return <details key={i}><summary>{v.label}（{roc(v.date)}）　與目前相差 {diff.length} 處</summary>
           {diff.length ? <ul>{diff.map((x, n) => <li key={n}>{x.name}　{x.from} → {x.to}</li>)}</ul> : <p>內容相同。</p>}
           <button className="btn ghost small" onClick={() => { if (confirm(`改回「${v.label}」的內容？目前未另存的變更會消失。`)) store.set({ ...readVersion(v), versions: c.versions }); }}>改回這個版本</button></details>; })}
       </section>
 
-      <DraftList drafts={[["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision]]} />
+      <DraftList drafts={[["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision], ...(text.forward ? [["送市府函", text.forward] as const] : [])]} />
       <p className="small muted">檢核項目依{roc(REVIEWED)}修正之容許辦法整理，{roc(REVIEWED_ON)}查核。引用前請核對<ExtLink href={law.official_url || "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022"}>官方現行原文</ExtLink>及<Link to="/regions">縣市規定</Link>。</p>
     </div>
     <section className="area-print" aria-hidden><p className="print-title">容許使用審查工作單</p>

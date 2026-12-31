@@ -1,5 +1,5 @@
 import { LetterTools, Choose } from "../components/LibraryTools";
-import { articleId, sourceNames } from "../lib/library";
+import { articleId, sourceNames, useShelf } from "../lib/library";
 import { AnnexCard, AnnexNotice } from "../components/Annex";
 import { findAnnex } from "../lib/annex";
 import { disputes } from "../lib/review";
@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { matchFaq } from "../lib/faq";
 import { getAnnexes, getFaq, getInterps, getLaws, getManifest, getTech } from "../lib/data";
-import { splitQuery, groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
+import { relaxQuery, splitQuery, groupListings, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "../lib/search";
 import type { ParsedQuery } from "../lib/search";
-import { articleAnchor, articleName, dt, letterDate, roc, rocToIso } from "../lib/text";
+import { articleAnchor, articleName, dt, letterDate, roc, rocToIso, norm } from "../lib/text";
 import type { Manifest } from "../lib/types";
 import { CopyButton, CourseTag, ErrorBox, Hl, Loading, Pager, TypeTag, useAsync, VALIDITY_SHORT, ValidityTag } from "../components/ui";
 
@@ -35,6 +35,9 @@ async function loadAll(archive: boolean) {
 }
 
 import { hasPrivateData, privateWarning } from "../lib/privacy";
+
+// 清水、太平等有其他意義的地名須帶「區」才算。
+const TXG_TOWNS = /(?:外埔|大甲|梧棲|沙鹿|龍井|大肚|后里|神岡|大雅|潭子|豐原|石岡|烏日|霧峰|西屯|南屯|北屯)區?|(?:清水|東勢|新社|太平|大里)區/;
 
 export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
@@ -58,6 +61,7 @@ export default function SearchPage() {
   }
   const activeFilters = ["field","source","law", "agency", "from", "to", "topic", "validity", "hist", "ttopic"].filter((k) => sp.get(k)).length;
 
+  const { county } = useShelf();
   const res = useMemo(() => {
     if (!d.data) return null;
     const { man, laws, interps, tech } = d.data;
@@ -78,20 +82,26 @@ export default function SearchPage() {
     let iHits = find(pq), split: ReturnType<typeof splitQuery> = null;
     if (!showTech && field !== "number" && !iHits.length && !searchArticles(laws, pq, sp.get("law") || undefined).length
         && (split = splitQuery(pq, man.synonyms, man.related))) { pq = split.pq; iHits = find(pq); }
-    const relaxed = !showTech && !iHits.length && pq.terms.length>1
+    let eased: ReturnType<typeof relaxQuery> = null;
+    if (!showTech && field !== "number" && !iHits.length && !searchArticles(laws, pq, sp.get("law") || undefined).length) {
+      const vocab = new Set([...man.synonyms.flat(), ...Object.keys(man.related || {})].map(norm));
+      const total = (x: ParsedQuery) => searchInterps(candidates, x, filter).length + searchArticles(laws, x, sp.get("law") || undefined).length;
+      if ((eased = relaxQuery(pq, total, w => vocab.has(w)))) { pq = eased.pq; iHits = find(pq); }
+    }
+    const relaxed = !showTech && !eased && !iHits.length && pq.terms.length>1
       ? pq.terms.map(g=>({term:g[0], count:groupListings(searchInterps(candidates,parseQuery(g[0],man.synonyms,man.law_names,man.law_aliases,man.related),filter)).length})).filter(x=>x.count>0) : [];
     const aHits = (field || sp.get("source") || sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
-      searchArticles(laws, pq, sp.get("law") || undefined);
+      searchArticles(laws, pq, sp.get("law") || undefined, county);
     const tHits = !showTech ? [] : searchTech(tech, pq, { agency: sp.get("agency") || undefined, topic: sp.get("ttopic") || undefined });
     const byDate = <T,>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => (get(b) || "").localeCompare(get(a) || ""));
     const bySc = <T extends { score: number },>(arr: T[], get: (x: T) => string | null) => [...arr].sort((a, b) => b.score - a.score || (get(b) || "").localeCompare(get(a) || ""));
     return {
-      pq, man, cited, relaxed, split,
+      pq, man, cited, relaxed, split, eased,
       interps: sort === "seen" ? byDate(iHits, x=>x.r.seen || null) : sort === "date" || !q ? byDate(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)) : bySc(iHits, (x) => x.r.d || (x.r.yh ? `${x.r.yh}-00` : null)),
       arts: bySc(aHits, (x) => x.a.law.md),
       tech: sort === "date" || !q ? byDate(tHits, (x) => x.r.d) : bySc(tHits, (x) => x.r.d),
     };
-  }, [d.data, q, sp, tab, sort]);
+  }, [d.data, q, sp, tab, sort, county]);
 
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data || !res) return <Loading what="搜尋索引" />;
@@ -128,6 +138,9 @@ export default function SearchPage() {
     </div>}
     {!showTech && res.split ? <p className="small">沒有資料完整包含「{q}」，已拆成主題詞查詢。{res.split.ignored.length>0 && <>「{res.split.ignored.join("」「")}」未納入比對。</>}</p>
       : !showTech && questionWords(q).length>0 && <p className="small">已將提問拆成主題詞，請核對原文及個案條件。</p>}
+    {!showTech && res.eased && <div className="callout" role="status">沒有資料同時提到所有的詞。以下是只查「{res.eased.kept.join("」「")}」的結果，沒有比對「{res.eased.dropped.join("」「")}」。
+      {res.eased.options.length>0 && <div className="chips">{res.eased.options.map(x=><button key={x.word} className="chip" onClick={()=>set("q",x.word)}>改查 {x.word}（{x.count} 筆）</button>)}</div>}</div>}
+    {!showTech && TXG_TOWNS.test(q) && <p className="callout info">{q.match(TXG_TOWNS)![0].replace(/區$/, "")}區屬臺中市。函釋很少寫到鄉鎮名稱，請查<Link to="/laws?county=臺中市">臺中市規定</Link>，或到<Link to="/overlay">地籍套繪</Link>找地段地號。</p>}
     {!showTech && suggested.length>0 && <div className="chips research-tools"><strong>相關爭點</strong>{suggested.map(({p})=>
       <Link className="chip" to={p.url} key={p.label}>{p.label}</Link>)}</div>}
     {showInterp && res.relaxed.length>0 && <div className="callout">沒有同時符合所有主題的函釋，以下可放寬為單一主題查詢。

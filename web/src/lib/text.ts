@@ -53,6 +53,17 @@ export function cnToInt(s: string): number | null {
   return total + num;
 }
 
+/** 1 至 9999 的國字寫法，供比對條文。 */
+export function intToCn(n: number): string {
+  if (!Number.isInteger(n) || n < 1 || n > 9999) return String(n);
+  let out = "", gap = false;
+  [1000, 100, 10, 1].forEach((unit, i) => {
+    const d = Math.floor(n / unit) % 10;
+    if (d) { out += (gap && out ? "零" : "") + CN[d] + (["千", "百", "十"][i] || ""); gap = false; } else gap = true;
+  });
+  return out.replace(/^一十/, "十");
+}
+
 /** Parse "第8條之1" / "第 8-1 條" / "8-1" -> "8-1" */
 export function articleKey(q: string): string | null {
   const s = q.normalize("NFKC").replace(/\s/g, "");

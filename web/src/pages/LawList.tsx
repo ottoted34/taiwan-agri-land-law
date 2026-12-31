@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { getLaws, getManifest } from "../lib/data";
 import { CountySelect, countyInfo, LocalTag } from "../components/county";
+import { useShelf } from "../lib/library";
 import { roc } from "../lib/text";
 import { ErrorBox, Loading, TypeTag, useAsync } from "../components/ui";
 import type { LawIdx } from "../lib/types";
@@ -11,10 +12,11 @@ const STATUS: Record<string, string> = { current: "現行", abolished: "已廢�
 export default function LawList() {
   const d = useAsync(() => Promise.all([getLaws(), getManifest()]), []);
   const [sp, setSp] = useSearchParams();
+  const { county: preferred = "" } = useShelf();
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading />;
   const [laws, man] = d.data;
-  const county = sp.get("county") || "";
+  const county = sp.get("county") ?? preferred;
   const ci = countyInfo(man, county);
   const national = laws.filter((l) => !l.cty);
   const local = laws.filter((l) => county && l.cty === county);
@@ -29,7 +31,7 @@ export default function LawList() {
     <p className="muted small">法律及命令以全國法規資料庫開放資料為主要來源；農地相關行政規則（審查要點等）取自農業部農村發展及水土保持署農地及農舍法規檢索系統。
       地方規定依縣市分開收錄，請選擇縣市查看；地方規定只適用於該縣市。</p>
     <div className="card row" style={{ marginBottom: 16 }}><strong>縣市地方規定</strong>
-      <CountySelect man={man} value={county} onChange={(v) => setSp(v ? { county: v } : {}, { replace: true })} />
+      <CountySelect man={man} value={county} onChange={(v) => setSp({ county: v }, { replace: true })} />
       {county && !ci.checked && <span className="small"><strong>{county}：尚未查核</strong>。本站尚未收錄{county}之地方規定，請至該縣市法規查詢系統查詢，或 <Link to="/sources#local">提供地方規定</Link>。</span>}
       {county && ci.checked && <span className="small muted">已收錄 {ci.laws} 部{ci.law_system && <>，來源：<a href={ci.law_system} target="_blank" rel="noopener noreferrer">{county}法規查詢系統 ↗</a></>}。收錄範圍為經管理者審核之農地相關規定，未收錄不代表不存在。</span>}
     </div>
@@ -41,7 +43,7 @@ export default function LawList() {
           <td><Link to={`/law/${l.id}`}>{l.n}</Link> {l.cty && <LocalTag county={l.cty} />}</td>
           <td><TypeTag kind={l.lv === "行政規則" ? "rule" : "law"} /> <span className="small">{l.lv}</span></td>
           <td>{roc(l.md)}</td><td>{STATUS[l.st] || l.st}</td><td>{l.a.length}</td>
-          <td className="small">{l.tp.map((t) => TOPIC[t] || t).join("、")}</td></tr>)}</tbody>
+          <td className="small">{l.tp.map((t) => TOPIC[t] || man.topics.legal_topics[t]?.label).filter(Boolean).join("、")}</td></tr>)}</tbody>
       </table></div>
     </section>)}
   </>;
