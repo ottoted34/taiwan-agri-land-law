@@ -132,3 +132,19 @@ def test_archive_rotation():
     assert all(len(w) <= 10 for w in windows)
     assert sorted(p for w in windows for p in w) == list(range(4, 175))
     assert not archive_window(3, 3, date.today())
+
+
+def test_technical_rows_with_personal_contacts_are_skipped():
+    from agrilaw.collectors.datamoa import has_personal_contact
+    for answer in ("可洽測試先生0900-000-000", "請電0900000000", "可向（08）000-0000測試小姐購買", "洽農友 test@example.com"):
+        assert has_personal_contact({"問題": "哪裡買種苗", "解答": answer}), answer
+    for answer in ("請洽本場 08-000-0000 轉分機", "農企字第0930101827號函", "內容說明"):
+        assert not has_personal_contact({"問題": "栽培管理", "解答": answer, "網址": "https://example.gov.tw/0900000000"}), answer
+
+
+def test_stored_technical_records_have_no_personal_contacts():
+    import json
+    from agrilaw import paths
+    from agrilaw.collectors.datamoa import has_personal_contact
+    bad = [p.name for p in paths.TECH.glob("*.json") if has_personal_contact(json.loads(p.read_text())["raw"])]
+    assert bad == []
