@@ -27,5 +27,9 @@ def test_changed_law_or_letter_marks_question(stored):
     result = {x["id"]: x["stale"] for x in faq(laws, interps)["items"]}
     assert any("第14條文字已變動" in s for s in result["cert-validity"])
     assert any("itp-761665e593" in s for s in result["cert-temple"])
+    changed = copy.deepcopy(next(r for r in stored[1] if r["id"] == "itp-761665e593"))
+    changed["validity"]["status"] = "ceased"
+    temple = next(x for x in faq(stored[0], [*interps, changed])["items"] if x["id"] == "cert-temple")
+    assert any("效力資訊已變動" in s for s in temple["stale"]) and temple["letters"][0]["v"] == "ceased"
     law["modified_date"] = "2030-01-01"
     assert all(x["stale"] for x in faq(laws, interps)["items"] if any(t.get("law") == "M0020015" for t in x["quotes"]))

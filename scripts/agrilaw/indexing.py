@@ -244,6 +244,8 @@ def faq(laws: list[dict], interps: list[dict]) -> dict:
             if not r or flat(text) not in flat(r.get("content")):
                 stale.append(f"函釋 {letter_id} 文字已變動")
                 continue
+            if r["validity"]["status"] != "no_known_cessation" or r.get("source_missing_since"):
+                stale.append(f"引用的函釋 {r['docno']} 效力資訊已變動")
             letters.append({"id": letter_id, "no": r["docno"], "d": r.get("date"), "v": r["validity"]["status"], "text": text, "about": about})
         items.append({**{k: x[k] for k in ("id", "group", "q", "point", "search")}, "link": x.get("link"),
                       "quotes": quotes, "letters": letters, "stale": sorted(set(stale))})
