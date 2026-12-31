@@ -2,7 +2,7 @@ import { memo, useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CaseBar, Choice, FileButton, Memory, Notice, Text, type Message } from "../components/Tool";
 import { download, today } from "../lib/caseFile";
-import { amountOf, checkRows, landKey, rejectLetter, rejectReasons, reliefDates, sampleIds, COLUMNS, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, ready, totals, UNITS, type DisasterCase, type Row, type Unit } from "../lib/disaster";
+import { amountOf, checkRows, landKey, rejectLetter, rejectReasons, reliefDates, sampleIds, COLUMNS, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, MAX_ROWS, merge, newRow, parseTable, ready, totals, UNITS, type DisasterCase, type Row, type Unit } from "../lib/disaster";
 import { validDate } from "../lib/days";
 import { cnDate, letterDocx } from "../lib/gov";
 import { CopyButton, ExtLink } from "../components/ui";
@@ -86,7 +86,7 @@ export default function Disaster() {
           if (/\.xls$/i.test(f.name)) throw new Error("舊版 .xls 請先另存為 .xlsx");
           take(/\.xlsx$/i.test(f.name) ? readXlsx(new Uint8Array(await f.arrayBuffer())) : parseTable(await f.text()));
         })} /><button className="btn ghost small" onClick={() => download("申報清冊範本.xlsx", new Uint8Array(writeXlsx([HEAD], "申報清冊")), XLSX)}>下載空白範本</button>
-          <button className="btn ghost small" onClick={() => patch({ rows: [...c.rows, newRow(c.rows)] })}>＋ 手動新增一筆</button></div>
+          <button className="btn ghost small" onClick={() => void attempt(() => { if (c.rows.length >= MAX_ROWS) throw new Error(`最多 ${MAX_ROWS.toLocaleString("zh-TW")} 筆，請依村里分檔`); patch({ rows: [...c.rows, newRow(c.rows)] }); })}>＋ 手動新增一筆</button></div>
         <details><summary>從 Excel 複製貼上</summary><label htmlFor="d-paste">連同欄名一起貼上</label><textarea id="d-paste" rows={4} value={paste} onChange={e => setPaste(e.target.value)} /><button className="btn small" disabled={!paste.trim()} onClick={() => void attempt(() => { take(parseTable(paste)); setPaste(""); })}>匯入貼上的內容</button></details></section>
       <h2>三、勘查清單（{c.rows.length} 筆）</h2>
       <div className="chips" role="group" aria-label="篩選">{[["", `全部 ${c.rows.length}`], ["issue", `待查 ${issues.size}`], ["todo", `未勘查 ${c.rows.filter(r => !r.visited).length}`], ["sample", `抽樣 ${picked.size}`]].map(([k, n]) => <button key={k} className="chip" aria-pressed={filter === k} onClick={() => { setFilter(k); setLimit(SIZE); }}>{n}</button>)}</div>

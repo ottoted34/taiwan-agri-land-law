@@ -3,7 +3,7 @@ import ListTool, { Table } from "../components/ListTool";
 import { Choice, Notice, Text, type Message } from "../components/Tool";
 import { ExtLink } from "../components/ui";
 import { CENSUS, censusTotals, checkCensus, loadBase, pctText, type Base } from "../lib/census";
-import { clean, micro } from "../lib/disaster";
+import { clean, declaredTotals, micro } from "../lib/disaster";
 import { COUNTIES } from "../lib/landsearch";
 import { useShelf } from "../lib/library";
 import { blankRow, emptyList, ha, type Cell, type ListCase } from "../lib/listcase";
@@ -17,7 +17,7 @@ function sample(): ListCase {
 export default function Census() {
   const disaster = disasterStore.use(), { county: mine = "" } = useShelf();
   const [county, setCounty] = useState(mine), [town, setTown] = useState(""), [base, setBase] = useState<{ year: string; name: string; rows: Base[] } | null>(null), [msg, setMsg] = useState<Message>({ text: "" }), [busy, setBusy] = useState(false);
-  const damaged = useMemo(() => { const m = new Map<string, bigint>(); for (const r of disaster.rows) { const k = clean(r.village) + "|" + clean(r.found || r.crop); m.set(k, (m.get(k) || 0n) + (micro(r.declared) || 0n)); } return m; }, [disaster]);
+  const damaged = useMemo(() => declaredTotals(disaster.rows), [disaster]);
   const check = useCallback((x: ListCase) => {
     const out = checkCensus(x);
     for (const r of x.rows) { const d = damaged.get(clean(r.village) + "|" + clean(r.crop)), p = micro(r.planted); if (d && p !== null && d > p * 10_000n) out.set(r.id, [...(out.get(r.id) || []), `災害申報 ${ha(Number(d) / 1e10)} 公頃，大於農情種植面積`]); }

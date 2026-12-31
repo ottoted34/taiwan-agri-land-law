@@ -29,14 +29,14 @@ it("租約期滿依清理要點第 4 至 8 點判斷", () => {
   const T = "2027-01-20", both = { lApply: "收回自耕", tApply: "續訂租約", farming: "是", self: "是", income: "否", livelihood: "否" };
   const say = (p: Cell, day = T) => { const d = decide(lease(p), day); return [d.result, d.cite]; };
   expect(say({ ...both, self: "否" })).toEqual(["准承租人續訂租約", "清理要點第4點第1款"]);
-  expect(say({ ...both, income: "是" })[0]).toBe("准承租人續訂租約");
+  expect(say({ ...both, income: "是", expand: "否" })[0]).toBe("准承租人續訂租約");
   expect(say({ ...both, livelihood: "是" })).toEqual(["依申請由耕地租佃委員會調處", "清理要點第4點第2款"]);
   expect(say({ ...both, income: "是", expand: "是" })[1]).toBe("清理要點第4點第3款");
   expect(say({ ...both, income: "是", expand: "是", livelihood: "是" })[0]).toBe("准承租人續訂租約");
   expect(say(both)).toEqual(["准出租人收回自耕", "清理要點第4點第4款"]);
-  expect(say({ tApply: "續訂租約", farming: "是" })[1]).toBe("清理要點第5點");
-  expect(say({ lApply: "收回自耕", self: "是" })[1]).toBe("清理要點第6點第1款");
-  expect(say({ lApply: "收回自耕", self: "否" })[1]).toBe("清理要點第6點第2款");
+  expect(say({ lApply: "未申請", tApply: "續訂租約", farming: "是" })[1]).toBe("清理要點第5點");
+  expect(say({ lApply: "收回自耕", tApply: "未申請", self: "是" })[1]).toBe("清理要點第6點第1款");
+  expect(say({ lApply: "收回自耕", tApply: "未申請", self: "否" })[1]).toBe("清理要點第6點第2款");
   expect(say({ lApply: "收回自耕", tApply: "續訂租約", farming: "是", natural: "否" })[0]).toContain("不得收回自耕");
   expect(say({ lApply: "未申請", tApply: "未申請" }, "2027-02-16")[0]).toBe("逕為辦理租約註銷登記");
 });
@@ -49,7 +49,7 @@ it("事實不足、期間未到或未滿時不下結論", () => {
   expect(decide(lease({ lApply: "未申請", tApply: "未申請" }), "2027-02-16", "2027-02-20").tone).toBe("wait");
 });
 it("租約公文、地租與補償", () => {
-  const c = { ...emptyList(LEASE), rows: [] }, l = leaseLetters(c, lease({ tApply: "續訂租約", farming: "是" }), "2027-01-20");
+  const c = { ...emptyList(LEASE), rows: [] }, l = leaseLetters(c, lease({ lApply: "未申請", tApply: "續訂租約", farming: "是" }), "2027-01-20");
   expect(l.map(x => x[0])).toEqual(["通知他方表示意見", "審查結果簽稿"]); expect(l[1][1]).toContain("「耕地三七五租約清理要點」第5點規定，擬准續訂租約");
   expect(leaseLetters(c, lease({}), "2027-01-20")[0][1]).toContain("116年1月1日起至116年2月15日止");
   expect(rentCap("10000")).toEqual({ cap: 3750, free: false }); expect(rentCap("10000", "29")!.free).toBe(true); expect(rentCap("10000", "30")!.free).toBe(false);
@@ -68,7 +68,7 @@ it("同時有編號與租約字號時，採用欄名完全相同的那一欄", (
   expect(readList(LEASE, [["編號", "段別", "地號", "租期迄日"], ["1", "測試段", "1", "1151231"]], []).rows[0].no).toBe("1");
 });
 it("受理前已填申請情形者先顯示判斷，並註明起始日", () => {
-  const d = decide(lease({ tApply: "續訂租約", farming: "是" }), "2026-12-31");
+  const d = decide(lease({ lApply: "未申請", tApply: "續訂租約", farming: "是" }), "2026-12-31");
   expect(d.result).toBe("准續訂租約"); expect(d.todo[0]).toContain("116年1月1日起受理");
 });
 it("轉作申報：四個月、跨年度、次數、重疊、契作主體", () => {

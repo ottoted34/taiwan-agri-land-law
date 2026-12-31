@@ -2,10 +2,11 @@ import { expect, it } from "vitest";
 import { checkPlan, PLAN } from "./cropplan";
 import { CENSUS, censusTotals } from "./census";
 import { addDays, monthsEnd, validDate } from "./days";
-import { checkRows, emptyDisaster, mapRows, newRow, parseTable, sampleIds } from "./disaster";
+import { checkRows, declaredTotals, emptyDisaster, mapRows, newRow, parseTable, sampleIds } from "./disaster";
 import { advise, letterDocx, parcels } from "./gov";
-import { checkLeases, LEASE, leaseLetters } from "./lease";
-import { blankRow, emptyList, readList, type Cell } from "./listcase";
+import { authority } from "./taichung";
+import { checkLeases, decide, LEASE, leaseLetters } from "./lease";
+import { addRow, blankRow, emptyList, readList, type Cell } from "./listcase";
 import { conflicts, drafts, emptyPermit, newMachine, type PermitCase } from "./permit";
 import { emptyWork, openWork, packWork, workDrafts, type WorkCase } from "./worksheets";
 import { strFromU8, unzipSync } from "fflate";
@@ -82,4 +83,28 @@ it("災害與租約清冊重複匯入會提醒", () => {
   expect(checkRows({ ...emptyDisaster(), rows: [{ ...a, id: "r1" }, { ...a, id: "r2", landNo: "0001" }] }).get("r2")!.join()).toContain("重複");
   expect([...checkRows({ ...emptyDisaster(), rows: [{ ...a, id: "r1", conflict: "r2" }, { ...a, id: "r2", conflict: "r1" }] }).values()].flat().join()).not.toContain("重複申報");
   const l: Cell = { ...blankRow(LEASE, []), no: "1", section: "測試段", landNo: "1", end: "2026-12-31" }; expect(checkLeases({ ...emptyList(LEASE), rows: [{ ...l, id: "r1" }, { ...l, id: "r2" }] }, "2027-01-20").get("r1")!.join()).toContain("重複匯入");
+});
+/** 有空白欄位時若仍給出確定結論，則不論空白補上什麼，結論都不得改變。 */
+function* combos(keys: [string, string[]][]): Generator<Cell> { if (!keys.length) { yield {}; return; } const [[k, vs], ...rest] = keys; for (const more of combos(rest)) for (const v of vs) yield { [k]: v, ...more }; }
+it("租約：窮舉所有填答組合，未填的事實可能改變結論時一律待查", () => {
+  const yn = ["", "是", "否"], keys: [string, string[]][] = [["lApply", ["", "收回自耕", "未申請"]], ["tApply", ["", "續訂租約", "放棄耕作權", "未申請"]], ...["farming", "natural", "self", "income", "livelihood", "expand"].map((k): [string, string[]] => [k, yn])];
+  const base = { ...blankRow(LEASE, []), id: "r1", no: "1", section: "a", landNo: "1", end: "2026-12-31" }, bad: string[] = [];
+  for (const day of ["2027-01-20", "2027-02-20"]) { const memo = new Map<string, ReturnType<typeof decide>>(), at = (c: Cell) => { const k = keys.map(([n]) => c[n]).join(); let d = memo.get(k); if (!d) memo.set(k, d = decide({ ...base, ...c }, day)); return d; };
+    for (const c of combos(keys)) { const d = at(c); if (d.tone === "wait") continue; for (const [k, vs] of keys) if (!c[k]) for (const v of vs) if (v && at({ ...c, [k]: v }).result !== d.result) bad.push(`${day} ${JSON.stringify(c)} ${k}=${v}`); } }
+  expect(bad.slice(0, 3)).toEqual([]);
+});
+it("核定權限：窮舉組合，未填的欄位可能改變結論時不下結論", () => {
+  const keys: [string, string[]][] = [["annexItem", ["", "1-5", "1-13", "2-2", "4-3", "5-1"]], ["special", ["", "yes", "no"]], ["applied", ["", "45", "331", "500"]], ["existing", ["", "0", "390"]], ["kind", ["new", "change"]]], bad: string[] = [];
+  const at = (c: Cell) => authority({ ...emptyPermit(), county: "臺中市", ...c } as PermitCase)!;
+  for (const c of combos(keys)) { const d = at(c); if (!d.who) continue; for (const [k, vs] of keys) if (!c[k]) for (const v of vs) if (v && at({ ...c, [k]: v }).who !== d.who) bad.push(`${JSON.stringify(c)} ${k}=${v}`); }
+  expect(bad.slice(0, 3)).toEqual([]);
+});
+it("容許：權限未定或核算矛盾時不預擬同意，標不適用可解除 40% 提醒", () => {
+  const all = (p: Partial<PermitCase>): PermitCase => { const e = emptyPermit(); return { ...e, county: "臺中市", annexItem: "1-13", land: "3000", applied: "20", existing: "0", ...p, entries: e.entries.map(x => ({ ...x, verdict: "ok" })) }; };
+  expect(drafts(all({})).memo).toContain("擬辦：【待填】"); expect(drafts(all({ special: "no" })).memo).toContain("擬同意容許使用"); expect(drafts(all({ special: "yes" })).memo).toContain("擬檢送市府核定"); expect(drafts(all({ special: "no", applied: "100" })).memo).toContain("擬辦：【待填】");
+  const c = all({ annexItem: "1-1", special: "no", land: "500", applied: "300" }); expect(conflicts(c).join()).toContain("40%"); expect(conflicts({ ...c, entries: c.entries.map(e => e.id === "total" ? { ...e, verdict: "na" } : e) })).toEqual([]);
+});
+it("災害衝突版本只計一次，清單達上限不能再加", () => {
+  const a = { ...newRow([]), village: "甲里", crop: "水稻", declared: "6000" }; expect(declaredTotals([{ ...a, id: "r1", conflict: "r2" }, { ...a, id: "r2", conflict: "r1", declared: "5000" }, { ...a, id: "r3" }]).get("甲里|水稻")).toBe(12_000_000_000n);
+  const rows = Array.from({ length: 3000 }, (_, i) => ({ ...blankRow(LEASE, []), id: "r" + (i + 1) })); expect(() => addRow(LEASE, rows)).toThrow("3,000"); expect(addRow(LEASE, rows.slice(1))).toHaveLength(3000);
 });

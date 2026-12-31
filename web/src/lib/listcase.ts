@@ -14,6 +14,8 @@ export const YES_NO: [string, RegExp][] = [["是", /^(?:是|有|能|可|符合|[
 
 const nextId = (rows: Cell[]) => "r" + (Math.max(0, ...rows.map(r => Number(r.id.slice(1)) || 0)) + 1);
 export const blankRow = (spec: Spec, rows: Cell[]): Cell => ({ id: nextId(rows), ...Object.fromEntries(spec.cols.map(c => [c.key, ""])) });
+/** 手動新增與匯入、開啟案件檔採同一上限。 */
+export function addRow(spec: Spec, rows: Cell[]) { if (rows.length >= MAX) throw new Error(`最多 ${MAX.toLocaleString("zh-TW")} 筆，請分檔`); return [...rows, blankRow(spec, rows)]; }
 export const emptyList = (spec: Spec): ListCase => ({ title: "", settings: Object.fromEntries(spec.settings.map(s => [s.key, s.init || ""])), rows: [] });
 export const micro = (s: string) => s.trim() ? parseArea(s) : null;
 export const num = (s: string) => { const n = micro(s); return n === null ? null : Number(n) / 1e6; };

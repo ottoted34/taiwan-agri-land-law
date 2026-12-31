@@ -85,6 +85,17 @@ export function rejectLetter(c: DisasterCase, r: Row) {
   return [`主旨：臺端申請坐落${blank(r.section, "地段")}${blank(r.landNo, "地號")}地號「${blank(c.name, "災害名稱")}」農業天然災害現金救助案，經勘查與規定不符，如有意見請於【期限】前提出申覆，請查照。`, "說明：", "一、依據「農業天然災害救助辦法」第12條、第12條之1規定及臺端申請書辦理。",
     `二、本所於${blank(cnDate(r.visited), "勘查日期")}勘查，結果如下：`, ...(why.length ? why.map((w, i) => no(i + 1) + w + "。") : ["【不符事由】"]), "三、逾期未提出申覆者，依勘查結果層報市府辦理。"].join("\n");
 }
+/** 依村里與作物加總申報面積，衝突版本只取較大的一筆。 */
+export function declaredTotals(rows: Row[]) {
+  const out = new Map<string, bigint>(), done = new Set<string>(), byId = new Map(rows.map(r => [r.id, r]));
+  for (const r of rows) {
+    if (done.has(r.id)) continue;
+    const other = r.conflict ? byId.get(r.conflict) : undefined; if (other) done.add(other.id);
+    const a = micro(r.declared) || 0n, b = other ? micro(other.declared) || 0n : 0n, k = clean(r.village) + "|" + clean(r.found || r.crop);
+    out.set(k, (out.get(k) || 0n) + (a > b ? a : b));
+  }
+  return out;
+}
 export const ready = (c: DisasterCase) => c.verified && !!c.source.trim() && !!c.verifiedOn;
 export function amountOf(c: DisasterCase, r: Row): { amount: number | null; note: string } {
   if (!ready(c)) return { amount: null, note: "救助標準未核實，停算" };
@@ -238,6 +249,7 @@ export function merge(mine: DisasterCase, other: DisasterCase) {
     rows.push({ ...r, id, conflict: r.id });
     conflicts++;
   }
+  if (rows.length > MAX_ROWS) throw new Error(`合併後超過 ${MAX_ROWS.toLocaleString("zh-TW")} 筆，請依村里分檔`);
   return { next: { ...mine, rows }, added, same, conflicts };
 }
 

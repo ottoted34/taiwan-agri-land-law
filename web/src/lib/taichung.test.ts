@@ -35,9 +35,9 @@ it("資料不足時不替承辦決定", () => {
   expect(authority(make({ county: "其他" }))).toBeNull();
 });
 it("變更設計合計 400 平方公尺以下由公所核定，另有但書情形者待確認", () => {
-  expect(authority(make({ kind: "change", applied: "400" }))!.who).toBe("office");
-  expect(authority(make({ kind: "change", applied: "400.5" }))!.who).toBe("city");
-  expect(authority(make({ kind: "change", applied: "200", special: "yes" }))!.who).toBe("");
+  expect(authority(make({ kind: "change", existing: "0", applied: "400" }))!.who).toBe("office");
+  expect(authority(make({ kind: "change", existing: "0", applied: "400.5" }))!.who).toBe("city");
+  expect(authority(make({ kind: "change", existing: "0", applied: "200", special: "yes" }))!.who).toBe("");
 });
 it("水產依第 13 點，林業與畜牧不在授權範圍", () => {
   expect(authority(make({ annexItem: "4-3" }))).toMatchObject({ who: "office", cite: "第13點第1款第1目" });

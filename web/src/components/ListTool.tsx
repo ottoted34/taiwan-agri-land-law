@@ -4,7 +4,7 @@ import { download, today } from "../lib/caseFile";
 import { validDate } from "../lib/days";
 import { parseTable, UNITS, type Unit } from "../lib/disaster";
 import { cnDate } from "../lib/gov";
-import { blankRow, headOf, openList, packList, readList, type Cell, type Issues, type ListCase, type Spec } from "../lib/listcase";
+import { addRow, headOf, openList, packList, readList, type Cell, type Issues, type ListCase, type Spec } from "../lib/listcase";
 import { readXlsx, writeXlsx } from "../lib/xlsx";
 
 const SIZE = 30, XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -46,7 +46,7 @@ export default function ListTool({ spec, store, check, sample, summary, status, 
           if (/\.xls$/i.test(f.name)) throw new Error("舊版 .xls 請先另存為 .xlsx");
           take(/\.xlsx$/i.test(f.name) ? readXlsx(new Uint8Array(await f.arrayBuffer())) : parseTable(await f.text()));
         })} /><button className="btn ghost small" onClick={() => download(spec.title + "範本.xlsx", new Uint8Array(writeXlsx([headOf(spec)], "清冊")), XLSX)}>下載空白範本</button>
-          <button className="btn ghost small" onClick={() => patch({ rows: [...c.rows, blankRow(spec, c.rows)] })}>＋ 手動新增一筆</button></div>
+          <button className="btn ghost small" onClick={() => void attempt(() => patch({ rows: addRow(spec, c.rows) }))}>＋ 手動新增一筆</button></div>
         <details><summary>從 Excel 複製貼上</summary><label htmlFor="l-paste">連同欄名一起貼上</label><textarea id="l-paste" rows={4} value={paste} onChange={e => setPaste(e.target.value)} /><button className="btn small" disabled={!paste.trim()} onClick={() => void attempt(() => { take(parseTable(paste)); setPaste(""); })}>匯入貼上的內容</button></details></section>
       <h2>三、清單（{c.rows.length} 筆）</h2>
       <div className="row"><div className="chips" role="group" aria-label="篩選"><button className="chip" aria-pressed={!only} onClick={() => setOnly(false)}>全部 {c.rows.length}</button><button className="chip" aria-pressed={only} onClick={() => setOnly(true)}>待查 {issues.size}</button></div>

@@ -46,7 +46,7 @@ export function decide(r: Cell, today: string, deadline = ""): Decision {
 function judge(r: Cell, today: string, deadline: string): Decision {
   const w = leaseWindow(r.end);
   if (!w) return wait("先填租期屆滿日");
-  const last = deadline || w.to, open = today <= last, one = "單方申請登記，先通知他方於接到通知後 20 日內提出書面意見，逾期未提出視為同意";
+  const last = deadline || w.to, open = today <= last, one = "單方申請登記，先通知他方於接到通知後 20 日內提出書面意見，逾期未提出視為同意", later = open ? [`受理至${cnDate(last)}，期滿前他方仍可申請，請於期滿後再核定`] : [];
   if (today < w.from) return wait(`租期尚未屆滿，${cnDate(w.from)}起受理`, [], R + "第7點");
   const L = r.lApply === "收回自耕", T = r.tApply === "續訂租約";
   if (r.tApply === "放棄耕作權") return { tone: "act", result: "辦理終止租約登記", cite: `${R}第9點第2款`, todo: ["收耕作權放棄書與印鑑證明書", "核對是否本人意思表示"] };
@@ -57,15 +57,17 @@ function judge(r: Cell, today: string, deadline: string): Decision {
   }
   if (L && r.natural === "否") return T ? (r.farming === "是" ? { tone: "ok", result: "不得收回自耕，准承租人續訂", cite: `${R}第8點、第5點`, todo: [] } : wait("出租人不是自然人，不得收回自耕。請確認承租人有無繼續耕作", [], R + "第8點"))
     : wait("出租人不是自然人，不得依第 19 條收回自耕", ["書面通知承租人表示是否續租", "查有無第 17 條第 1 項情形"], R + "第8點");
+  if (T && !r.lApply) return wait("請先確認出租人有沒有申請收回", r.farming ? [] : ["查明承租人有無繼續耕作"], R + "第4點、第5點");
+  if (L && !r.tApply) return wait("請先確認承租人有沒有申請續訂", [], R + "第4點、第6點");
   if (T && !L) {
     if (!r.farming) return wait("請查明承租人有無繼續耕作", [one], R + "第5點");
-    if (r.farming === "是") return { tone: "ok", result: "准續訂租約", cite: R + "第5點", todo: [one, "收承租人自任耕作切結書"] };
+    if (r.farming === "是") return { tone: "ok", result: "准續訂租約", cite: R + "第5點", todo: [...later, one, "收承租人自任耕作切結書"] };
     return wait("承租人沒有繼續耕作，不符續訂要件", ["查明原因、期間與是否不可抗力", "確認有無轉租或第 17 條情形，並給予說明機會"], R + "第5點");
   }
   if (L && !r.natural) return wait("請確認出租人是否為自然人", [], R + "第8點");
   if (L && !T) {
     if (!r.self) return wait("請查明出租人能否自任耕作", [], R + "第6點");
-    if (r.self === "是") return { tone: "ok", result: "准予辦理終止租約登記", cite: `${R}第6點第1款`, todo: [one, "收出租人自任耕作切結書"] };
+    if (r.self === "是") return { tone: "ok", result: "准予辦理終止租約登記", cite: `${R}第6點第1款`, todo: [...later, one, "收出租人自任耕作切結書"] };
     return { tone: "act", result: "書面通知承租人 10 日內表示是否續租", cite: `${R}第6點第2款`, todo: ["表示續租且有耕作事實者，准續租約", "逾期不表示且無耕作事實者，辦理終止租約登記"] };
   }
   const missing = [[r.farming, "承租人有無繼續耕作"], [r.self, "出租人能否自任耕作"], [r.income, "出租人收益是否足以維持一家生活"], [r.livelihood, "承租人是否因收回失去家庭生活依據"]].filter(([v]) => !v).map(([, n]) => n);
@@ -73,6 +75,7 @@ function judge(r: Cell, today: string, deadline: string): Decision {
   const keep: Decision = r.farming === "是" ? { tone: "ok", result: "准承租人續訂租約", cite: `${R}第4點第1款`, todo: ["通知出租人不准收回的理由與救濟方式"] } : wait("出租人不符收回要件，但承租人沒有繼續耕作", ["查明原因與有無第 17 條情形，再送請核示"], R + "第4點");
   if (r.self === "否") return keep;
   if (r.income === "是") {
+    if (!r.expand && r.livelihood === "否") return wait("請確認是否以擴大家庭農場收回同一或鄰近地段耕地", ["這項事實會改變准否收回的結論"], R + "第4點第3款");
     if (r.expand === "是" && r.livelihood === "否") return { tone: "ok", result: "准出租人收回同一或鄰近地段耕地", cite: `${R}第4點第3款`, todo: ["依減租條例第 19 條第 3 項補償承租人後，再辦理終止登記", RECOVER] };
     return keep;
   }
@@ -102,7 +105,7 @@ export function leaseLetters(c: ListCase, r: Cell, today: string): [string, stri
   const law = "「耕地三七五減租條例」第19條、第20條及「耕地三七五租約清理要點」", w = leaseWindow(r.end), last = c.settings.deadline || w?.to || "";
   if (w && !r.lApply && !r.tApply) out.push(["受理申請通知", [`主旨：臺端就坐落${land}訂有三七五租約（${no}），租期於${cnDate(r.end)}屆滿，請於期限內提出申請，請查照。`, "說明：", `一、依據${law}第7點辦理。`, `二、受理期間自${cnDate(w.from)}起至${cnDate(last)}止。`,
     "三、承租人願繼續承租者，請申請續訂租約。出租人擬收回自耕者，請申請收回並檢附相關證明文件。", "四、雙方均未於期間內申請者，本所將逕為辦理租約註銷登記。"].join("\n")]);
-  if ((r.tApply === "續訂租約") !== (r.lApply === "收回自耕")) { const t = r.tApply === "續訂租約"; out.push(["通知他方表示意見", [`主旨：${t ? "承租人申請續訂" : "出租人申請收回並終止"}坐落${land}三七五租約（${no}），請於接到本通知後20日內以書面表示意見，請查照。`, "說明：", "一、依據「耕地三七五租約清理要點」第3點辦理。", "二、逾期未提出書面意見者，視為同意。", "三、檢附申請書影本1份。"].join("\n")]); }
+  if ((r.tApply === "續訂租約" && r.lApply === "未申請") || (r.lApply === "收回自耕" && r.tApply === "未申請")) { const t = r.tApply === "續訂租約"; out.push(["通知他方表示意見", [`主旨：${t ? "承租人申請續訂" : "出租人申請收回並終止"}坐落${land}三七五租約（${no}），請於接到本通知後20日內以書面表示意見，請查照。`, "說明：", "一、依據「耕地三七五租約清理要點」第3點辦理。", "二、逾期未提出書面意見者，視為同意。", "三、檢附申請書影本1份。"].join("\n")]); }
   if (d.tone !== "wait") out.push(["審查結果簽稿", [`主旨：有關坐落${land}三七五租約（${no}）期滿處理案，簽請核示。`, "說明：", `一、本租約於${cnDate(r.end)}屆滿。出租人${r.lApply === "收回自耕" ? "申請收回自耕" : "未申請"}，承租人${r.tApply === "續訂租約" ? "申請續訂" : r.tApply === "放棄耕作權" ? "放棄耕作權" : "未申請"}。`,
     `二、經查${[["farming", "承租人仍繼續耕作", "承租人未繼續耕作"], ["self", "出租人能自任耕作", "出租人不能自任耕作"], ["income", "出租人所有收益足以維持一家生活", "出租人所有收益不足以維持一家生活"], ["livelihood", "收回耕地將致承租人失其家庭生活依據", "收回耕地不致使承租人失其家庭生活依據"]].filter(([k]) => r[k]).map(([k, yes, not]) => r[k] === "是" ? yes : not).join("，") || "【查核情形】"}。`,
     `三、依「耕地三七五租約${d.cite.replace("清理要點", "清理要點」")}規定，擬${d.result}。`, "擬辦：【待填】"].join("\n")]);
