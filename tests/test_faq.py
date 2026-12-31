@@ -33,3 +33,15 @@ def test_changed_law_or_letter_marks_question(stored):
     assert any("效力資訊已變動" in s for s in temple["stale"]) and temple["letters"][0]["v"] == "ceased"
     law["modified_date"] = "2030-01-01"
     assert all(x["stale"] for x in faq(laws, interps)["items"] if any(t.get("law") == "M0020015" for t in x["quotes"]))
+
+
+def test_manual_review_reaches_questions_without_sync(stored, monkeypatch):
+    from agrilaw import indexing
+    letter = copy.deepcopy(next(r for r in stored[1] if r["id"] == "itp-761665e593"))
+    review = {"status": "ceased", "confirmed": True, "basis": [{"type": "manual"}]}
+    monkeypatch.setattr(indexing, "reviews", lambda _: {})
+    monkeypatch.setattr(indexing, "assign_reviews", lambda *_: {letter["id"]: review})
+    others = [r for r in stored[1] if r["id"] != letter["id"]]
+    indexing.apply_reviews([letter])
+    temple = next(x for x in faq(stored[0], [*others, letter])["items"] if x["id"] == "cert-temple")
+    assert temple["stale"] and temple["letters"][0]["v"] == "ceased"

@@ -62,7 +62,6 @@ def build() -> dict:
                           "h": [[h.get("date") or "", h.get("text", "")[:160]] for h in l.get("histories", [])],
                           "a": [[a["key"], a.get("label"), a.get("chapter"), a["text"]] for a in l["articles"]]})
     write_json(out / "search-laws.json", law_index, compact=True)
-    write_json(out / "faq.json", faq(laws, interps), compact=True)
     write_json(out / "annexes.json", facility_annexes(laws), compact=True)
 
     # ---- interpretations
@@ -72,11 +71,10 @@ def build() -> dict:
     lectures = {(r["docno"], r.get("date")): r["course"]
                 for r in (load_yaml(course_path) or {}).get("items", [])} if course_path.exists() else {}
     passages = passages_for(interps, load_yaml(paths.CONFIG / "relations/passages.yaml"))
-    checked = assign_reviews(reviews(manual_entries().get("validity")), interps)
+    checked = apply_reviews(interps)
+    write_json(out / "faq.json", faq(laws, interps), compact=True)   # 須在套用人工查核之後
     for r in interps:
-        if r["id"] in checked:
-            r["validity"] = checked[r["id"]]
-        elif (r.get("validity") or {}).get("confirmed"):
+        if r["id"] not in checked and (r.get("validity") or {}).get("confirmed"):
             raise ValueError("人工查核紀錄已移除，請重算衍生資料")
         rel = [[x["law_id"], x.get("article"), x["kind"]] for x in r.get("relations", [])]
         it_index.append({"id": r["id"], "no": r["docno"], "d": r.get("date"), "ag": r.get("agency_text") or r.get("historical_name") or "",
@@ -212,6 +210,15 @@ def facility_annexes(laws: list[dict]) -> dict:
                         for a in data["annexes"]]}
 
 
+def apply_reviews(interps: list[dict]) -> dict:
+    """以人工查核登錄覆蓋儲存的效力狀態，讓各頁與健康檢查一致。"""
+    checked = assign_reviews(reviews(manual_entries().get("validity")), interps)
+    for r in interps:
+        if r["id"] in checked:
+            r["validity"] = checked[r["id"]]
+    return checked
+
+
 def faq(laws: list[dict], interps: list[dict]) -> dict:
     """常見問題。逐字核對引文；法規再修正、引文不符或函釋效力改變時列入 stale，不中斷建置。"""
     data = load_yaml(paths.CONFIG / "faq.yaml")
@@ -312,7 +319,9 @@ def health(max_age_hours: float) -> tuple[bool, str]:
     if stale:
         bad.append(f"容許辦法附表{'、'.join(stale)}的官方檔案已更換，請重新擷取核對（scripts/tools/extract_annexes.py）")
     if law:
-        old = [f"{x['q']}（{'、'.join(x['stale'])}）" for x in faq(list(Store(paths.LAWS, cache=False).all()), list(Store(paths.INTERP, cache=False).all()))["items"] if x["stale"]]
+        letters = list(Store(paths.INTERP, cache=False).all())
+        apply_reviews(letters)
+        old = [f"{x['q']}（{'、'.join(x['stale'])}）" for x in faq(list(Store(paths.LAWS, cache=False).all()), letters)["items"] if x["stale"]]
         if old:
             bad.append("常見問題引用的規定已變動，請核對 config/faq.yaml：" + "；".join(old))
     if bad:
