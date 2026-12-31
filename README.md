@@ -1,6 +1,6 @@
-# 農地法規函釋資料庫
+# 公所農業業務工具箱
 
-**Taiwan Agricultural Land Law and Interpretation Database** · [English](README.en.md)
+協助公所農業業務查資料、辦案件的輔助網站，原名「農地法規函釋資料庫」。 [English](README.en.md)
 
 查農地能不能蓋、能不能賣、能不能免稅，要翻法規、只有 PDF 的附表，和散在各機關網站的數千份函釋，還要自己確認函釋後來有沒有停止適用。這個專案把它們放在一起，用白話就能查，並標明每筆的來源。
 
@@ -14,7 +14,7 @@
 
 ## 承辦同仁快速開始
 
-[承辦專區](https://ottoted34.github.io/taiwan-agri-land-law/#/desk) · [表件中心](https://ottoted34.github.io/taiwan-agri-land-law/#/forms) · [查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality) · [縣市比較](https://ottoted34.github.io/taiwan-agri-land-law/#/regions)
+[業務總覽](https://ottoted34.github.io/taiwan-agri-land-law/#/work) · [表件中心](https://ottoted34.github.io/taiwan-agri-land-law/#/forms) · [查核清單](https://ottoted34.github.io/taiwan-agri-land-law/#/quality) · [縣市比較](https://ottoted34.github.io/taiwan-agri-land-law/#/regions)
 
 | 要做的事 | 從這裡開始 |
 |---|---|

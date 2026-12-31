@@ -1,12 +1,34 @@
 import { monthsEnd } from "./days";
 import { clean, landKey, micro } from "./disaster";
-import { checkFormat, collector, ha, type Cell, type ListCase, type Spec } from "./listcase";
+import { checkFormat, collector, ha, num, YES_NO, type Cell, type ListCase, type Spec } from "./listcase";
 
 export const ENV = "生產環境維護";
+/** 116 年獎勵標準（元／公頃／次，一般農友、大專業農）。取自臺東縣大武鄉公所公告，主辦單位為農糧署，2026-12-31 查核。 */
+export const RATE_YEAR = "116", BONUS = 15000;
+export const RATES: { name: string; kind: string; rate: [number, number]; crops: RegExp | null }[] = [
+  { name: "硬質玉米、非基改大豆", kind: "轉（契）作", rate: [70000, 80000], crops: /硬質玉米|非基改(?:大豆|黃豆|黑豆)/ }, { name: "契作戰略作物", kind: "轉（契）作", rate: [55000, 65000], crops: /小麥|蕎麥|高粱/ },
+  { name: "牧草、青割玉米", kind: "轉（契）作", rate: [45000, 55000], crops: /牧草|青割玉米/ }, { name: "地方特色作物（基本類）", kind: "轉（契）作", rate: [35000, 45000], crops: null },
+  { name: "綠肥、景觀", kind: ENV, rate: [55000, 55000], crops: /綠肥|景觀/ }, { name: "翻耕、蓄水", kind: ENV, rate: [44000, 44000], crops: /翻耕|蓄水/ },
+];
+/** 只自動辨識公告明列的作物，其餘由承辦人選。 */
+export const classOf = (r: Cell) => r.class || RATES.find(x => x.kind === r.kind && x.crops?.test(clean(r.crop)))?.name || "";
+export function payOf(c: ListCase, r: Cell, issues: string[]): { amount: number | null; note: string } {
+  const no = (note: string) => ({ amount: null, note }), rate = RATES.find(x => x.name === classOf(r)), area = num(r.real);
+  if (c.settings.year.trim() !== RATE_YEAR) return no(`只有 ${RATE_YEAR} 年標準`);
+  if (![RATES[0].kind, ENV].includes(r.kind)) return no("這項措施不在獎勵標準表");
+  if (r.pass !== "是" || area === null) return no("勘查合格並填核定面積後試算");
+  if (!rate) return no("請選獎勵類別");
+  if (rate.kind !== r.kind) return no("獎勵類別和措施不符");
+  if (rate.rate[0] !== rate.rate[1] && !r.pro) return no("請選是否為大專業農");
+  if (issues.length) return no("先處理待查事項");
+  const each = rate.rate[r.pro === "是" ? 1 : 0] + (r.bonus === "是" && r.kind !== ENV ? BONUS : 0);
+  return { amount: Math.round(area * each), note: `${rate.name} ${each.toLocaleString("zh-TW")} 元／公頃` };
+}
+
 /** 規則依農糧署 115 年 12 月 28 日發布的 116 年申報說明整理。金額與基期年資格未取得正式規範，不在此判斷。 */
 export const PLAN: Spec = {
   id: "crop-plan", title: "轉作休耕申報檢核", intro: "匯入申報清冊，檢查耕作期間、次數、面積、契作主體與重複申報，再記錄勘查結果。",
-  need: ["section", "landNo", "kind", "area"],
+  need: ["section", "landNo", "kind", "area"], version: 2,
   settings: [{ key: "year", label: "計畫年度（民國）", init: "116" }, { key: "open", label: "申報開始日", type: "date", init: "2027-01-04" }, { key: "close", label: "申報截止日", type: "date", init: "2027-02-12" },
     { key: "contract", label: "須有登錄契作主體的作物", rows: 2, init: "硬質玉米、非基改大豆、洋蔥、青花菜" }, { key: "parties", label: "已登錄的契作主體（從農糧署名單貼上，一行一個）", rows: 3 }],
   cols: [
@@ -16,7 +38,9 @@ export const PLAN: Spec = {
     { key: "crop", name: "作物", re: /^(?:申報)?(?:作物|作物別|作物名稱)$/ }, { key: "area", name: "申報面積", re: /^申報面積$/, kind: "area" },
     { key: "from", name: "耕作起日", re: /^(?:耕作|種植)?(?:期間)?(?:起日|起始日|開始日|起)$/, kind: "date" }, { key: "to", name: "耕作迄日", re: /^(?:耕作|種植)?(?:期間)?(?:迄日|結束日|迄|止日)$/, kind: "date" },
     { key: "party", name: "契作主體", re: /^契作(?:主體|對象|單位)$/ }, { key: "visited", name: "勘查日期", re: /^勘查日期?$/, kind: "date" }, { key: "found", name: "現勘作物", re: /^(?:現勘|勘查)作物$/ },
-    { key: "real", name: "核定面積", re: /^(?:核定|勘查|實際)面積$/, kind: "area" }, { key: "pass", name: "勘查合格", re: /^(?:勘查)?(?:合格|結果)$/, kind: "pick", options: [["是", /^(?:是|合格|符合|v|○)$/i], ["否", /^(?:否|不合格|不符|x)$/i]] }, { key: "note", name: "備註", re: /^備註$/, long: true },
+    { key: "real", name: "核定面積", re: /^(?:核定|勘查|實際)面積$/, kind: "area" }, { key: "pass", name: "勘查合格", re: /^(?:勘查)?(?:合格|結果)$/, kind: "pick", options: [["是", /^(?:是|合格|符合|v|○)$/i], ["否", /^(?:否|不合格|不符|x)$/i]] }, { key: "class", name: "獎勵類別", re: /^獎勵(?:類別|項目)$/, kind: "pick", options: RATES.map((r): [string, RegExp] => [r.name, new RegExp("^" + r.name + "$")]) },
+    { key: "pro", name: "大專業農", re: /^大專業農$/, kind: "pick", options: YES_NO }, { key: "bonus", name: "二期作不種稻加碼", re: /^(?:二期作不種稻)?加碼$/, kind: "pick", options: YES_NO },
+    { key: "note", name: "備註", re: /^備註$/, long: true },
   ],
 };
 const list = (s: string) => s.split(/[\n、,，;；]+/).map(clean).filter(Boolean);

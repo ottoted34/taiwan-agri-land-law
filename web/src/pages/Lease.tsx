@@ -7,7 +7,7 @@ import { officialUrl } from "../lib/business";
 import { download, today } from "../lib/caseFile";
 import { landKey } from "../lib/disaster";
 import { cnDate, letterDocx } from "../lib/gov";
-import { checkLeases, compensation, decide, EXPIRY_DOCS, LEASE, LEASE_DOCS, leaseLetters, leaseWindow, rentCap } from "../lib/lease";
+import { checkLeases, compensation, decide, EXPIRY_DOCS, householdBalance, LEASE, LEASE_DOCS, leaseLetters, leaseWindow, LIVING, rentCap } from "../lib/lease";
 import { blankRow, emptyList, type Cell, type ListCase } from "../lib/listcase";
 import { leaseStore as store, planStore } from "../lib/toolStores";
 
@@ -18,6 +18,15 @@ function sample(): ListCase {
   const rows: Cell[] = [{ no: "虛構字第 1 號", landNo: "0012-0001", landlord: "L01", tenant: "T01", tApply: "續訂租約", lApply: "未申請", farming: "是" }, { no: "虛構字第 2 號", landNo: "0013", landlord: "L02", tenant: "T02", tApply: "續訂租約", lApply: "收回自耕", farming: "是", self: "是", income: "否", livelihood: "是" }, { no: "虛構字第 3 號", landNo: "0014", landlord: "L03", tenant: "T03" }];
   return { ...c, title: "虛構租約期滿清冊", rows: rows.map((r, i) => ({ ...blankRow(LEASE, []), ...base, ...r, id: "r" + (i + 1) })) };
 }
+const MONEY: [keyof typeof BLANK, string][] = [["self", "本人全年收入"], ["family", "配偶及同戶直系血親收入"], ["leased", "其中收回耕地的收入（審承租人時扣除）"], ["people", "計入人數"], ["month", "最低生活費（每人每月）"], ["rent", "房租"], ["medical", "醫療及生育費"], ["insurance", "勞保、健保費"], ["loss", "災害損失"]];
+const BLANK = { self: "", family: "", leased: "", people: "", month: LIVING.taichung, rent: "", medical: "", insurance: "", loss: "" };
+function Household() {
+  const [v, set] = useState(BLANK), r = householdBalance(v), touched = !!(v.self || v.people);
+  return <section className="card"><h2>收支審核試算</h2><p className="small">判斷「收益是否足以維持一家生活」。出租人、承租人分開各算一次，單位為元。採計期滿前一年，115 年底期滿者為 {LIVING.year} 年。</p>
+    <div className="area-fields">{MONEY.map(([k, n]) => <Text key={k} id={"m-" + k} label={n} decimal value={v[k]} set={x => set({ ...v, [k]: x })} />)}</div>
+    {touched && (r ? <div className={"callout" + (r.left > 0 ? " info" : "")} role="status">收入 {money(r.income)} － 支出 {money(r.spend)}（生活費 {money(r.living)}）＝ <strong>{money(r.left)} 元</strong>。{r.left > 0 ? "結餘為正，足以維持一家生活。" : r.left < 0 ? "結餘為負，不足以維持一家生活。" : "收支相等，手冊沒有寫明這種情形，請洽地政局確認。"}</div> : <p role="alert" className="area-notes"><span className="warn">請填有效數字，人數須為整數。</span></p>)}
+    <p className="small muted">算法依內政部 109 年底工作手冊格式 11 與 13。預設為 {LIVING.year} 年臺中市最低生活費，其他縣市請改數字。房租、醫療、災損須有證明，健保給付與已領救濟金不可列入。115 年底手冊如有不同，以新手冊為準。</p></section>;
+}
 function Helpers() {
   const [v, set] = useState({ harvest: "", rate: "", value: "", tax: "", improve: "", crop: "" }), put = (k: keyof typeof v) => (x: string) => set({ ...v, [k]: x });
   const rent = rentCap(v.harvest, v.rate), pay = compensation(v.value, v.tax, v.improve, v.crop);
@@ -26,6 +35,7 @@ function Helpers() {
       <div className="area-fields"><Text id="h-harvest" label="主要作物正產品全年收穫總量（公斤）" decimal value={v.harvest} set={put("harvest")} /><Text id="h-rate" label="災歉後收穫成數（%，沒有災歉免填）" decimal value={v.rate} set={put("rate")} /></div>
       {rent && <p role="status">地租上限 <strong>{money(rent.cap)} 公斤</strong>（千分之三百七十五，第 2 條）。原約定較低者，不得增加。{rent.free && <strong>收穫不及三成，應予免租（第 11 條）。</strong>}</p>}
       <p className="small">承租人因災害請求查勘時，公所租佃委員會應在三日內辦理。可和<Link to="/disaster">災害勘查</Link>一起排，但救助金和減租是兩件事，要分開記錄。</p></section>
+    <Household />
     <section className="card"><h2>終止租約的補償試算</h2><p className="small">依第 17 條第 2 項。適用於變更為非耕地使用而終止，以及依第 19 條第 2 項擴大家庭農場收回。</p>
       <div className="area-fields"><Text id="h-value" label="終止當期公告土地現值總額（元）" decimal value={v.value} set={put("value")} /><Text id="h-tax" label="土地增值稅（元）" decimal value={v.tax} set={put("tax")} /><Text id="h-improve" label="改良土地費用的未失效部分（元）" decimal value={v.improve} set={put("improve")} /><Text id="h-crop" label="尚未收穫農作物價額（元）" decimal value={v.crop} set={put("crop")} /></div>
       {v.value && (pay ? <p role="status">（現值 － 增值稅）÷ 3 ＝ {money(pay.third)} 元，合計 <strong>{money(pay.total)} 元</strong>。增值稅以稅捐機關核算為準。</p> : <p role="alert" className="area-notes"><span className="warn">請填有效數字，增值稅不可大於現值。</span></p>)}</section>

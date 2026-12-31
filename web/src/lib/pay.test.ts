@@ -1,0 +1,28 @@
+import { expect, it } from "vitest";
+import { classOf, payOf, PLAN, RATES } from "./cropplan";
+import { householdBalance } from "./lease";
+import { blankRow, emptyList, openList, packList, type Cell } from "./listcase";
+
+const c = emptyList(PLAN), row = (x: Cell): Cell => ({ ...blankRow(PLAN, []), id: "r1", kind: "轉（契）作", crop: "硬質玉米", area: "0.5", real: "0.5", pass: "是", pro: "否", ...x });
+it("116 年獎勵依核定面積試算，未勘查、類別不明或有待查事項時不算", () => {
+  expect(payOf(c, row({}), [])).toEqual({ amount: 35000, note: "硬質玉米、非基改大豆 70,000 元／公頃" });
+  expect(payOf(c, row({ pro: "是" }), []).amount).toBe(40000); expect(payOf(c, row({ bonus: "是" }), []).amount).toBe(42500);
+  expect(payOf(c, row({ kind: "生產環境維護", crop: "", class: "翻耕、蓄水", pro: "" }), []).amount).toBe(22000);
+  expect(payOf(c, row({ pro: "" }), []).amount).toBeNull(); expect(payOf(c, row({ pass: "" }), []).amount).toBeNull(); expect(payOf(c, row({}), ["x"]).amount).toBeNull(); expect(payOf(c, row({ real: "" }), []).amount).toBeNull();
+  expect(payOf(c, row({ crop: "花生" }), []).note).toContain("獎勵類別"); expect(payOf(c, row({ kind: "繳售公糧" }), []).amount).toBeNull();
+  expect(payOf({ ...c, settings: { ...c.settings, year: "117" } }, row({}), []).note).toContain("116 年");
+  expect(payOf(c, row({ class: "綠肥、景觀" }), []).note).toContain("不符");
+});
+it("只自動辨識公告明列的作物，其餘請承辦人選", () => {
+  expect(classOf(row({ crop: "非基改大豆" }))).toBe("硬質玉米、非基改大豆"); expect(classOf(row({ crop: "基改大豆" }))).toBe(""); expect(classOf(row({ crop: "青割玉米" }))).toBe("牧草、青割玉米"); expect(classOf(row({ crop: "蕎麥" }))).toBe("契作戰略作物"); expect(classOf(row({ crop: "南瓜" }))).toBe("");
+  expect(RATES.map(r => r.name)).toHaveLength(6);
+});
+it("舊版轉作案件檔可以開啟", () => {
+  const x = { ...c, rows: [blankRow(PLAN, [])] }, old = JSON.parse(packList(PLAN, x)); old.version = 1; for (const k of ["class", "pro", "bonus"]) delete old.case.rows[0][k];
+  expect(openList(PLAN, JSON.stringify(old))).toEqual(x);
+});
+it("租約收支：收入減生活費用，欄位有誤時不算", () => {
+  const v = { self: "300000", family: "0", leased: "", people: "2", month: "16077", rent: "", medical: "", insurance: "20000", loss: "" };
+  expect(householdBalance(v)).toEqual({ income: 300000, living: 385848, spend: 405848, left: -105848 });
+  expect(householdBalance({ ...v, self: "500000", leased: "50000" })!.left).toBe(44152); expect(householdBalance({ ...v, people: "" })).toBeNull(); expect(householdBalance({ ...v, people: "1.5" })).toBeNull(); expect(householdBalance({ ...v, self: "x" })).toBeNull();
+});

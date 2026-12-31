@@ -126,6 +126,15 @@ export function compensation(value: string, tax: string, improve: string, crop: 
   const third = Math.round((v - t) / 3);
   return { third, total: third + i + c };
 }
+/** 114 年度臺中市最低生活費，每人每月（衛生福利部低收入戶類別條件一覽表，2026-12-31 查核）。期滿前一年為採計年度。 */
+export const LIVING = { year: "114", taichung: "16077" };
+/** 收支審核，依內政部 109 年底工作手冊格式 11、13。結餘為正表示足以維持一家生活。 */
+export function householdBalance(v: Record<"self" | "family" | "leased" | "people" | "month" | "rent" | "medical" | "insurance" | "loss", string>) {
+  const n = (s: string) => s.trim() ? num(s) : 0, people = num(v.people), month = num(v.month), parts = [v.self, v.family, v.leased, v.rent, v.medical, v.insurance, v.loss].map(n);
+  if (!people || !Number.isInteger(people) || !month || parts.some(x => x === null)) return null;
+  const [self, family, leased, ...extra] = parts as number[], income = self + family - leased, living = people * month * 12, spend = living + extra.reduce((a, b) => a + b, 0);
+  return { income, living, spend, left: income - spend };
+}
 /** 期滿申請的應附文件，取自內政部 109 年底處理工作手冊。115 年底的手冊尚未取得，年度與份數須另行核對。 */
 export const EXPIRY_DOCS: [string, string[]][] = [
   ["出租人申請收回自耕", ["收回耕地自耕申請書 2 份", "原租約書正本", "出租人自任耕作切結書", "身分證正本（核對後退還，留存影本）", "承租人也申請續訂、需要審核收支時，另附：期滿前一年年底的全戶戶口名簿、全年生活費支出明細表、綜合所得稅各類所得資料清單"]],

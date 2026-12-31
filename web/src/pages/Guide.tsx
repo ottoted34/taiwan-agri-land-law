@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 export default function Guide() {
   return <article style={{ maxWidth: 860 }}>
     <h1>使用說明</h1>
-    <p><Link to="/desk">承辦操作手冊、新人訓練及離線下載</Link>　<Link to="/forms">表件中心</Link></p>
+    <p><Link to="/desk">操作手冊、新人訓練及離線下載</Link>　<Link to="/forms">表件中心</Link></p>
     <section className="card" style={{ marginBottom: 14 }}>
       <h2>辦案件用的工具</h2>
       <p>不確定從哪裡開始，先到<Link to="/work">業務總覽</Link>選自己承辦的業務。每個工具都有「載入虛構範例」，可以先看填好的樣子。</p>

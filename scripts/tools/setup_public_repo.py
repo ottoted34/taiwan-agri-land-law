@@ -52,7 +52,7 @@ def main():
     apply = args.apply
     repo = api()
     patch = {k: v for k, v in {
-        "description": "農地法規函釋資料庫｜農業使用認定、農業設施容許、原文查核、地方表件與離線檢索。非官方開源專案。",
+        "description": "公所農業業務工具箱｜農業使用認定、農業設施容許、原文查核、地方表件與離線檢索。非官方開源專案。",
         "homepage": "https://ottoted34.github.io/taiwan-agri-land-law/", "has_discussions": True,
     }.items() if not repo.get(k)}
     changes = []

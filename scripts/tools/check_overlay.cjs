@@ -12,7 +12,7 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   const errs=[],reqs=[];let unload=0;p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   p.on('dialog',d=>{if(d.type()==='beforeunload')unload++;return d.accept();});
   await p.goto(site+'#/permit/plan');await p.locator('main').getByRole('link',{name:'地籍套繪量測'}).click();
-  await p.goto(site+'#/desk');await p.getByRole('link',{name:/地籍套繪量測/}).click();await p.getByRole('heading',{level:1,name:'地籍套繪量測'}).waitFor();
+  await p.goto(site+'#/overlay');await p.getByRole('heading',{level:1,name:'地籍套繪量測'}).waitFor();
   p.on('request',r=>reqs.push(r.method()+' '+r.url()));
   const id=s=>p.locator(`[id="${s}"]`),btn=(n,o={})=>p.getByRole('button',{name:n,...o});
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');

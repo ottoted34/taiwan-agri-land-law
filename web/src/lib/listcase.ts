@@ -8,7 +8,7 @@ export type ListCase = { title: string; settings: Cell; rows: Cell[] };
 /** area 一律以公頃保存。pick 的 options 為「存的值、可辨識的寫法」。 */
 export type Col = { key: string; name: string; re: RegExp; kind?: "area" | "date" | "num" | "pick"; options?: [string, RegExp][]; long?: boolean };
 export type Setting = { key: string; label: string; type?: "date"; rows?: number; placeholder?: string; init?: string };
-export type Spec = { id: string; title: string; intro: string; cols: Col[]; need: string[]; settings: Setting[] };
+export type Spec = { id: string; title: string; intro: string; cols: Col[]; need: string[]; settings: Setting[]; /** 新增欄位時遞增，舊檔缺少的欄位補空白。 */ version?: number };
 export const MAX = 3000;
 export const YES_NO: [string, RegExp][] = [["是", /^(?:是|有|能|可|符合|[vyo1○✓✔]|yes)$/i], ["否", /^(?:否|無|不能|不可|不符|[xn0✕✗]|no)$/i]];
 
@@ -68,7 +68,8 @@ export function readList(spec: Spec, table: string[][], existing: Cell[], chosen
 }
 /** 匯出欄名標明單位，可再匯入。 */
 export const headOf = (spec: Spec) => spec.cols.map(c => c.name + (c.kind === "area" ? "（公頃）" : ""));
-const fileOf = (spec: Spec) => ({ format: "agri-" + spec.id, version: 1, maxRows: MAX, model: { ...emptyList(spec), rows: [blankRow(spec, [])] } as ListCase });
+const fileOf = (spec: Spec) => ({ format: "agri-" + spec.id, version: spec.version || 1, maxRows: MAX,
+  upgrade: Object.fromEntries(Array.from({ length: (spec.version || 1) - 1 }, (_, i) => [i + 1, (old: Record<string, unknown>) => ({ ...old, settings: { ...emptyList(spec).settings, ...old.settings as object }, rows: Array.isArray(old.rows) ? old.rows.map(r => ({ ...blankRow(spec, []), ...r })) : old.rows })])), model: { ...emptyList(spec), rows: [blankRow(spec, [])] } as ListCase });
 export const packList = (spec: Spec, c: ListCase) => packCase(c, fileOf(spec));
 export function openList(spec: Spec, text: string) {
   const c = openCase(text, fileOf(spec));

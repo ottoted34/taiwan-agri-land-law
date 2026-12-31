@@ -1,4 +1,6 @@
-# Taiwan Agricultural Land Law and Interpretation Database
+# Township Agriculture Toolkit (Taiwan)
+
+Formerly "Taiwan Agricultural Land Law and Interpretation Database". A helper site for township agriculture staff.
 
 [繁體中文](README.md) · [Website](https://ottoted34.github.io/taiwan-agri-land-law/) · [JSON API](https://ottoted34.github.io/taiwan-agri-land-law/data/api/v1/index.json) · [Downloads](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)
 

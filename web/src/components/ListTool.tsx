@@ -12,7 +12,7 @@ export type ListStore = { get: () => ListCase; set: (c: ListCase) => void; clear
 type Props = {
   spec: Spec; store: ListStore; check: (c: ListCase) => Issues; sample: () => ListCase; summary: (r: Cell) => string;
   /** 每筆的狀態標示、匯出加欄、展開後的說明，以及清單上下方的區塊。 */
-  status?: (r: Cell) => ReactNode; extra?: [string, (r: Cell) => string][]; detail?: (r: Cell) => ReactNode; top?: ReactNode; bottom?: (c: ListCase) => ReactNode; /** 清單上方的整批操作，不列印。 */ actions?: (c: ListCase) => ReactNode; printCols: string[]; hint?: string;
+  status?: (r: Cell) => ReactNode; extra?: [string, (r: Cell, issues: string[]) => string][]; detail?: (r: Cell, issues: string[]) => ReactNode; top?: ReactNode; bottom?: (c: ListCase, issues: Issues) => ReactNode; /** 清單上方的整批操作，不列印。 */ actions?: (c: ListCase) => ReactNode; printCols: string[]; hint?: string;
 };
 const isDate = (v: string) => !v || validDate(v);
 export default function ListTool({ spec, store, check, sample, summary, status, extra = [], detail, top, bottom, actions, printCols, hint }: Props) {
@@ -26,7 +26,7 @@ export default function ListTool({ spec, store, check, sample, summary, status, 
     patch({ rows: [...old, ...m.rows] });
     setMsg({ text: `已匯入 ${m.rows.length} 筆，面積以公頃計。${m.skipped ? `略過 ${m.skipped} 列合計或空白資料。` : ""}${m.bad.length ? `第 ${m.bad.slice(0, 10).join("、")} 列有無法辨識的內容，請核對。` : ""}${m.ignored.length ? `未採用的欄位：${m.ignored.join("、")}。` : ""}` });
   };
-  const list = (rows: Cell[]) => [[...headOf(spec), ...extra.map(e => e[0]), "待查事項"], ...rows.map(r => [...spec.cols.map(x => r[x.key]), ...extra.map(e => e[1](r)), (issues.get(r.id) || []).join("；")])];
+  const list = (rows: Cell[]) => [[...headOf(spec), ...extra.map(e => e[0]), "待查事項"], ...rows.map(r => [...spec.cols.map(x => r[x.key]), ...extra.map(e => e[1](r, issues.get(r.id) || [])), (issues.get(r.id) || []).join("；")])];
   const key = q.trim(), shown = c.rows.filter(r => (!only || issues.has(r.id)) && (!key || spec.cols.some(x => r[x.key].includes(key))));
   const cols = printCols.map(k => spec.cols.find(x => x.key === k)!);
   return <>
@@ -54,16 +54,16 @@ export default function ListTool({ spec, store, check, sample, summary, status, 
       {actions?.(slow)}
       {!shown.length && <p className="muted">沒有符合的資料。</p>}
       {shown.slice(0, limit).map(r => { const bad = issues.get(r.id) || []; return <details className="card disaster-row" key={r.id}><summary><strong>{summary(r)}</strong>　{status?.(r)}{bad.length > 0 && <span className="tag warn">待查 {bad.length}</span>}</summary>
-        {bad.length > 0 && <ul className="small">{bad.map(m => <li key={m}>{m}</li>)}</ul>}{detail?.(r)}
+        {bad.length > 0 && <ul className="small">{bad.map(m => <li key={m}>{m}</li>)}</ul>}{detail?.(r, bad)}
         <div className="area-fields">{spec.cols.map(x => x.kind === "pick" ? <Choice key={x.key} id={r.id + "." + x.key} label={x.name} value={r[x.key]} empty="未填" options={x.options!.map(([v]) => [v, v] as const)} set={v => patchRow(r.id, { [x.key]: v })} />
           : <Text key={x.key} id={r.id + "." + x.key} label={x.name + (x.kind === "area" ? "（公頃）" : "")} type={x.kind === "date" && isDate(r[x.key]) ? "date" : undefined} decimal={x.kind === "area" || x.kind === "num"} value={r[x.key]} set={v => patchRow(r.id, { [x.key]: v })} />)}</div>
         <div className="row"><div className="spacer" /><button className="btn ghost small" onClick={() => { if (confirm("刪除這一筆？")) patch({ rows: c.rows.filter(x => x.id !== r.id) }); }}>刪除</button></div></details>; })}
       {shown.length > limit && <button className="btn ghost" onClick={() => setLimit(limit + 100)}>再顯示 100 筆（還有 {shown.length - limit} 筆）</button>}
-      {bottom?.(slow)}
+      {bottom?.(slow, issues)}
     </div>
     <section className="area-print" aria-hidden><p className="print-title">{spec.title}</p><p>清冊　{slow.title || "—"}　　筆數　{slow.rows.length}　　列印日　{cnDate(today())}</p>
-      <table className="t"><thead><tr>{cols.map(x => <th key={x.key}>{x.name}</th>)}{extra.map(e => <th key={e[0]}>{e[0]}</th>)}<th>待查事項</th></tr></thead><tbody>{slow.rows.map(r => <tr key={r.id}>{cols.map(x => <td key={x.key}>{x.kind === "date" ? cnDate(r[x.key]) : r[x.key]}</td>)}{extra.map(e => <td key={e[0]}>{e[1](r)}</td>)}<td>{(issues.get(r.id) || []).join("；")}</td></tr>)}</tbody></table>
-      {bottom?.(slow)}<p>面積單位為公頃。本表為承辦人工作紀錄。</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p></section>
+      <table className="t"><thead><tr>{cols.map(x => <th key={x.key}>{x.name}</th>)}{extra.map(e => <th key={e[0]}>{e[0]}</th>)}<th>待查事項</th></tr></thead><tbody>{slow.rows.map(r => <tr key={r.id}>{cols.map(x => <td key={x.key}>{x.kind === "date" ? cnDate(r[x.key]) : r[x.key]}</td>)}{extra.map(e => <td key={e[0]}>{e[1](r, issues.get(r.id) || [])}</td>)}<td>{(issues.get(r.id) || []).join("；")}</td></tr>)}</tbody></table>
+      {bottom?.(slow, issues)}<p>面積單位為公頃。本表為承辦人工作紀錄。</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p></section>
   </>;
 }
 export const Table = ({ head, rows, label }: { head: string[]; rows: ReactNode[][]; label: string }) => <div className="scroll-x" tabIndex={0} role="region" aria-label={label}><table className="t"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((x, n) => <td key={n}>{x}</td>)}</tr>)}</tbody></table></div>;

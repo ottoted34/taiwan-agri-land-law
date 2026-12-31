@@ -4,8 +4,7 @@ import type { County, Manifest } from "../lib/types";
 export function CountySelect({ man, value, onChange, label = "縣市" }: { man: Manifest; value: string; onChange: (v: string) => void; label?: string }) {
   const cs = man.counties || [];
   return <label className="small">{label && <span className="sr-only">{label}</span>}
-    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
-      style={{ border: "1px solid var(--line-strong)", borderRadius: 6, padding: "3px 8px", background: "var(--surface)", color: "inherit" }}>
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
       <option value="">未選擇（僅全國性法規）</option>
       {cs.map((c) => <option key={c.name} value={c.name}>{c.name}{c.checked ? `（已收錄 ${c.laws} 部）` : "（尚未查核）"}</option>)}
     </select></label>;

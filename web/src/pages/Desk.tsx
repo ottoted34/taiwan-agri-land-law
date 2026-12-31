@@ -5,19 +5,16 @@ import { dt } from "../lib/text";
 
 const repo="https://github.com/ottoted34/taiwan-agri-land-law";
 const sections=[
-  ["案件工具","量測、審查、現勘與災害勘查。內容只在分頁內運算。",[["/work","業務總覽（18 項業務）"],["/worksheet/cert","農用證明審查工作單"],["/permit-review","容許使用審查工作單"],["/worksheet/house","農舍資格審查工作單"],["/worksheet/violation","農地違規查報工作單"],["/worksheet/inspect","設施抽查工作單"],["/area-check","設施占地比例試算"],["/overlay","地籍套繪量測"],["/survey","現勘照片紀錄"],["/disaster","天然災害勘查助手"],["/crop-plan","轉作休耕申報檢核"],["/census","農情調查彙整"],["/lease","三七五租約期滿處理"]]],
-  ["受理與查核","從事實找條文，逐項確認原函、例外和地方規定。",[["/land","農用認定"],["/permit","設施容許"],["/regions","縣市比較"],["/forms","表件中心"]]],
-  ["整理案件","以不含個資的摘要建立清單，選取依據後匯出。",[["/assist","試算與公文草稿"],["/library","收藏與匯出"],["/guide","操作說明"],["/about","共用電腦與隱私"]]],
-  ["查證與協作","查看尚缺的證據，補充可對外公開的資料。",[["/quality","查核清單"],["/sources","來源與更新"],["/afa","農糧署線索"],["/contribute","補充與勘誤"]]],
+  ["其他查詢方式",[["/disputes","實務爭點","按常見疑義找函釋"],["/facilities","按設施種類查","10 類設施的審查資料"],["/assist","用案情找法規","輸入不含個資的案情摘要"],["/remedies","裁判與訴願","函釋提到的案號"],["/updates","最近更新","近一年的法規與函釋"]]],
+  ["資料查核與補充",[["/quality","函釋查核清單","停止適用、缺日期等待查項目"],["/sources","資料來源與更新狀態","收錄範圍與同步時間"],["/afa","農糧署函釋與引文","待查原函與引用來源"],["/courses","教育訓練講義索引","按講義查文號"],["/search?type=tech","技術書目","農業改良場出版品"],["/contribute","補充與勘誤","提供公開資料或更正"]]],
 ] as const;
 export default function Desk(){
   const man=useAsync(getManifest,[]).data;
   return <>
-    <h1>機關承辦專區</h1>
-    <p>本站由社群維護。個案應以主管機關正式資料與適用時點為準。共用電腦請先開啟頁首的共用模式。</p>
-    <div className="grid cols-2">{sections.map(([title,intro,links])=><section key={title} className="card">
-      <h2>{title}</h2><p>{intro}</p>
-      <ul>{links.map(([href,label])=><li key={href}><Link to={href}>{label} →</Link></li>)}</ul>
+    <h1>其他資料</h1>
+    <p>平常辦案較少用到的查詢、資料查核與下載。</p>
+    <div className="grid cols-2">{sections.map(([title,links])=><section key={title} className="card">
+      <h2>{title}</h2><ul className="plain">{links.map(([href,label,hint])=><li key={href}><Link to={href}>{label}</Link><span className="small muted">{hint}</span></li>)}</ul>
     </section>)}</div>
     <h2>推廣與訓練</h2>
     <div className="chips">{[["overview","一頁使用說明與 QR Code"],["manual","承辦操作手冊"],["training","新人實作教材"]].map(([id,name])=>

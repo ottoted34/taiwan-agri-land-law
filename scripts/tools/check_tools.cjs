@@ -12,7 +12,7 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   const wide=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(w<=0,'寬度超出 '+w);};
   const shot=n=>p.screenshot({path:path.join(S,name+'-'+n+'.png'),fullPage:true});
   // 容許審查
-  await p.goto(site+'#/desk');await p.getByRole('link',{name:/容許使用審查工作單/}).click();await p.getByRole('heading',{level:1,name:'容許使用審查工作單'}).waitFor();
+  await p.goto(site+'#/');if(await btn('選單').isVisible())await btn('選單').click();await p.locator('#mainnav').getByRole('link',{name:'設施容許',exact:true}).click();await p.getByRole('heading',{level:1,name:'容許使用審查工作單'}).waitFor();
   assert.equal(await p.getByText('檢核項目仍依').count(),0);await btn('載入虛構範例').click();
   await p.getByText('清單占地合計 3.2 平方公尺').first().waitFor();await p.getByText('附表換算上限 60 平方公尺').first().waitFor();
   const row=n=>p.locator('.permit-row').filter({has:p.locator('.permit-name',{hasText:n})}).first();
