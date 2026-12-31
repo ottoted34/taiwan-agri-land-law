@@ -106,6 +106,12 @@ export const WORKS: Record<WorkId, Work> = {
   },
 };
 
+/** 常用縣市為臺中市時顯示。原文由 taichung.test.ts 核對。 */
+export const TXG_TIPS: Partial<Record<WorkId, [string, string]>> = {
+  cert: ["核發後於次月五日前，將證明書函送市府農業局建檔列管（抽查作業要點第 3 點）。", "TXG-GL000354"],
+  inspect: ["臺中市要點第 22 點寫限期二個月內改正，容許辦法第 33 條第 3 項寫至多三個月並得展延一次。訂期限前請先確認採用哪一個。", "TXG-GL000357"],
+  violation: ["整地案件：非山坡地且沒有土石方移入或移出者免申請。移入土方須向市府申請，不得為砂、石、磚、瓦、混凝土塊，整地後不得高於鄰近道路或溝渠（整地審查作業要點第 3、9、10 點）。", "TXG-GL000356"],
+};
 export type WorkCase = { type: string; title: string; place: string; received: string; visited: string; note: string; entries: Entry[] };
 export const emptyWork = (id: WorkId): WorkCase => ({ type: id, title: "", place: "", received: "", visited: "", note: "", entries: WORKS[id].items.map(i => ({ id: i.id, verdict: "", evidence: "", date: "", statement: "", reason: "", action: "" })) });
 export const workIssues = entryIssues;
@@ -122,6 +128,7 @@ export function workDrafts(w: WorkCase): [string, string][] {
   const subject = work.subject.replace("#", place), cite = (i: WorkItem) => (i.law === main ? "" : `「${LAW_NAMES[i.law]}」`) + i.cite;
   const list = (k: Verdict[], line: (e: Entry, i: WorkItem) => string) => w.entries.filter(e => k.includes(e.verdict)).map((e, n) => no(n + 1) + line(e, work.items.find(i => i.id === e.id)!)).join("\n") || "（無）";
   return work.drafts.map(({ name, kind, lead }): [string, string] => {
+    if (kind === "notice" && !sum.fix) return [name, `尚不產生${name}。目前沒有標示「${names.fix}」的項目。`];
     if (kind === "notice") return [name, [`主旨：${subject}，${lead}，詳如說明，請查照。`, "說明：", `一、依據${law}${work.basis}規定辦理。`, "二、應辦理事項如下：",
       list(["fix"], (e, i) => `${i.name}（${cite(i)}）：${withSource(blank(e.action, "應辦理事項"), e.evidence)}`), `三、${work.late}`].join("\n")];
     if (kind === "visit") return [name, ["現勘紀錄單", `案件：${blank(w.title)}`, `土地：${place}`, `現勘日期：${blank(cnDate(w.visited))}`, "出席人員：【待填】", "一、待確認事項",

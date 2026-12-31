@@ -5,7 +5,7 @@ import { getManifest, getLaw } from "../lib/data";
 import { useShelf, updateShelf } from "../lib/library";
 import { contains } from "../lib/research";
 import { rules, titles } from "../lib/review";
-import { sheets, official, sanxia } from "../lib/forms";
+import { sheets, official, sanxia, taichung } from "../lib/forms";
 import { ErrorBox, Loading, useAsync } from "../components/ui";
 import Exports from "../components/Exports";
 
@@ -25,6 +25,7 @@ export default function Forms(){
   const links=local.flatMap(c=>(c.services||[]).filter(x=>!x.title.includes("問答")&&match(x.title+c.name)&&
     (!area||(area==="permit")===/設施|容許/.test(x.title))).map(x=>({...x,provider:c.name})));
   const town=area!=="permit"&&(!county||county==="新北市")?official.filter(s=>match("新北市三峽區公所"+s)):[];
+  const txg=county==="臺中市"?taichung.filter(([a,t])=>(!area||a===area)&&match(t)):[];
   const attachments=[land,permit].filter(l=>!area||l.id===(area==="land"?rules.land:rules.permit))
     .flatMap(l=>l.attachments.filter(x=>x.url&&match(x.name)).map(x=>({...x,law:l.name,md:l.modified_date})));
   const templates=area==="permit"?[]:[["shared-agreement","分管契約書圖"],["shared-declaration","共有人違規切結書"]].filter(([,name])=>match(name));
@@ -45,8 +46,13 @@ export default function Forms(){
       <p className="small">115/12/26 查閱 · 依公所附件編號選取 Word、ODT 或 PDF，其他轄區請向受理機關確認。</p>
       <ul>{town.map(s=><li key={s}><a href={sanxia} target="_blank" rel="noreferrer">{s}</a></li>)}</ul>
     </section>}
+    {txg.length>0 && <section className="card">
+      <h3>臺中市政府服務 e 櫃檯</h3>
+      <p className="small">115/12/31 查閱。農用證明由各區公所各自提供書表。沒有登載的區，請用公所現行表件。</p>
+      <ul>{txg.map(([,name,url])=><li key={url}><a href={url} target="_blank" rel="noreferrer">{name} ↗</a></li>)}</ul>
+    </section>}
     <ul>{links.map(x=><li key={x.url}>{x.provider}　<a href={x.url} target="_blank" rel="noreferrer">{x.title} ↗</a></li>)}</ul>
-    {!town.length&&!links.length&&<p>尚無符合的地方表件。<Link to="/regions">查縣市政府入口</Link></p>}
+    {!town.length&&!links.length&&!txg.length&&<p>尚無符合的地方表件。<Link to="/regions">查縣市政府入口</Link></p>}
     {!!attachments.length&&<details className="card"><summary>中央法規附件（{attachments.length}）</summary>
       <ul>{attachments.map(x=><li key={x.url}><a href={x.url!} target="_blank" rel="noreferrer">{x.name}</a> · {x.law} 修正 {roc(x.md)}</li>)}</ul></details>}
     <h2>本站參考範本及工作紙</h2>

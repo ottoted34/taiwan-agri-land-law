@@ -19,7 +19,7 @@ export function citation(r: InterpIdx) {
 export const recent = <T extends Pick<InterpRow, "seen" | "kind">>(rows: T[]) => rows.filter(r => r.seen && r.kind !== "excerpt")
   .sort((a,b) => b.seen!.localeCompare(a.seen!));
 
-export type Shelf = { saved: Record<string,string>; history: string[]; selected: string[]; paused: boolean; county?:string };
+export type Shelf = { saved: Record<string,string>; history: string[]; selected: string[]; paused: boolean; county?:string; /** 地段搜尋上次選的縣市與鄉鎮代碼。 */ area?: [string, string] };
 const key = "agri-library-v1";
 const empty: Shelf = {saved:{}, history:[], selected:[], paused:false};
 function read(): Shelf {

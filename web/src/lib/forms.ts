@@ -18,6 +18,13 @@ export const sheets: [string,string,string,string][]=[
 ];
 export const sanxia="https://www.sanxia.ntpc.gov.tw/home.jsp?id=add269b691849146&act=be4f48068b2b0031&dataserno=682f2fe2ab86c88634a0ab012565e7eb";
 export const official=["1-1 農業用地作農業使用證明申請書","1-2 農發條例第 38 條之 1 證明申請書","1-3 土地標示列表","1-4 申請人列表","2 委託書","3 指界委託書","4-1 全案撤案","4-2 部分撤案","5 分管契約範本","6 共有人違規切結書"];
+const desk="https://eservices.taichung.gov.tw/AdvSearch/";
+/** 臺中市政府服務 e 櫃檯，2026-12-31 逐頁開啟確認。 */
+export const taichung:[string,string,string][]=[
+ ["permit","容許使用申請書、經營計畫書、蓄抽水計畫書（全市一致版）",desk+"CaseInfo/160/Notices/201908310110"],
+ ["permit","興建自用農舍申請人資格審查書表",desk+"CaseInfo/160/Notices/202405270010/270008"],
+ ["land","農用證明申請書（各區公所版本）",desk+"Index/160/Metasearch?KeyWord="+encodeURIComponent("農業使用證明")],
+];
 export const evidence:Record<string,[string,string]>={
   certificate:["申請日與現勘日間的作物紀錄、勘查照片","證明用途不同，先確認所申請的證明種類。"],
   idle:["耕作歷程、休耕申報、災損或整備期照片","單次未見作物，還要核對季節及停止耕作原因。"],

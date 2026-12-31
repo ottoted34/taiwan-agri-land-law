@@ -7,10 +7,11 @@ import { ErrorBox, ExtLink, Loading, useAsync } from "../components/ui";
 import { today } from "../lib/caseFile";
 import { getLaw } from "../lib/data";
 import { checkCaseDates, cnDate } from "../lib/gov";
+import { useShelf } from "../lib/library";
 import { emptySurvey } from "../lib/survey";
 import { roc } from "../lib/text";
 import { surveyStore, workStores } from "../lib/toolStores";
-import { CHECKED_ON, emptyWork, LAW_NAMES, openWork, packWork, rest, workDrafts, WORKS, workSummary, type WorkCase, type WorkId } from "../lib/worksheets";
+import { CHECKED_ON, emptyWork, LAW_NAMES, TXG_TIPS, openWork, packWork, rest, workDrafts, WORKS, workSummary, type WorkCase, type WorkId } from "../lib/worksheets";
 
 export default function Worksheet() {
   const { type = "" } = useParams();
@@ -20,7 +21,7 @@ export default function Worksheet() {
 function Sheet({ id }: { id: WorkId }) {
   const work = WORKS[id], store = workStores[id], w = store.use();
   const d = useAsync(() => Promise.all(Object.keys(work.laws).map(getLaw)), [id]);
-  const [only, setOnly] = useState(false);
+  const [only, setOnly] = useState(false), txg = useShelf().county === "臺中市" ? TXG_TIPS[id] : undefined;
   if (d.error) return <ErrorBox msg={d.error} />;
   if (!d.data) return <Loading what="法規" />;
   const laws = d.data, sum = workSummary(w), names = work.verdicts, stale = laws.filter(l => l.modified_date !== work.laws[l.id]);
@@ -40,6 +41,7 @@ function Sheet({ id }: { id: WorkId }) {
         {checkCaseDates(w.received, w.visited, today()).map(d => <p key={d} className="area-notes"><span className="warn">{d}</span></p>)}
         <Text id="w-note" label="補充說明" value={w.note} set={note => patch({ note })} rows={2} />
         <div className="row"><Link to="/overlay">找土地、量面積</Link><Link to="/survey" onClick={() => { if (surveyStore.isBlank(surveyStore.get())) surveyStore.set({ ...emptySurvey(), title: w.title, place: w.place, date: w.visited }); }}>現勘照片紀錄</Link></div>
+        {txg && <p className="callout info"><strong>臺中市</strong>　{txg[0]}<Link to={"/law/" + txg[1]}>看規定原文</Link></p>}
         {work.tips && <ul className="small">{work.tips.map(t => <li key={t}>{t}</li>)}</ul>}</section>
       <section className="card research-head"><strong>進度</strong>　{(["ok", "fix", "check", "fail", "na"] as const).map(k => `${names[k]} ${sum[k]}`).join("　")}　{names[""]} {sum.none}
         <label className="area-check progress-only"><input type="checkbox" checked={only} onChange={e => setOnly(e.target.checked)} /> 只看需處理的項目</label></section>

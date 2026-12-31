@@ -1,6 +1,6 @@
 import { afaEntries, afaQuery, matches, requestList, citationDate } from "./afa";
 import { describe, expect, it } from "vitest";
-import { groupListings, highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech, splitQuery } from "./search";
+import { groupListings, highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech, splitQuery, relaxQuery } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
 import { articleKey, roc, rocToIso } from "./text";
 
@@ -238,4 +238,22 @@ it("「農地」等到處都有的字不擋結果，其餘字仍要符合", () =
   expect(q.ignored).toEqual(["農地"]);
   expect(q.pq.terms).toEqual([["鐵皮屋", "違章建築"]]);
   expect(splitQuery(parseQuery("農地", [], {}), [])).toBeNull();
+});
+
+it("阿拉伯數字與單位也比對條文的國字寫法", () => {
+  expect(parseQuery("330平方公尺", [], {}).terms[0]).toEqual(["330平方公尺", "三百三十平方公尺"]);
+  expect(parseQuery("45㎡", [], {}).terms[0]).toContain("四十五平方公尺");
+});
+it("多個詞湊不到同一筆時，保留查得到且較具體的詞並說明", () => {
+  const count = (q: { terms: string[][] }) => { const k = q.terms.map(t => t[0]).join("+"); return ({ 資材室: 70, 水稻: 40, "資材室+面積": 5, 面積: 400 } as Record<string, number>)[k] || 0; };
+  const known = (w: string) => w === "資材室";
+  expect(relaxQuery(parseQuery("水稻 資材室", [], {}), count, known)).toMatchObject({ kept: ["資材室"], dropped: ["水稻"], options: [{ word: "水稻", count: 40 }] });
+  expect(relaxQuery(parseQuery("外埔 資材室 面積", [], {}), count, known)).toMatchObject({ kept: ["資材室", "面積"], dropped: ["外埔"] });
+  expect(relaxQuery(parseQuery("外埔", [], {}), count, known)).toBeNull();
+});
+it("選了縣市時，該縣市的規定排在其他縣市之前", () => {
+  const law = (cty: string) => ({ id: cty, n: cty + "整地要點", cty, a: [["P1", "第 1 點", null, "農地整地"]] }) as never;
+  const rows = prepLaws([law("高雄市"), law("臺中市")]), q = parseQuery("整地", [], {});
+  const top = (county?: string) => searchArticles(rows, q, undefined, county).sort((a, b) => b.score - a.score)[0].a.law.id;
+  expect(top("臺中市")).toBe("臺中市"); expect(top("高雄市")).toBe("高雄市");
 });

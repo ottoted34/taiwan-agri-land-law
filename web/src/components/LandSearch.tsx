@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Land } from "../lib/overlay";
+import { updateShelf, useShelf } from "../lib/library";
 import { COUNTIES, landNo8, listSections, listTowns, officialUrl, type Option } from "../lib/landsearch";
 
 /** 地段清單取自官方開放代碼。地號只會寫進使用者自行點開的官方網址。 */
 export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (county: string) => void; onFound: (name: string, land: Land) => void; onGo: (text: string) => string }) {
-  const [county, setCounty] = useState("");
-  const [town, setTown] = useState("");
+  // 記住上次的縣市與鄉鎮。沒有紀錄時用常用縣市。地段與地號不保存。
+  const shelf = useShelf(), last = useRef(shelf.area || [COUNTIES.find(c => c[1] === shelf.county)?.[0] || "", ""]).current;
+  const [county, setCounty] = useState(last[0]);
+  const [town, setTown] = useState(last[1]);
   const [section, setSection] = useState("");
   const [no, setNo] = useState("");
   const [towns, setTowns] = useState<Option[]>([]);
@@ -22,6 +25,11 @@ export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (cou
     try { const rows = await get(); if (mine === turn.current) { put(rows); setState(""); } }
     catch { if (mine === turn.current) setState("無法讀取官方清單，可能是網路受限。請重新選擇，或直接到官方地圖查詢後貼回經緯度。"); }
   };
+  useEffect(() => {
+    if (!last[0]) return;
+    onCounty(last[0]);
+    void load(() => listTowns(last[0]), setTowns).then(() => { if (last[1]) void load(() => listSections(last[0], last[1]), setSections); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   let url = "", wrong = "";
   if (no.trim()) try { url = officialUrl(county, section, no); } catch (e) { wrong = (e as Error).message; }
   // 地段地號一填好就帶到圖形名稱，不必等開啟官方地圖。
@@ -36,8 +44,8 @@ export default function LandSearch({ onCounty, onFound, onGo }: { onCounty: (cou
     <select id={id} value={value} disabled={!options.length} onChange={e => on(e.target.value)}><option value="">請選擇</option>{options.map(([k, n]) => <option key={k} value={k}>{code ? `${n}（${k}）` : n}</option>)}</select></div>;
   return <section className="card"><h2>一、用地段地號找土地</h2>
     <div className="area-fields four">
-      {select("l-county", "縣市", county, COUNTIES, v => { setCounty(v); setTown(""); setSection(""); setTowns([]); setSections([]); turn.current++; setState(""); if (v) { onCounty(v); void load(() => listTowns(v), setTowns); } })}
-      {select("l-town", "鄉鎮市區", town, towns, v => { setTown(v); setSection(""); setSections([]); if (v) void load(() => listSections(county, v), setSections); })}
+      {select("l-county", "縣市", county, COUNTIES, v => { setCounty(v); setTown(""); setSection(""); setTowns([]); setSections([]); turn.current++; setState(""); updateShelf({ area: v ? [v, ""] : undefined }); if (v) { onCounty(v); void load(() => listTowns(v), setTowns); } })}
+      {select("l-town", "鄉鎮市區", town, towns, v => { setTown(v); setSection(""); setSections([]); updateShelf({ area: [county, v] }); if (v) void load(() => listSections(county, v), setSections); })}
       {select("l-section", "地段", section, sections, setSection, true)}
       <div><label htmlFor="l-no">地號</label><input id="l-no" value={no} autoComplete="off" placeholder="例 200 或 200-1" onChange={e => setNo(e.target.value)} /></div>
     </div>

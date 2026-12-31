@@ -5,7 +5,7 @@ import { questionWords, topics } from "./research";
  * after synonym expansion. 發文字號 and 條號 are recognised and matched exactly.
  */
 import type { InterpIdx, LawIdx, TechIdx } from "./types";
-import { articleKey, docnoKey, norm, rocToIso } from "./text";
+import { articleKey, docnoKey, intToCn, norm, rocToIso } from "./text";
 
 export interface ParsedQuery {
   raw: string;
@@ -23,7 +23,7 @@ export function parseQuery(
   lawAliases?: Record<string, string>,
   related: Record<string, string[]> = {},
 ): ParsedQuery {
-  let q = raw.normalize("NFKC").trim();
+  let q = raw.normalize("NFKC").trim().replace(/(\d)\s*(?:m2|平方米|平方公尺)/gi, "$1平方公尺");
   const words = questionWords(q);
   if (words.length) for (const [k, v] of Object.entries(related)) {
     if (q.includes(k) && !words.some((g) => g.some((t) => t.includes(k) || v.includes(t)))) words.push(k.length > 1 ? [k, ...v] : v);
@@ -64,7 +64,9 @@ export function parseQuery(
     const n = norm(t);
     // 合併所有包含該詞的同義詞群組（避免跨群組詞如「溫網室」遺漏另一群組）
     const matchedGroups = synonyms.filter((g) => g.some((s) => norm(s) === n));
-    return Array.from(new Set([n, ...matchedGroups.flatMap((g) => g.map(norm)), ...(related[t] || []).map(norm)]));
+    // 條文多用國字數字，例如「三百三十平方公尺」
+    const cn = /\d/.test(n) ? [n.replace(/(?<![\d.])\d{1,4}(?![\d.])/g, (x) => intToCn(+x))].filter((x) => x !== n) : [];
+    return Array.from(new Set([n, ...cn, ...matchedGroups.flatMap((g) => g.map(norm)), ...(related[t] || []).map(norm)]));
   });
   return { raw, terms, docno, date, article, lawHint };
 }
@@ -106,6 +108,28 @@ export function splitQuery(q: ParsedQuery, synonyms: string[][], related: Record
     ignored.push(...rest.replace(FILLER, " ").split(/\s+/).filter(Boolean));
   }
   return changed && terms.length ? { pq: { ...q, terms }, ignored } : null;
+}
+
+/** 沒有資料同時符合所有詞時，留下最多個查得到的詞。同樣多時以已知用語、筆數較少者優先。 */
+export function relaxQuery(q: ParsedQuery, count: (q: ParsedQuery) => number, known: (word: string) => boolean) {
+  const n = q.terms.length;
+  if (n < 2 || n > 5 || q.docno || q.date) return null;
+  const word = (g: string[]) => g[0];
+  for (let size = n - 1; size > 0; size--) {
+    const found: { terms: string[][]; count: number; known: number }[] = [];
+    for (let bits = 1; bits < 1 << n; bits++) {
+      const terms = q.terms.filter((_, i) => bits >> i & 1);
+      if (terms.length !== size) continue;
+      const c = count({ ...q, terms });
+      if (c) found.push({ terms, count: c, known: terms.filter((g) => known(word(g))).length });
+    }
+    if (!found.length) continue;
+    found.sort((a, b) => b.known - a.known || a.count - b.count);
+    const [best, ...others] = found;
+    return { pq: { ...q, terms: best.terms }, kept: best.terms.map(word), dropped: q.terms.filter((g) => !best.terms.includes(g)).map(word),
+      options: others.slice(0, 4).map((x) => ({ word: x.terms.map(word).join(" "), count: x.count })) };
+  }
+  return null;
 }
 
 const countIn = (hay: string, needle: string, cap = 5) => {
@@ -208,7 +232,7 @@ export function searchInterps(data: PreparedInterp[], q: ParsedQuery, f: InterpF
   return hits;
 }
 
-export function searchArticles(data: PreparedArticle[], q: ParsedQuery, lawFilter?: string) {
+export function searchArticles(data: PreparedArticle[], q: ParsedQuery, lawFilter?: string, county = "") {
   const hits: { a: PreparedArticle; score: number }[] = [];
   const law = lawFilter || q.lawHint;
   for (const a of data) {
@@ -223,7 +247,7 @@ export function searchArticles(data: PreparedArticle[], q: ParsedQuery, lawFilte
     } else if (!law && !q.article) continue;
     // 同樣提到查詢用語時，農地核心法規先於只附帶提及的其他法規
     if (a.law.core || a.law.id === "M0110013") score = (score + 2) * 2;
-    else if (!law) score *= a.law.cty ? 0.8 : /農/.test(a.law.n) ? 1.5 : 1;   // 縣市規定列在中央規定之後
+    else if (!law) score *= a.law.cty ? (a.law.cty === county ? 1.2 : county ? 0.4 : 0.8) : /農/.test(a.law.n) ? 1.5 : 1;   // 縣市規定列在中央規定之後
     hits.push({ a, score });
   }
   return hits;

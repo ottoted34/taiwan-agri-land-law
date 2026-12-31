@@ -22,5 +22,11 @@ export const BUSINESS: Business[] = [
   { id: "farmer", name: "農民資格、農保與津貼", about: "農民認定、農保資格與老農津貼。", tools: [], laws: [ACT], official: [["農民健康保險條例", "D0050084"], ["申請參加農保認定標準及資格審查辦法", "M0090017"], ["老年農民福利津貼暫行條例", "M0090015"]], outside: /農保|老農津貼|農職保|農民退休|農民職業/, queries: ["農民資格", "農保 農地"], note: "農保與津貼主要由農會及勞保局辦理，公所多為轉介或協助查證。" },
   { id: "desk", name: "櫃台、總收與主管核稿", about: "快速回答、查函釋效力、核對依據。", tools: [["常見問題", "/faq"], ["表件中心", "/forms"], ["函釋查核清單", "/quality"], ["最近更新", "/updates"]], laws: [["行政程序法", "A0030055"], ["受理申請許可案件收費標準", "M0020017"]], official: [], queries: ["申請 收費", "補正 駁回", "停止適用"] },
 ];
+/** 常用縣市為臺中市時，各業務另列的地方規定。 */
+export const TAICHUNG: Record<string, [string, string][]> = {
+  permit: [["容許使用審查要點", "TXG-GL000357"], ["高度及樓層審查標準", "TXG-GL000353"], ["保護區農業區土地使用審查辦法", "TXG-GL002048"]],
+  cert: [["賦稅減免案件抽查作業要點", "TXG-GL000354"]], inspect: [["容許使用審查要點", "TXG-GL000357"]], fill: [["農業用地整地審查作業要點", "TXG-GL000356"]],
+  livestock: [["容許使用審查要點", "TXG-GL000357"]], aqua: [["容許使用審查要點", "TXG-GL000357"]], forest: [["容許使用審查要點", "TXG-GL000357"]],
+};
 export const officialUrl = (code: string) => "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=" + code;
 export const findBusiness = (q: string) => BUSINESS.find(b => b.outside?.test(q.normalize("NFKC")));
