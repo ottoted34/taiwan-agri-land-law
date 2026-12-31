@@ -2,7 +2,7 @@ import { strToU8, zipSync } from "fflate";
 
 export type DocumentEntry = { title:string; lines:string[] };
 const ns = "http://schemas.openxmlformats.org";
-const encode = (s:string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"")
+export const encode = (s:string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"")
   .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
 export function makeDocx(entries: DocumentEntry[]) {

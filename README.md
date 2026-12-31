@@ -26,11 +26,14 @@
 | 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
 | 合計多筆土地與設施面積 | [設施占地比例試算](https://ottoted34.github.io/taiwan-agri-land-law/#/area-check)，核對跨地號分配、占比與上限差額，可列印及匯出 JSON |
 | 用圖檔量面積與重疊範圍 | [地籍套繪量測](https://ottoted34.github.io/taiwan-agri-land-law/#/overlay)，以地段地號找到土地後，在航照上畫線量長度、畫圖形量面積，也可匯入 GeoJSON、KML |
+| 審查設施容許案件 | [容許使用審查工作單](https://ottoted34.github.io/taiwan-agri-land-law/#/permit-review)，逐項記錄證據與判定，產生補正通知、現勘單及簽稿草稿 |
+| 現勘拍照與製作附件 | [現勘照片紀錄](https://ottoted34.github.io/taiwan-agri-land-law/#/survey)，照片編號、位置、方向與 Word 附件 |
+| 整理天然災害申報案件 | [災害勘查助手](https://ottoted34.github.io/taiwan-agri-land-law/#/disaster)，匯入 Excel、分組勘查、找出重複與異常 |
 | 辦新人訓練 | [一頁使用說明](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
 | 導入內網或下載資料 | [離線版與 JSON 資料包](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)、[內網部署及 JSON v1](docs/deployment.md) |
 | 回報及維護 | [協作流程](CONTRIBUTING.md)、[資安通報](SECURITY.md)、[版本紀錄](CHANGELOG.md) |
 
-免登入，無需 API 金鑰。使用共用設備請先開啟共用電腦模式。請勿輸入地號、姓名或未公開公文，占地試算與地籍套繪試辦階段請用虛構案件。收錄範圍以公開來源為限，縣市目錄與申辦連結仍須查核適用性。
+免登入，無需 API 金鑰。使用共用設備請先開啟共用電腦模式。請勿輸入地號、姓名或未公開公文，案件工具試辦階段請用虛構案件。收錄範圍以公開來源為限，縣市目錄與申辦連結仍須查核適用性。
 
 ![首頁提供農用認定、設施容許及函釋檢索](docs/home.png)
 

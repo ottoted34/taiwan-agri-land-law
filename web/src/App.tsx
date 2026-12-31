@@ -1,5 +1,8 @@
 import Desk from "./pages/Desk";
 import AreaCheck from "./pages/AreaCheck";
+import PermitReview from "./pages/PermitReview";
+import SurveyPage from "./pages/SurveyPage";
+import Disaster from "./pages/Disaster";
 import Overlay from "./pages/Overlay";
 import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
@@ -77,6 +80,9 @@ export default function App() {
         <Route path="/annex" element={<Annexes />} />
         <Route path="/desk" element={<Desk />} />
         <Route path="/area-check" element={<AreaCheck />} />
+        <Route path="/permit-review" element={<PermitReview />} />
+        <Route path="/survey" element={<SurveyPage />} />
+        <Route path="/disaster" element={<Disaster />} />
         <Route path="/overlay" element={<Overlay />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />

@@ -4,8 +4,9 @@ import { useAsync } from "../components/ui";
 
 const repo="https://github.com/ottoted34/taiwan-agri-land-law";
 const sections=[
+  ["案件工具","量測、審查、現勘與災害勘查。內容只在分頁內運算。",[["/permit-review","容許使用審查工作單"],["/area-check","設施占地比例試算"],["/overlay","地籍套繪量測"],["/survey","現勘照片紀錄"],["/disaster","天然災害勘查助手"]]],
   ["受理與查核","從事實找條文，逐項確認原函、例外和地方規定。",[["/land","農用認定"],["/permit","設施容許"],["/regions","縣市比較"],["/forms","表件中心"]]],
-  ["整理案件","以不含個資的摘要建立清單，選取依據後匯出。",[["/area-check","設施占地比例試算"],["/overlay","地籍套繪量測"],["/assist","試算與公文草稿"],["/library","收藏與匯出"],["/guide","操作說明"],["/about","共用電腦與隱私"]]],
+  ["整理案件","以不含個資的摘要建立清單，選取依據後匯出。",[["/assist","試算與公文草稿"],["/library","收藏與匯出"],["/guide","操作說明"],["/about","共用電腦與隱私"]]],
   ["查證與協作","查看尚缺的證據，補充可對外公開的資料。",[["/quality","查核清單"],["/sources","來源與更新"],["/afa","農糧署線索"],["/contribute","補充與勘誤"]]],
 ] as const;
 export default function Desk(){
@@ -13,7 +14,7 @@ export default function Desk(){
   return <>
     <h1>機關承辦專區</h1>
     <p>本站由社群維護。個案應以主管機關正式資料與適用時點為準。共用電腦請先開啟頁首的共用模式。</p>
-    <div className="grid cols-3">{sections.map(([title,intro,links])=><section key={title} className="card">
+    <div className="grid cols-2">{sections.map(([title,intro,links])=><section key={title} className="card">
       <h2>{title}</h2><p>{intro}</p>
       <ul>{links.map(([href,label])=><li key={href}><Link to={href}>{label} →</Link></li>)}</ul>
     </section>)}</div>

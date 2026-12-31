@@ -10,6 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "web/dist"
 
 
+def license_text(package):
+    """Prefer the licence file. Some packages only carry the full text in the readme."""
+    for path in sorted(package.glob("LICENSE*")):
+        return path.read_text()
+    for path in package.iterdir():
+        if path.name.lower() == "readme.md":
+            section = re.search(r"^#+ *Licen[sc]e *\n(.*?)(?=^#|\Z)", path.read_text(), re.S | re.M | re.I)
+            if section and "copyright" in section[1].lower():
+                return section[1].strip()
+    raise ValueError(f"No licence text for {package.name}")
+
+
 def licenses():
     modules = ROOT / "web/node_modules"
     lock = json.loads((ROOT / "web/package-lock.json").read_text())
@@ -18,8 +30,7 @@ def licenses():
         if not name or record.get("dev") or record.get("optional"):
             continue
         package = modules.parent / name
-        path = next(package.glob("LICENSE*"))
-        notices.extend([package.name + " " + record["version"], path.read_text()])
+        notices.extend([package.name + " " + record["version"], license_text(package)])
     return "\n\n".join(notices)
 
 
