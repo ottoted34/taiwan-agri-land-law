@@ -54,6 +54,12 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   const m=await save('存成案件檔','disaster.json');const other=JSON.parse(fs.readFileSync(m,'utf8'));other.case.rows[0].damaged='450';fs.writeFileSync(m,JSON.stringify(other));
   await p.locator('.area-file input').nth(1).setInputFiles(m);await p.getByText('內容衝突 1 筆').waitFor();assert.equal(await p.locator('.disaster-row').count(),3);
   await save('匯出 Excel 清冊','disaster.xlsx');await wide();await shot('disaster');if(name==='desktop')await p.pdf({path:path.join(S,'disaster.pdf'),preferCSSPageSize:true});
+  // 三七五租約、轉作申報與農情彙整
+  await p.goto(site+'#/lease');await p.getByText('從 Excel 複製貼上').click();await id('l-paste').fill('租約清冊\n編號\t租約字號\t段別\t地號\t承租面積(公頃)\t租期迄日\t承租人申請\t繼續耕作\n1\t虛構字第1號\t測試段\t0012\t0.2\t1151231\t續租\t有');await btn('匯入貼上的內容').click();
+  await p.getByText('准續訂租約').first().waitFor();await p.getByText('116年1月1日至116年2月15日').waitFor();await p.locator('.disaster-row summary').first().click();await p.locator('.disaster-row details summary').first().click();{const [d]=await Promise.all([p.waitForEvent('download'),p.locator('.disaster-row').getByRole('button',{name:'下載 Word'}).first().click()]);await d.saveAs(path.join(S,name+'-lease.docx'))}
+  await save('匯出 Excel','lease.xlsx');const lf=await save('存成案件檔','lease.json');await btn('清除暫存').click();await p.locator('.area-file input[accept*="json"]').setInputFiles(lf);await p.getByText('已開啟案件檔').waitFor();await wide();await shot('lease');
+  await p.goto(site+'#/crop-plan');await btn('載入虛構範例').click();await p.getByText('待查 4').first().waitFor();await p.locator('.disaster-row summary').first().click();await p.getByText('這筆地有三七五租約').first().waitFor();await save('匯出 Excel','plan.xlsx');await wide();await shot('plan');
+  await p.goto(site+'#/census');await btn('載入虛構範例').click();await p.getByRole('cell',{name:'南瓜'}).first().waitFor();await save('匯出 Excel','census.xlsx');await wide();await shot('census');
   // 業務總覽與四種工作單
   await p.goto(site+'#/work');await p.getByRole('heading',{level:1,name:'業務總覽'}).waitFor();assert.equal(await p.locator('.work-list > section').count(),18);await p.getByLabel('找業務').fill('農保');assert.equal(await p.locator('.work-list > section').count(),1);await wide();await shot('work');
   for(const [k,title,last] of [['cert','農用證明審查工作單','駁回理由'],['house','農舍申請人資格審查工作單','不予核定理由'],['violation','農地違規使用查報工作單','移送查處意見'],['inspect','農業設施抽查工作單','廢止前查核理由']]){

@@ -109,7 +109,7 @@ export const WORKS: Record<WorkId, Work> = {
 /** 常用縣市為臺中市時顯示。原文由 taichung.test.ts 核對。 */
 export const TXG_TIPS: Partial<Record<WorkId, [string, string]>> = {
   cert: ["核發後於次月五日前，將證明書函送市府農業局建檔列管（抽查作業要點第 3 點）。", "TXG-GL000354"],
-  inspect: ["臺中市要點第 22 點寫限期二個月內改正，容許辦法第 33 條第 3 項寫至多三個月並得展延一次。訂期限前請先確認採用哪一個。", "TXG-GL000357"],
+  inspect: ["限期改善以三個月為上限，得展延一次，展延不得超過三個月（容許辦法第 33 條第 3 項）。臺中市要點第 22 點仍寫二個月，和現行容許辦法不同。", "TXG-GL000357"],
   violation: ["整地案件：非山坡地且沒有土石方移入或移出者免申請。移入土方須向市府申請，不得為砂、石、磚、瓦、混凝土塊，整地後不得高於鄰近道路或溝渠（整地審查作業要點第 3、9、10 點）。", "TXG-GL000356"],
 };
 export type WorkCase = { type: string; title: string; place: string; received: string; visited: string; note: string; entries: Entry[] };

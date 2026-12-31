@@ -24,7 +24,7 @@ export default function TaichungPanel({ c, patch }: { c: PermitCase; patch: (p: 
     {h.rows.length === 0 && c.annexItem && <p><strong>高度</strong>　臺中市標準沒有列出這個細目，依附表及容許辦法第 8 條，不超過 14 公尺。</p>}
     {h.over.length > 0 && <p role="alert" className="area-notes"><span className="warn">申請高度 {c.height} 公尺，超過{h.over.join("、")}。請確認是否屬登記有案的農場、產銷班及其成員或配合主管機關計畫等不受限制的情形（標準第 2 點）。</span></p>}
     <details><summary>臺中市文件與程序提醒</summary><ul>
-      <li>份數：要點第 3 點寫五份，中央辦法第 4 條及市府 e 櫃檯寫三份。通知申請人前請先確認。</li>
+      <li>申請書件五份（要點第 3 點）。中央辦法與市府 e 櫃檯寫三份，臺中市案件以要點為準。</li>
       {training && <li>{training}</li>}
       <li>土地在都市計畫保護區內，另附地籍登記資料及原有作農業使用的證明（第 3 點）。</li>
       {annex === 1 && c.annexItem === "1-5" && <li>菇類栽培場另附菇菌包買賣契約、出貨證明及廢棄物清運契約（第 8 點）。</li>}

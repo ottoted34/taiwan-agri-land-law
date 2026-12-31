@@ -3,6 +3,9 @@ import AreaCheck from "./pages/AreaCheck";
 import PermitReview from "./pages/PermitReview";
 import SurveyPage from "./pages/SurveyPage";
 import Disaster from "./pages/Disaster";
+import Lease from "./pages/Lease";
+import CropPlan from "./pages/CropPlan";
+import Census from "./pages/Census";
 import Work from "./pages/Work";
 import Worksheet from "./pages/Worksheet";
 import Overlay from "./pages/Overlay";
@@ -85,6 +88,9 @@ export default function App() {
         <Route path="/permit-review" element={<PermitReview />} />
         <Route path="/survey" element={<SurveyPage />} />
         <Route path="/disaster" element={<Disaster />} />
+        <Route path="/lease" element={<Lease />} />
+        <Route path="/crop-plan" element={<CropPlan />} />
+        <Route path="/census" element={<Census />} />
         <Route path="/work" element={<Work />} />
         <Route path="/worksheet/:type" element={<Worksheet />} />
         <Route path="/overlay" element={<Overlay />} />

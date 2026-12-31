@@ -1,22 +1,24 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
+import { addDays, addWorkdays } from "./days";
+import { cnDate, no } from "./gov";
 
 export type Standard = { crop: string; amount: string; minLoss: string };
 export type Row = {
   id: string; applicant: string; village: string; section: string; landNo: string; landArea: string; crop: string; declared: string; applied: string;
   found: string; planted: string; damaged: string; loss: string; photos: string; visited: string; note: string; conflict: string;
 };
-export type DisasterCase = { name: string; notice: string; region: string; deadline: string; source: string; verified: boolean; verifiedOn: string; standards: Standard[]; rows: Row[] };
+export type DisasterCase = { name: string; notice: string; region: string; /** 救助地區公告日。 */ announced: string; deadline: string; source: string; verified: boolean; verifiedOn: string; standards: Standard[]; rows: Row[] };
 export const MAX_ROWS = 3000;
 const nextId = (rows: { id: string }[]) => "r" + (Math.max(0, ...rows.map(r => Number(r.id.slice(1)) || 0)) + 1);
 export const newRow = (rows: Row[]): Row => ({ id: nextId(rows), applicant: "", village: "", section: "", landNo: "", landArea: "", crop: "", declared: "", applied: "", found: "", planted: "", damaged: "", loss: "", photos: "", visited: "", note: "", conflict: "" });
-export const emptyDisaster = (): DisasterCase => ({ name: "", notice: "", region: "", deadline: "", source: "", verified: false, verifiedOn: "", standards: [], rows: [] });
+export const emptyDisaster = (): DisasterCase => ({ name: "", notice: "", region: "", announced: "", deadline: "", source: "", verified: false, verifiedOn: "", standards: [], rows: [] });
 
-const clean = (s: string) => s.normalize("NFKC").replace(/\s/g, "").replace(/台/g, "臺");
-const micro = (s: string) => s.trim() ? parseArea(s) : null;
+export const clean = (s: string) => s.normalize("NFKC").replace(/\s/g, "").replace(/台/g, "臺");
+export const micro = (s: string) => s.trim() ? parseArea(s) : null;
 const show = (n: bigint) => (Number(n) / 1e6).toLocaleString("zh-TW", { maximumFractionDigits: 2 });
 /** 0012、12 與 0012-0000 視為同一筆。格式不明時以原文比對，不猜測。 */
-export function landKey(r: Row) {
+export function landKey(r: Pick<Row, "section" | "landNo">) {
   const no = clean(r.landNo), m = /^(\d{1,4})(?:[-之](\d{1,4}))?$/.exec(no);
   return no && clean(r.section) ? [clean(r.section), m ? m[1].padStart(4, "0") + (m[2] || "").padStart(4, "0") : no].join("|") : "";
 }
@@ -36,6 +38,8 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
     if (r.crop.trim() && r.found.trim() && clean(r.crop) !== clean(r.found)) add(r, `作物不一致，申報${r.crop}、現勘${r.found}`);
     if (r.visited && !(Number(r.photos) > 0)) add(r, "已勘查但缺照片");
     if (c.deadline && r.applied && r.applied > c.deadline) add(r, "申請日逾申請期限");
+    const declared = micro(r.declared);
+    if (declared !== null && declared < 100_000_000n) add(r, "申報面積不足 0.01 公頃，請確認有無毗鄰土地可合併計算");
     const [land, planted, damaged] = [micro(r.landArea), micro(r.planted), micro(r.damaged)];
     if (planted !== null && damaged !== null && damaged > planted) add(r, "受災面積大於種植面積");
     if (land !== null && planted !== null && planted > land) add(r, "種植面積大於土地面積");
@@ -57,6 +61,25 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
   return out;
 }
 
+/** 救助辦法第 12 條：翌日起十個工作日受理、三十日內完成勘查。國定假日與公告展延須另行核對。 */
+export const reliefDates = (announced: string) => { const apply = addWorkdays(announced, 10), survey = addDays(announced, 30); return apply ? { apply, survey } : null; };
+/** 無客觀證明文件時抽樣勘查 20% 以上。等距抽取，起始序號相同則結果相同，方便留存與複核。 */
+export function sampleIds(rows: Row[], start = 1) {
+  const n = Math.ceil(rows.length * 0.2), list = groupRows(rows).flatMap(g => g.rows);
+  return new Set(Array.from({ length: n }, (_, i) => list[(Math.floor(i * rows.length / n) + Math.max(0, start - 1)) % rows.length].id));
+}
+/** 不符規定的事由。只列勘查紀錄看得出來的兩種，其餘由承辦人填寫。 */
+export function rejectReasons(r: Row): string[] {
+  const loss = pct(r.loss), out: string[] = [];
+  if (r.crop.trim() && r.found.trim() && clean(r.crop) !== clean(r.found)) out.push(`申報作物為${r.crop.trim()}，現勘為${r.found.trim()}，與申報項目不符（第12條之1第1項第2款）`);
+  if (r.visited && loss !== null && loss < 20) out.push(`現勘損失率${r.loss.trim()}%，未達百分之二十（第12條之1第1項第3款）`);
+  return out;
+}
+export function rejectLetter(c: DisasterCase, r: Row) {
+  const why = rejectReasons(r), blank = (s: string, n: string) => s.trim() || `【${n}】`;
+  return [`主旨：臺端申請坐落${blank(r.section, "地段")}${blank(r.landNo, "地號")}地號「${blank(c.name, "災害名稱")}」農業天然災害現金救助案，經勘查與規定不符，如有意見請於【期限】前提出申覆，請查照。`, "說明：", "一、依據「農業天然災害救助辦法」第12條、第12條之1規定及臺端申請書辦理。",
+    `二、本所於${blank(cnDate(r.visited), "勘查日期")}勘查，結果如下：`, ...(why.length ? why.map((w, i) => no(i + 1) + w + "。") : ["【不符事由】"]), "三、逾期未提出申覆者，依勘查結果層報市府辦理。"].join("\n");
+}
 export const ready = (c: DisasterCase) => c.verified && !!c.source.trim() && !!c.verifiedOn;
 export function amountOf(c: DisasterCase, r: Row): { amount: number | null; note: string } {
   if (!ready(c)) return { amount: null, note: "救助標準未核實，停算" };
@@ -103,7 +126,7 @@ export const COLUMNS: [keyof Row, string, RegExp][] = [
 ];
 /** 支援由 Excel 貼上的定位字元分隔，以及 CSV。 */
 export function parseTable(text: string): string[][] {
-  const t = text.replace(/^\uFEFF/, ""), sep = t.split(/\r?\n/, 1)[0].includes("\t") ? "\t" : ",";
+  const t = text.replace(/^\uFEFF/, ""), sep = t.includes("\t") ? "\t" : ",";
   const rows: string[][] = [[]];
   let cell = "", quoted = false;
   for (let i = 0; i < t.length; i++) {
@@ -129,8 +152,8 @@ export function isoDate(s: string) {
 export const UNITS = { m2: ["平方公尺", 1n], ha: ["公頃", 10_000n], are: ["公畝", 100n] } as const;
 export type Unit = keyof typeof UNITS;
 const AREAS = ["landArea", "declared", "planted", "damaged"] as const;
-const PARTS = { sub: /^小段$/, parent: /^(?:地號)?母[地]?號$/, child: /^(?:地號)?子[地]?號$/ };
-function unitOf(text: string): Unit | "" | null {
+export const PARTS = { sub: /^小段$/, parent: /^(?:地號)?母[地]?號$/, child: /^(?:地號)?子[地]?號$/ };
+export function unitOf(text: string): Unit | "" | null {
   const t = text.normalize("NFKC").replace(/\s/g, "");
   if (!t) return "";
   if (/^(?:公頃|ha|hectares?)$/i.test(t)) return "ha";
@@ -206,7 +229,7 @@ export function merge(mine: DisasterCase, other: DisasterCase) {
   return { next: { ...mine, rows }, added, same, conflicts };
 }
 
-const FILE = { format: "agri-disaster", version: 1, model: { ...emptyDisaster(), standards: [{ crop: "", amount: "", minLoss: "" }], rows: [newRow([])] } as DisasterCase, maxRows: MAX_ROWS };
+const FILE = { format: "agri-disaster", version: 2, upgrade: { 1: (old: Record<string, unknown>) => ({ announced: "", ...old }) }, model: { ...emptyDisaster(), standards: [{ crop: "", amount: "", minLoss: "" }], rows: [newRow([])] } as DisasterCase, maxRows: MAX_ROWS };
 export const exportDisaster = (c: DisasterCase) => packCase(c, FILE);
 export function importDisaster(text: string) {
   const c = openCase(text, FILE);
