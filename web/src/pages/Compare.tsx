@@ -13,8 +13,10 @@ export default function Compare() {
   const law = useAsync(() => getLaw(id), [id]);
   useTitle(law.data ? law.data.name + " 版本比較" : "版本比較");
   const full = law.data?.versions.filter((v) => v.full) || [];
-  const a = sp.get("a") || full[full.length - 2]?.id;
-  const b = sp.get("b") || full[full.length - 1]?.id;
+  // 同一修正日期可能有多份擷取，預設取日期不同的前一版
+  const last = full[full.length - 1];
+  const a = sp.get("a") || (full.filter((v) => v.date !== last?.date).pop() || full[full.length - 2])?.id;
+  const b = sp.get("b") || last?.id;
   const [vs, setVs] = useState<[LawVersion, LawVersion] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [onlyChanged, setOnlyChanged] = useState(true);

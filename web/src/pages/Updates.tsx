@@ -39,7 +39,8 @@ function Row({ r }: { r: UpdateRow }) {
       {r.cty && <span className="tag neutral">{r.cty}</span>}{r.v && <ValidityTag status={r.v} />}</div>
     <h3><Link to={(law ? "/law/" : "/interp/") + r.id}>{r.s}</Link></h3>
     {r.x && <div className="small">{r.x}</div>}
-    {r.cmp && <Link className="small" to={`/law/${r.id}/compare`}>比對修正前後條文 →</Link>}
+    {r.cmp && <div className="small"><Link to={`/law/${r.id}/compare?${new URLSearchParams({ a: r.cmp.a, b: r.cmp.b })}`}>比對 {roc(r.cmp.d)} 版條文 →</Link>
+      {r.cmp.gap && <span className="muted">　兩版之間另有其他修正，差異不全是這次修的</span>}</div>}
     {r.seen && r.seen.slice(0, 7) > r.d.slice(0, 7) && <div className="tiny muted">本站 {roc(r.seen)} 收錄</div>}
   </div>;
 }

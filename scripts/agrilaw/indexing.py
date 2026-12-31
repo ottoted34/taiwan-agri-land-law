@@ -2,6 +2,7 @@
 so the search index can always be rebuilt and never becomes a second source of truth."""
 from __future__ import annotations
 
+import re
 import json
 import os
 import shutil
@@ -38,7 +39,7 @@ def build() -> dict:
 
     # ---- laws
     law_index = []
-    comparable = set()
+    comparable = {}
     for l in laws:
         versions = []
         vdir = paths.LAWS / "versions" / l["id"]
@@ -56,8 +57,8 @@ def build() -> dict:
                                         "former_names", "last_checked", "last_changed", "first_seen", "change_log", "foreword",
                                         "county", "docno_text", "published_date", "system_path", "review")}
         detail["versions"] = versions
-        if sum(bool(v["full"]) for v in versions) >= 2:
-            comparable.add(l["id"])
+        if pair := amendment_pair(l, versions):
+            comparable[l["id"]] = pair
         write_json(out / "laws" / f"{l['id']}.json", detail, compact=True)
         law_index.append({"id": l["id"], "n": l["name"], "lv": l.get("level"), "st": l.get("status"), "md": l.get("modified_date"),
                           "tp": l.get("topics", []), "core": bool(l.get("core")), "src": l.get("primary_source"),
@@ -214,7 +215,21 @@ def facility_annexes(laws: list[dict]) -> dict:
                         for a in data["annexes"]]}
 
 
-def updates(laws: list[dict], interps: list[dict], comparable=(), today: str | None = None) -> dict:
+def amendment_pair(law: dict, versions: list[dict]) -> dict | None:
+    """最新版與修正日期較早的前一份全文。同一次修正可能有多份擷取，不可互相比對。gap 表示兩版之間另有修正。"""
+    full = [v for v in versions if v["full"] and v["date"]]
+    latest = law.get("modified_date")
+    after = [v for v in full if v["date"] == latest]
+    before = [v for v in full if latest and v["date"] < latest]
+    if not after or not before:
+        return None
+    a, b = max(before, key=lambda v: v["date"]), after[-1]
+    gap = any(a["date"] < (h.get("date") or "") < latest and re.search("修正(?:公布|發布)|增訂|刪除", h.get("text", ""))
+              for h in law.get("histories", []))
+    return {"a": a["id"], "b": b["id"], "d": a["date"], "gap": gap}
+
+
+def updates(laws: list[dict], interps: list[dict], comparable: dict | None = None, today: str | None = None) -> dict:
     """近一年官方修正的法規與發布的函釋，以官方日期排列。課程摘錄與未載日期的函釋不列。"""
     today = today or datetime.now(TW).date().isoformat()
     since = f"{int(today[:4]) - 1}{today[4:]}"
@@ -225,7 +240,7 @@ def updates(laws: list[dict], interps: list[dict], comparable=(), today: str | N
         if not entries and since <= (l.get("modified_date") or "") <= today:
             entries = [{"date": l["modified_date"], "text": ""}]
         rows += [{"t": "law", "id": l["id"], "d": h["date"], "s": l["name"], "x": h.get("text", ""),
-                  "cty": l.get("county"), "cmp": l["id"] in comparable and h["date"] == l.get("modified_date")} for h in entries]
+                  "cty": l.get("county"), "cmp": (comparable or {}).get(l["id"]) if h["date"] == l.get("modified_date") else None} for h in entries]
     rows += [{"t": "interp", "id": r["id"], "d": r["date"], "s": r.get("subject") or r["docno"], "x": r["docno"],
               "v": (r.get("validity") or {}).get("status"), "seen": (r.get("first_seen") or "")[:10]}
              for r in interps if since <= (r.get("date") or "") <= today and "course_summary" not in r.get("flags", [])]
