@@ -322,3 +322,4 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
   .nav-more > div { position:static; border:0; box-shadow:none; padding:0 0 0 12px; }
 }
 @media(max-width:760px) { .entries { grid-template-columns:1fr 1fr; gap:10px; } .entries a { padding:12px; } }
+.updates { margin:14px 0; }

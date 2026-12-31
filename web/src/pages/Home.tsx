@@ -40,7 +40,7 @@ export default function Home() {
           ["/permit","設施容許使用","申請、展延、變更與廢止"],
         ].map(([path,label,hint])=><Link key={path} to={path}><strong>{label}</strong><span>{hint}</span></Link>)}
       </nav>
-      <p className="row">第一次使用？<a href="./guides/overview.pdf" target="_blank" rel="noreferrer">看一頁說明（PDF）</a>{county&&<Link to="/regions">{county}規定</Link>}</p>
+      <p className="row">第一次使用？<a href="./guides/overview.pdf" target="_blank" rel="noreferrer">看一頁說明（PDF）</a>　<Link to="/updates">最近更新的法規與函釋 →</Link>{county&&<Link to="/regions">{county}規定</Link>}</p>
       <details className="more-tools"><summary>更多查詢工具</summary>
       <div className="chips" style={{ marginTop: 10 }}>{QUICK.map((k) => <button key={k} className="chip" onClick={() => go(k)}>{k}</button>)}</div>
       <div className="grid cols-2 case-links">
