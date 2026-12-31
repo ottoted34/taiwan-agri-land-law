@@ -8,10 +8,10 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   const errs=[],reqs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
   let unload=0;p.on('dialog',d=>{if(d.type()==='beforeunload')unload++;return d.accept();});
   const base='http://127.0.0.1:4173/#';
-  await p.goto(base+'/permit/plan');await p.locator('main').getByRole('link',{name:'多筆土地面積檢核'}).click();
-  await p.getByRole('heading',{level:1,name:'多筆土地面積檢核'}).waitFor();
-  await p.goto(base+'/desk');await p.getByRole('link',{name:/多筆土地面積檢核/}).click();
-  await p.waitForFunction(()=>document.title.startsWith('多筆土地面積檢核'));
+  await p.goto(base+'/permit/plan');await p.locator('main').getByRole('link',{name:'設施占地比例試算'}).click();
+  await p.getByRole('heading',{level:1,name:'設施占地比例試算'}).waitFor();
+  await p.goto(base+'/desk');await p.getByRole('link',{name:/設施占地比例試算/}).click();
+  await p.waitForFunction(()=>document.title.startsWith('設施占地比例試算'));
   p.on('request',r=>reqs.push(r.method()+' '+r.url()));
   await p.screenshot({path:S+`/${name}-0.png`});
   const f=(id,v)=>p.locator(`[id="${id}"]`).fill(v);
@@ -19,7 +19,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   for(const [i,n,a] of [[1,'0000','1500'],[2,'0001','1000']]){
    if(i>1)await p.getByRole('button',{name:'＋ 新增土地'}).click();
    for(const [k,v] of Object.entries({county:'測試市',town:'範例區',section:'測試段',parent:'0012',child:n,registered:a}))await f(`parcels.p${i}.${k}`,v);
-   await p.getByRole('button',{name:'納入面積同登記面積'}).nth(i-1).click();
+   await p.getByRole('button',{name:'全部計入（同登記面積）'}).nth(i-1).click();
   }
   await p.getByRole('button',{name:'＋ 新增設施'}).click();
   await f('facilities.f1.name','既有設施');await f('facilities.f1.area','350');await f('facilities.f1.allocations.p1','200');
@@ -40,7 +40,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   // 重複、負數
   await f('parcels.p2.child','');await p.getByText('與第 1 筆土地重複').first().waitFor();
   await f('parcels.p1.included','-1');
-  await p.getByRole('button',{name:/納入計算面積不可為負數/}).click();
+  await p.getByRole('button',{name:/要計入的面積不可為負數/}).click();
   assert.equal(await p.evaluate(()=>document.activeElement.id),'parcels.p1.included');
   assert.equal(await p.locator('[id="parcels.p1.included"]').getAttribute('aria-invalid'),'true');
   await p.screenshot({path:S+`/${name}-2.png`});

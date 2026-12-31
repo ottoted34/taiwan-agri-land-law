@@ -5,7 +5,7 @@ import { useAsync } from "../components/ui";
 const repo="https://github.com/ottoted34/taiwan-agri-land-law";
 const sections=[
   ["受理與查核","從事實找條文，逐項確認原函、例外和地方規定。",[["/land","農用認定"],["/permit","設施容許"],["/regions","縣市比較"],["/forms","表件中心"]]],
-  ["整理案件","以不含個資的摘要建立清單，選取依據後匯出。",[["/area-check","多筆土地面積檢核"],["/assist","試算與公文草稿"],["/library","收藏與匯出"],["/guide","操作說明"],["/about","共用電腦與隱私"]]],
+  ["整理案件","以不含個資的摘要建立清單，選取依據後匯出。",[["/area-check","設施占地比例試算"],["/assist","試算與公文草稿"],["/library","收藏與匯出"],["/guide","操作說明"],["/about","共用電腦與隱私"]]],
   ["查證與協作","查看尚缺的證據，補充可對外公開的資料。",[["/quality","查核清單"],["/sources","來源與更新"],["/afa","農糧署線索"],["/contribute","補充與勘誤"]]],
 ] as const;
 export default function Desk(){

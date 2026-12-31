@@ -80,7 +80,7 @@ it("分母為零與未選計算範圍", () => {
   expect(messages(c, "parcels.p1.included")[0]).toContain("分母");
   expect(checkArea(c).result).toBeNull();
   c.parcels.forEach(p => { p.inScope = false; });
-  expect(messages(c, "parcels.p1.inScope")[0]).toContain("範圍");
+  expect(messages(c, "parcels.p1.inScope")[0]).toContain("要計入");
 });
 it("上限須大於 0 且不超過 100", () => {
   for (const limit of ["0", "-5", "101", "x"]) expect(messages({ ...sample(), limit }, "limit")[0], limit).toMatch(/^error/);

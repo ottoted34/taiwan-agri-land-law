@@ -326,7 +326,8 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 
 .area-tool > h2 { margin-top:24px; }
 .area-tool fieldset { margin:0 0 14px; min-width:0; }
-.area-tool legend { font-weight:700; padding:0 6px; }
+.area-tool legend { float:left; width:100%; padding:0; font-weight:700; font-size:1.05rem; }
+.area-tool legend + * { clear:both; }
 .area-tool label { margin-bottom:0; }
 .area-tool label.area-check { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
 .area-tool label.area-file { display:inline-flex; position:relative; overflow:hidden; }
@@ -339,6 +340,9 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .area-tool .btn { min-height:36px; }
 .area-tool .btn:disabled { opacity:.5; cursor:not-allowed; }
 .area-fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:12px 14px; margin:10px 0; align-items:start; }
+.area-fields.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:860px) { .area-fields.four { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .area-fields.four { grid-template-columns:minmax(0,1fr); } }
 .area-allocation .btn { margin-top:6px; }
 .area-notes { display:block; font-size:.88rem; margin-top:4px; }
 .area-notes span { display:block; }

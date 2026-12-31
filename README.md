@@ -24,7 +24,7 @@
 | 比對地方規定 | [縣市法規](https://ottoted34.github.io/taiwan-agri-land-law/#/regions) 展開「跨縣市查待核正文」，可查條文並下載核對工作單 |
 | 查分管契約與違規切結 | [共有土地](https://ottoted34.github.io/taiwan-agri-land-law/#/land/shared) 的原函、官方下載頁及持分試算 |
 | 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
-| 合計多筆土地與設施面積 | [多筆土地面積檢核](https://ottoted34.github.io/taiwan-agri-land-law/#/area-check)，核對跨地號分配、占比與上限差額，可列印及匯出 JSON |
+| 合計多筆土地與設施面積 | [設施占地比例試算](https://ottoted34.github.io/taiwan-agri-land-law/#/area-check)，核對跨地號分配、占比與上限差額，可列印及匯出 JSON |
 | 辦新人訓練 | [一頁使用說明](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
 | 導入內網或下載資料 | [離線版與 JSON 資料包](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)、[內網部署及 JSON v1](docs/deployment.md) |
 | 回報及維護 | [協作流程](CONTRIBUTING.md)、[資安通報](SECURITY.md)、[版本紀錄](CHANGELOG.md) |
