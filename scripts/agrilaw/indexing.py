@@ -62,6 +62,7 @@ def build() -> dict:
                           "h": [[h.get("date") or "", h.get("text", "")[:160]] for h in l.get("histories", [])],
                           "a": [[a["key"], a.get("label"), a.get("chapter"), a["text"]] for a in l["articles"]]})
     write_json(out / "search-laws.json", law_index, compact=True)
+    write_json(out / "annexes.json", facility_annexes(laws), compact=True)
 
     # ---- interpretations
     it_index = []
@@ -150,6 +151,7 @@ def build() -> dict:
         "agency_names": {k: v.get("short") or v["name"] for k, v in agencies.items()},
         "topics": load_yaml(paths.CONFIG / "topics" / "topics.yaml"),
         "synonyms": load_yaml(paths.CONFIG / "synonyms" / "search_synonyms.yaml")["groups"],
+        "related": load_yaml(paths.CONFIG / "synonyms" / "search_synonyms.yaml").get("related") or {},
         "latest": {"interps": [x["id"] for x in [r for r in it_index if r["d"] and r["kind"] != "excerpt"][:8]], "tech": [x["id"] for x in tech_index[:6]],
                    "laws": [l["id"] for l in sorted(laws, key=lambda l: l.get("modified_date") or "", reverse=True)[:6]]},
         "counties": county_summary(laws),
@@ -177,6 +179,36 @@ def build() -> dict:
                       "dating": {"type": "object", "required": ["conflict", "evidence"]}}}
     })
     return {"out": str(out), **counts}
+
+
+def facility_annexes(laws: list[dict]) -> dict:
+    """附表細目。官方附件網址與擷取時不同，代表附表可能已修正，標示 outdated 供網站提醒。"""
+    folder = paths.CONFIG / "facilities"
+    data = read_json(folder / "annexes.json")
+    names = load_yaml(folder / "aliases.yaml")
+    law = next((l for l in laws if l["id"] == data["law"]), None)
+    pdfs = [a for a in (law or {}).get("attachments", []) if a.get("name", "").upper().endswith(".PDF")]
+    current = {a.get("url") for a in pdfs}
+
+    def latest(annex: dict) -> str:
+        """已更換時連到同名附表的新檔；找不到就留空，由網站改連法規頁。"""
+        if annex["url"] in current:
+            return annex["url"]
+        return next((a["url"] for a in pdfs if a["name"].startswith(annex["title"][:3])), "")
+    items, used = [], set()
+    for annex in data["annexes"]:
+        for i, row in enumerate(annex["items"], 1):
+            key = f"{annex['annex']} {row['name']}"
+            hits = [k for k in names["aliases"] if key.startswith(k)]
+            used.update(hits)
+            items.append({"id": f"{annex['annex']}-{i}", "annex": annex["annex"], "category": row["category"], "name": row["name"],
+                          "rule": row["rule"], "land": row["land"], "pages": row["pages"],
+                          "alias": sorted({a for k in hits for a in names["aliases"][k]})})
+    if unused := set(names["aliases"]) - used:
+        raise ValueError(f"附表俗稱對照找不到細目 {sorted(unused)}")
+    return {"law": data["law"], "modified_date": data["modified_date"], "notes": names["notes"], "items": items,
+            "annexes": [{"annex": a["annex"], "title": a["title"], "url": latest(a), "outdated": a["url"] not in current}
+                        for a in data["annexes"]]}
 
 
 def county_summary(laws: list[dict]) -> list[dict]:
@@ -234,6 +266,10 @@ def health(max_age_hours: float) -> tuple[bool, str]:
     last_list = rmis.get("last_full_listing") or rmis.get("last_full_compare")
     if not last_list or now - datetime.fromisoformat(last_list) > timedelta(days=8):
         bad.append(f"rmis-interpretations: 超過 8 天未取得完整列表（上次 {last_list or '無紀錄'}）")
+    law = Store(paths.LAWS, cache=False).get("M0020022")
+    stale = [str(a["annex"]) for a in facility_annexes([law] if law else [])["annexes"] if a["outdated"]] if law else []
+    if stale:
+        bad.append(f"容許辦法附表{'、'.join(stale)}的官方檔案已更換，請重新擷取核對（scripts/tools/extract_annexes.py）")
     if bad:
         return False, "資料同步逾時：\n" + "\n".join(bad)
     return True, "所有每日來源皆於期限內成功同步"

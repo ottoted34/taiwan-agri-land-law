@@ -1,4 +1,4 @@
-import { questionWords } from "./research";
+import { questionWords, topics } from "./research";
 /**
  * Search engine. Chinese text is matched by normalised substring (no word segmentation needed,
  * so 專有名詞 like「資材室」are never split). Each whitespace-separated term must match (AND),
@@ -21,9 +21,13 @@ export function parseQuery(
   synonyms: string[][],
   lawNames: Record<string, string>,
   lawAliases?: Record<string, string>,
+  related: Record<string, string[]> = {},
 ): ParsedQuery {
   let q = raw.normalize("NFKC").trim();
   const words = questionWords(q);
+  if (words.length) for (const [k, v] of Object.entries(related)) {
+    if (q.includes(k) && !words.some((g) => g.some((t) => t.includes(k) || v.includes(t)))) words.push(k.length > 1 ? [k, ...v] : v);
+  }
   if (words.length) return { raw, terms: words.map((g) => g.map(norm)), docno: null, date: null, article: null, lawHint: null };
   let docno: string | null = null;
   const dm = q.match(/([一-鿿]{1,8}字)\s*第\s*([0-9A-Za-z\-]+)\s*號/);
@@ -60,9 +64,44 @@ export function parseQuery(
     const n = norm(t);
     // 合併所有包含該詞的同義詞群組（避免跨群組詞如「溫網室」遺漏另一群組）
     const matchedGroups = synonyms.filter((g) => g.some((s) => norm(s) === n));
-    return Array.from(new Set([n, ...matchedGroups.flatMap((g) => g.map(norm))]));
+    return Array.from(new Set([n, ...matchedGroups.flatMap((g) => g.map(norm)), ...(related[t] || []).map(norm)]));
   });
   return { raw, terms, docno, date, article, lawHint };
+}
+
+// 本站幾乎每筆都涉及農地，拆詞時不作為限縮條件；其餘為不具檢索意義的連接用語。
+const FILLER = /農業用地|農地|土地|田裡|上面|可不可以|能不能|可以|能否|可否|得否|是否|如何|怎麼|最大|最小|上限|下限|多大|多高|多少|[蓋建設放在要能可的上裡內嗎呢做作申請興]/g;
+
+/** 字面查無資料時，依已知用語（長詞優先）拆開連寫的查詢。無法辨識的字列在 ignored，由畫面告知使用者。 */
+export function splitQuery(q: ParsedQuery, synonyms: string[][], related: Record<string, string[]> = {}): { pq: ParsedQuery; ignored: string[] } | null {
+  if (q.docno || q.date) return null;
+  const groups = new Map<string, string[]>();
+  const add = (word: string, variants: string[]) => {
+    const key = norm(word);
+    groups.set(key, Array.from(new Set([...(groups.get(key) || (key.length > 1 ? [key] : [])), ...variants.map(norm)])));
+  };
+  for (const g of [...synonyms, ...topics]) for (const w of g) add(w, g);
+  for (const [w, v] of Object.entries(related)) add(w, v);
+  const vocab = Array.from(groups.keys()).sort((a, b) => b.length - a.length);
+  const terms: string[][] = [], ignored: string[] = [];
+  let changed = false;
+  for (const group of q.terms) {
+    if (groups.has(group[0])) { terms.push(group); continue; }
+    let rest = group[0];
+    const found: [number, string][] = [];
+    for (const w of vocab) {
+      const at = rest.indexOf(w);
+      if (at >= 0) { found.push([at, w]); rest = rest.slice(0, at) + " ".repeat(w.length) + rest.slice(at + w.length); }
+    }
+    if (!found.length) { terms.push(group); continue; }
+    changed = true;
+    for (const [, w] of found.sort((a, b) => a[0] - b[0])) {
+      const next = groups.get(w)!;
+      if (!terms.some((t) => t.some((x) => next.includes(x)))) terms.push(next);
+    }
+    ignored.push(...rest.replace(FILLER, " ").split(/\s+/).filter(Boolean));
+  }
+  return changed ? { pq: { ...q, terms }, ignored } : null;
 }
 
 const countIn = (hay: string, needle: string, cap = 5) => {
@@ -172,12 +211,15 @@ export function searchArticles(data: PreparedArticle[], q: ParsedQuery, lawFilte
     if (law && a.law.id !== law) continue;
     if (q.article && a.key !== q.article) continue;
     if (q.docno || q.date) continue;
-    let score = 1 + (a.law.core ? 2 : 0);
+    let score = 1;
     if (q.terms.length) {
       const s = scoreFields([[a.n, 3], [a.t, 1]], q.terms);
       if (!s) continue;
       score += s;
     } else if (!law && !q.article) continue;
+    // 同樣提到查詢用語時，農地核心法規先於只附帶提及的其他法規
+    if (a.law.core || a.law.id === "M0110013") score = (score + 2) * 2;
+    else if (!law) score *= a.law.cty ? 0.8 : /農/.test(a.law.n) ? 1.5 : 1;   // 縣市規定列在中央規定之後
     hits.push({ a, score });
   }
   return hits;

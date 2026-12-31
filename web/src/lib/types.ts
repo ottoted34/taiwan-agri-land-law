@@ -10,6 +10,9 @@ export interface InterpIdx {
   id: string; no: string; d: string | null; ag: string; agid: string | null; h: boolean; cat: string; s: string; c: string;
   tp: string[]; v: string; rel: [lawId: string, article: string | null, kind: string][]; fl: string[]; yh?: number | null;
 }
+export interface AnnexItem { id: string; annex: number; category: string; name: string; rule: string; land: string; pages: number[]; alias: string[] }
+export interface AnnexData { law: string; modified_date: string; notes: Record<string, string>; items: AnnexItem[];
+  annexes: { annex: number; title: string; url: string; outdated: boolean }[] }
 /** 不含內文的函釋清單，供只列標題的頁面使用。 */
 export type InterpRow = Pick<InterpIdx, "id" | "no" | "d" | "s" | "v" | "rel" | "fl" | "yh" | "kind" | "seen">;
 export interface TechIdx {
@@ -27,7 +30,7 @@ export interface Manifest {
   law_redirects?: Record<string, string>;
   agency_names: Record<string, string>;
   topics: { legal_topics: Record<string, { label: string; keywords: string[] }>; technical_topics: Record<string, { group: string; label: string; keywords: string[] }> };
-  synonyms: string[][];
+  synonyms: string[][]; related: Record<string, string[]>;
   latest: { interps: string[]; tech: string[]; laws: string[] };
   counties?: County[];
 }

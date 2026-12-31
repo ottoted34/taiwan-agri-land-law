@@ -22,7 +22,7 @@ const man: Manifest = {
     },
     technical_topics: {},
   },
-  synonyms: [
+  related: {}, synonyms: [
     ["資材室", "農業資材室", "資材倉庫"],
     ["菇類栽培場", "菇寮"],
     ["綠能設施", "太陽光電", "光電"],

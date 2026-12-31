@@ -3,6 +3,7 @@ import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
 import Contribute from "./pages/Contribute";
 import { Privacy } from "./components/Privacy";
+import Annexes from "./pages/Annexes";
 import Disputes from "./pages/Disputes";
 import Library from "./pages/Library";
 import { SelectionBar } from "./components/LibraryTools";
@@ -30,7 +31,7 @@ import Assist from "./pages/Assist";
 
 const NAV: [string, string][] = [
   ["/land", "農地認定"], ["/permit", "設施容許"], ["/search", "搜尋"], ["/laws", "法規"], ["/search?type=interp", "函釋"],
-  ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/desk", "承辦專區"],
+  ["/disputes", "爭點庫"], ["/annex", "設施附表"], ["/facilities", "設施分類"], ["/assist", "案件審查"], ["/library", "我的收藏"], ["/desk", "承辦專區"],
 ];
 
 export default function App() {
@@ -60,6 +61,7 @@ export default function App() {
       {window.agriOffline && <p className="callout">離線快照 · {String((window.agriOffline["manifest.json"] as {built_at:string}).built_at).slice(0,10)}　外部連結與最新資料需要網路。</p>}
       {loc.pathname !== "/library" && <SelectionBar/>}
       <Routes>
+        <Route path="/annex" element={<Annexes />} />
         <Route path="/desk" element={<Desk />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />
