@@ -27,18 +27,18 @@ export function checkCensus(c: ListCase) {
   return out;
 }
 export type Base = { season: string; crop: string; planted: number; yield: number; unit: string };
-export type Total = { season: string; crop: string; villages: number; planted: number; harvested: number; output: number; avg: number | null; base?: Base; diff: number | null };
+export type Total = { season: string; crop: string; villages: number; planted: number; harvested: number; /** 有收穫但缺單位收量時為 null。 */ output: number | null; missing: number; avg: number | null; base?: Base; diff: number | null };
 /** 平均收量以收穫面積加權，不是各里數字的平均。 */
 export function censusTotals(rows: Cell[], bases: Base[] = []): Total[] {
-  const map = new Map<string, Total & { measured: number; who: Set<string> }>();
+  const map = new Map<string, Omit<Total, "output"> & { output: number; measured: number; who: Set<string> }>();
   for (const r of rows) {
     if (!r.crop) continue;
-    const k = clean(r.season) + "|" + clean(r.crop), t = map.get(k) || { season: r.season, crop: r.crop.trim(), villages: 0, planted: 0, harvested: 0, output: 0, avg: null, diff: null, measured: 0, who: new Set<string>() }, h = num(r.harvested) || 0, y = num(r.yield);
-    t.who.add(clean(r.village)); t.planted += num(r.planted) || 0; t.harvested += h; if (y !== null && h > 0) { t.output += h * y; t.measured += h; } map.set(k, t);
+    const k = clean(r.season) + "|" + clean(r.crop), t = map.get(k) || { season: r.season, crop: r.crop.trim(), villages: 0, planted: 0, harvested: 0, output: 0, missing: 0, avg: null, diff: null, measured: 0, who: new Set<string>() }, h = num(r.harvested) || 0, y = num(r.yield);
+    t.who.add(clean(r.village)); t.planted += num(r.planted) || 0; t.harvested += h; if (y !== null && h > 0) { t.output += h * y; t.measured += h; } else if (h > 0) t.missing++; map.set(k, t);
   }
   return [...map.values()].map(({ measured, who, ...t }) => {
     const base = bases.find(b => clean(b.season) === clean(t.season) && clean(b.crop) === clean(t.crop));
-    return { ...t, villages: who.size, avg: measured ? t.output / measured : null, base, diff: base && base.planted > 0 ? (t.planted - base.planted) / base.planted * 100 : null };
+    return { ...t, villages: who.size, avg: measured ? t.output / measured : null, output: t.missing ? null : t.output, base, diff: base && base.planted > 0 ? (t.planted - base.planted) / base.planted * 100 : null };
   }).sort((a, b) => b.planted - a.planted);
 }
 const API = "https://data.moa.gov.tw/Service/OpenData/FromM/TownCropData.aspx";

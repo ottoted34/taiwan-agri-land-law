@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { checkPlan, PLAN } from "./cropplan";
-import { emptyDisaster, mapRows, newRow, parseTable, sampleIds } from "./disaster";
+import { CENSUS, censusTotals } from "./census";
+import { addDays, monthsEnd, validDate } from "./days";
+import { checkRows, emptyDisaster, mapRows, newRow, parseTable, sampleIds } from "./disaster";
 import { advise, letterDocx, parcels } from "./gov";
 import { checkLeases, LEASE, leaseLetters } from "./lease";
 import { blankRow, emptyList, readList, type Cell } from "./listcase";
@@ -56,4 +58,28 @@ it("租約：申請日檢查、公文語氣、整批通知書一份一頁", () =
   const memo = leaseLetters(c, r, "2027-01-20").slice(-1)[0][1]; expect(memo).toContain("承租人仍繼續耕作，出租人不能自任耕作"); expect(memo).not.toMatch(/：[是否]/);
   const xml = strFromU8(unzipSync(letterDocx(["主旨：甲。", "主旨：乙。"]))["word/document.xml"]); expect(xml.match(/w:type="page"/g)).toHaveLength(1);
   void emptyDisaster;
+});
+it("否定的申請情形不會被當成申請，語意不明者列為待核對", () => {
+  const head = ["租約字號", "地段", "地號", "租期屆滿日", "出租人申請", "承租人申請"], one = (l: string, t: string) => { const m = readList(LEASE, [head, ["1", "a", "1", "115/12/31", l, t]], []); return [m.rows[0].lApply, m.rows[0].tApply, m.bad.length]; };
+  expect(one("未申請收回自耕", "未申請續租")).toEqual(["未申請", "未申請", 0]); expect(one("不收回", "無意願續訂")).toEqual(["未申請", "未申請", 0]);
+  expect(one("收回自耕", "申請續租")).toEqual(["收回自耕", "續訂租約", 0]); expect(one("", "放棄耕作權")).toEqual(["", "放棄耕作權", 0]); expect(one("尚未收回", "放棄續租")).toEqual(["", "", 1]);
+});
+it("不存在的日期不接受也不自動進位", () => {
+  expect(validDate("2027-02-28")).toBe(true); expect(validDate("2027-02-30")).toBe(false); expect(monthsEnd("2027-02-30", 4)).toBe(""); expect(addDays("2026-13-01", 1)).toBe("");
+  expect(run([claim({ from: "2027-02-30", to: "2027-07-01" }, "r1")]).get("r1")!.join()).toContain("耕作起日不是有效日期");
+  expect(checkRows({ ...emptyDisaster(), rows: [{ ...newRow([]), id: "r1", section: "a", landNo: "1", applied: "2026-02-31" }] }).get("r1")!.join()).toContain("申請日期不是有效日期");
+});
+it("同地號 3,000 筆重疊申報仍能在數秒內檢查完", () => {
+  const rows = Array.from({ length: 3000 }, (_, i) => claim({ applicant: "A" + i, from: `2027-01-${String(i % 28 + 1).padStart(2, "0")}` }, "r" + (i + 1))), t = Date.now();
+  expect(run(rows).get("r1")!.join()).toContain("合計 1,500 公頃"); expect(Date.now() - t).toBeLessThan(3000);
+});
+it("農情：有收穫但缺單位收量時不顯示看似完整的總收量", () => {
+  const r = (x: Cell, id: string): Cell => ({ ...blankRow(CENSUS, []), season: "一期作", crop: "南瓜", planted: "10", harvested: "10", ...x, id }), t = censusTotals([r({ village: "甲", yield: "1000" }, "r1"), r({ village: "乙" }, "r2")])[0];
+  expect(t).toMatchObject({ output: null, missing: 1, avg: 1000 }); expect(censusTotals([r({ village: "甲", yield: "1000" }, "r1")])[0]).toMatchObject({ output: 10000, missing: 0 });
+});
+it("災害與租約清冊重複匯入會提醒", () => {
+  const a = { ...newRow([]), section: "測試段", landNo: "1", applicant: "A", crop: "水稻", declared: "100", landArea: "1000" };
+  expect(checkRows({ ...emptyDisaster(), rows: [{ ...a, id: "r1" }, { ...a, id: "r2", landNo: "0001" }] }).get("r2")!.join()).toContain("重複");
+  expect([...checkRows({ ...emptyDisaster(), rows: [{ ...a, id: "r1", conflict: "r2" }, { ...a, id: "r2", conflict: "r1" }] }).values()].flat().join()).not.toContain("重複申報");
+  const l: Cell = { ...blankRow(LEASE, []), no: "1", section: "測試段", landNo: "1", end: "2026-12-31" }; expect(checkLeases({ ...emptyList(LEASE), rows: [{ ...l, id: "r1" }, { ...l, id: "r2" }] }, "2027-01-20").get("r1")!.join()).toContain("重複匯入");
 });

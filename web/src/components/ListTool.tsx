@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { CaseBar, Choice, FileButton, Memory, Notice, Text, type Message } from "./Tool";
 import { download, today } from "../lib/caseFile";
+import { validDate } from "../lib/days";
 import { parseTable, UNITS, type Unit } from "../lib/disaster";
 import { cnDate } from "../lib/gov";
 import { blankRow, headOf, openList, packList, readList, type Cell, type Issues, type ListCase, type Spec } from "../lib/listcase";
@@ -13,7 +14,7 @@ type Props = {
   /** 每筆的狀態標示、匯出加欄、展開後的說明，以及清單上下方的區塊。 */
   status?: (r: Cell) => ReactNode; extra?: [string, (r: Cell) => string][]; detail?: (r: Cell) => ReactNode; top?: ReactNode; bottom?: (c: ListCase) => ReactNode; /** 清單上方的整批操作，不列印。 */ actions?: (c: ListCase) => ReactNode; printCols: string[]; hint?: string;
 };
-const isDate = (v: string) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isDate = (v: string) => !v || validDate(v);
 export default function ListTool({ spec, store, check, sample, summary, status, extra = [], detail, top, bottom, actions, printCols, hint }: Props) {
   const c = store.use(), slow = useDeferredValue(c), issues = useMemo(() => check(slow), [slow, check]);
   const [msg, setMsg] = useState<Message>({ text: "" }), [paste, setPaste] = useState(""), [only, setOnly] = useState(false), [q, setQ] = useState(""), [limit, setLimit] = useState(SIZE), [unit, setUnit] = useState<Unit | "">("");

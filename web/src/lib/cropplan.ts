@@ -12,7 +12,7 @@ export const PLAN: Spec = {
   cols: [
     { key: "applicant", name: "申報代號", re: /^(?:申報|申請|農戶)?(?:代號|編號|序號|戶號|檔號)$/ }, { key: "applied", name: "申報日期", re: /^(?:申報|受理)日期?$/, kind: "date" },
     { key: "section", name: "地段", re: /^(?:地段|段別|段名|段小段|段)$/ }, { key: "landNo", name: "地號", re: /^地號$/ }, { key: "farm", name: "可耕面積", re: /^(?:可耕|耕地|土地)(?:地)?面積$/, kind: "area" },
-    { key: "kind", name: "措施", re: /^(?:申報)?(?:措施|項目|措施別|項目別)$/, kind: "pick", options: [["轉（契）作", /轉|契/], [ENV, /環境|休耕|維護|綠肥|翻耕/], ["自行復耕", /復耕/], ["繳售公糧", /公糧|稻作|種稻/]] },
+    { key: "kind", name: "措施", re: /^(?:申報)?(?:措施|項目|措施別|項目別)$/, kind: "pick", options: [["轉（契）作", /^(?!.*(?:未|不|無|沒)).*(?:轉|契)/], [ENV, /環境|休耕|維護|綠肥|翻耕/], ["自行復耕", /復耕/], ["繳售公糧", /公糧|稻作|種稻/]] },
     { key: "crop", name: "作物", re: /^(?:申報)?(?:作物|作物別|作物名稱)$/ }, { key: "area", name: "申報面積", re: /^申報面積$/, kind: "area" },
     { key: "from", name: "耕作起日", re: /^(?:耕作|種植)?(?:期間)?(?:起日|起始日|開始日|起)$/, kind: "date" }, { key: "to", name: "耕作迄日", re: /^(?:耕作|種植)?(?:期間)?(?:迄日|結束日|迄|止日)$/, kind: "date" },
     { key: "party", name: "契作主體", re: /^契作(?:主體|對象|單位)$/ }, { key: "visited", name: "勘查日期", re: /^勘查日期?$/, kind: "date" }, { key: "found", name: "現勘作物", re: /^(?:現勘|勘查)作物$/ },
@@ -48,14 +48,22 @@ export function checkPlan(c: ListCase) {
     if (rows.filter(r => r.kind === ENV).length > 1) rows.filter(r => r.kind === ENV).forEach(r => add(r, "同地號一年申報超過 1 次生產環境維護"));
     const spans = new Set(rows.filter(r => r.from).map(r => r.from + r.to));
     if (spans.size > 2) rows.forEach(r => add(r, `同地號申報 ${spans.size} 個耕作期間，每年至多 2 次`));
+    const same = (x: Cell) => [x.applicant, x.kind, x.crop, x.from, x.to].map(clean).join("|"), count = new Map<string, number>();
+    for (const r of rows) count.set(same(r), (count.get(same(r)) || 0) + 1);
+    // 依起日掃描一次，得到各起日同時存在的總面積，避免每筆重算。
+    const live = rows.filter(r => r.from && r.to && r.from <= r.to).map(r => ({ r, from: r.from, to: r.to, area: micro(r.area) || 0n })), ends = [...live].sort((a, b) => a.to < b.to ? -1 : 1);
+    const days: { day: string; sum: bigint; n: number }[] = []; let sum = 0n, n = 0, e = 0;
+    for (const x of [...live].sort((a, b) => a.from < b.from ? -1 : 1)) {
+      while (e < ends.length && ends[e].to < x.from) { sum -= ends[e++].area; n--; }
+      sum += x.area; n++;
+      const last = days[days.length - 1]; if (last?.day === x.from) { last.sum = sum; last.n = n; } else days.push({ day: x.from, sum, n });
+    }
+    const kinds = [...new Map(live.map(x => [[x.r.kind, x.r.crop, x.from, x.to].join("|"), x])).values()];
     for (const r of rows) {
-      const meet = rows.filter(x => x !== r && r.from && r.to && x.from && x.to && x.from <= r.to && r.from <= x.to);
-      if (meet.some(x => x.kind !== r.kind || x.crop !== r.crop)) add(r, "和同地號其他措施的耕作期間重疊，請確認是否分區耕作");
-      const same = (x: Cell) => [x.applicant, x.kind, x.crop, x.from, x.to].map(clean).join("|");
-      if (rows.some(x => x !== r && same(x) === same(r))) add(r, "同地號、同措施與期間重複申報，請確認是否重複匯入或分區耕作");
-      // 取同一時間實際並存的最大面積，先後兩期不相加。
-      const farm = micro(r.farm), group = [r, ...meet], sum = group.map(x => x.from > r.from ? x.from : r.from).map(day => group.filter(x => x.from <= day && day <= x.to).reduce((a, x) => a + (micro(x.area) || 0n), 0n)).reduce((a, b) => a > b ? a : b, 0n);
-      if (meet.length && farm !== null && sum > farm) add(r, `同期間申報合計 ${ha(Number(sum) / 1e6)} 公頃，超過可耕面積 ${ha(Number(farm) / 1e6)} 公頃`);
+      if (count.get(same(r))! > 1) add(r, "同地號、同措施與期間重複申報，請確認是否重複匯入或分區耕作");
+      if (kinds.some(x => r.from && r.to && x.from <= r.to && r.from <= x.to && (x.r.kind !== r.kind || x.r.crop !== r.crop))) add(r, "和同地號其他措施的耕作期間重疊，請確認是否分區耕作");
+      const farm = micro(r.farm), most = days.filter(d => d.n > 1 && d.day >= r.from && d.day <= r.to).reduce((a, d) => d.sum > a ? d.sum : a, 0n);
+      if (farm !== null && most > farm) add(r, `同期間申報合計 ${ha(Number(most) / 1e6)} 公頃，超過可耕面積 ${ha(Number(farm) / 1e6)} 公頃`);
     }
   }
   return out;

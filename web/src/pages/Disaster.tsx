@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CaseBar, Choice, FileButton, Memory, Notice, Text, type Message } from "../components/Tool";
 import { download, today } from "../lib/caseFile";
 import { amountOf, checkRows, landKey, rejectLetter, rejectReasons, reliefDates, sampleIds, COLUMNS, emptyDisaster, exportDisaster, groupRows, importDisaster, mapRows, merge, newRow, parseTable, ready, totals, UNITS, type DisasterCase, type Row, type Unit } from "../lib/disaster";
+import { validDate } from "../lib/days";
 import { cnDate, letterDocx } from "../lib/gov";
 import { CopyButton, ExtLink } from "../components/ui";
 import { officialUrl } from "../lib/business";
@@ -30,7 +31,7 @@ function RowCard({ c, r, issues }: { c: DisasterCase; r: Row; issues: string[] }
   const a = amountOf(c, r);
   return <details className="card disaster-row"><summary><strong>{r.section || "未填地段"} {r.landNo || "未填地號"}</strong>　{r.applicant || "未填代號"}　{r.found || r.crop || "未填作物"}　{issues.length ? <span className="tag warn">待查 {issues.length}</span> : r.visited ? <span className="tag law">已勘查</span> : <span className="tag neutral">未勘查</span>}</summary>
     {issues.length > 0 && <ul className="small">{issues.map(m => <li key={m}>{m}</li>)}</ul>}
-    <div className="area-fields">{COLUMNS.map(([k, name]) => <Text key={k} id={r.id + "." + k} label={name + (["landArea", "declared", "planted", "damaged"].includes(k) ? "（平方公尺）" : k === "loss" ? "（%）" : "")} value={r[k]} type={DATES.has(k) && (!r[k] || /^\d{4}-\d{2}-\d{2}$/.test(r[k])) ? "date" : undefined} decimal={NUMBERS.has(k)} set={v => patchRow(r.id, { [k]: v })} />)}</div>
+    <div className="area-fields">{COLUMNS.map(([k, name]) => <Text key={k} id={r.id + "." + k} label={name + (["landArea", "declared", "planted", "damaged"].includes(k) ? "（平方公尺）" : k === "loss" ? "（%）" : "")} value={r[k]} type={DATES.has(k) && (!r[k] || validDate(r[k])) ? "date" : undefined} decimal={NUMBERS.has(k)} set={v => patchRow(r.id, { [k]: v })} />)}</div>
     {rejectReasons(r).length > 0 && <details><summary>勘查不符通知草稿</summary><pre className="doc draft">{rejectLetter(c, r)}</pre><p className="small">若屬公告的簡化勘查案件，損失率未達 20% 的規定不適用，請先確認。救助處分由縣市政府作成，這份只通知勘查結果。</p><div className="row"><button className="btn small" onClick={() => download("勘查不符通知草稿.docx", new Uint8Array(letterDocx(rejectLetter(c, r))), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}>下載 Word</button><CopyButton text={rejectLetter(c, r)} label="複製通知" /></div></details>}
     <div className="row"><span>試算　<strong>{money(a.amount)}</strong>{a.note && `（${a.note}）`}</span><div className="spacer" />
       {r.conflict && <button className="btn ghost small" onClick={() => { if (confirm("保留這一筆，刪除另一個衝突版本？")) patch({ rows: c.rows.filter(x => x.id !== r.conflict).map(x => x.id === r.id ? { ...x, conflict: "" } : x) }); }}>保留這個版本</button>}
@@ -99,11 +100,11 @@ export default function Disaster() {
       <p className="small">拍照可用<Link to="/survey">現勘照片紀錄</Link>，再把張數填回來。</p>
       {c.rows.length > 0 && <section className="card research-head"><h2>四、統計</h2><Totals sums={sums} /></section>}
     </div>
-    <PrintSheet c={slow} />
+    <PrintSheet c={slow} issues={issues} />
   </>;
 }
-const PrintSheet = memo(function PrintSheet({ c }: { c: DisasterCase }) {
-  const issues = checkRows(c), sums = totals(c), all = groupRows(c.rows);
+const PrintSheet = memo(function PrintSheet({ c, issues }: { c: DisasterCase; issues: Map<string, string[]> }) {
+  const sums = totals(c), all = groupRows(c.rows);
   return <section className="area-print" aria-hidden><p className="print-title">農業天然災害勘查表</p><p>災害　{c.name || "—"}　　公告　{c.notice || "—"}　　地區　{c.region || "—"}　　列印日　{cnDate(today())}</p>
       {all.map(g => <div key={g.village + g.section}><h2>{g.village || "未填村里"}　{g.section || "未填地段"}</h2><table className="t"><thead><tr>{["地號", "代號", "土地", "申報作物", "申報", "現勘作物", "種植", "受災", "損害%", "照片", "待查事項"].map(h => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{g.rows.map(r => <tr key={r.id}><td>{r.landNo}</td><td>{r.applicant}</td><td>{r.landArea}</td><td>{r.crop}</td><td>{r.declared}</td><td>{r.found}</td><td>{r.planted}</td><td>{r.damaged}</td><td>{r.loss}</td><td>{r.photos}</td><td>{(issues.get(r.id) || []).join("；")}</td></tr>)}</tbody></table></div>)}

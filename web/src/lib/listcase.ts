@@ -1,5 +1,6 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
+import { validDate } from "./days";
 import { bareArea, clean, isoDate, PARTS, twoAreas, UNITS, unitOf, type Unit } from "./disaster";
 
 export type Cell = Record<string, string>;
@@ -80,6 +81,6 @@ export function checkFormat(spec: Spec, rows: Cell[], add: (r: Cell, m: string) 
   for (const r of rows) for (const c of spec.cols) {
     const v = r[c.key]; if (!v) continue;
     if ((c.kind === "area" || c.kind === "num") && num(v) === null) add(r, `${c.name}不是有效數字`);
-    if (c.kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) add(r, `${c.name}的日期格式無法辨識`);
+    if (c.kind === "date" && !validDate(v)) add(r, `${c.name}不是有效日期`);
   }
 }

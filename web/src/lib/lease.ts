@@ -19,8 +19,8 @@ export const LEASE: Spec = {
     { key: "no", name: "租約字號", re: /^(?:耕地)?(?:租約)?(?:字號|編號|書號|號碼|號次|案號)$/ }, { key: "landlord", name: "出租人代號", re: /^出租人(?:代號|編號)$/ }, { key: "tenant", name: "承租人代號", re: /^承租人(?:代號|編號)$/ },
     { key: "section", name: "地段", re: /^(?:地段|段別|段名|段小段|段)$/ }, { key: "landNo", name: "地號", re: /^地號$/ }, { key: "area", name: "承租面積", re: /^(?:承租|出租|租佃)?面積$/, kind: "area" },
     { key: "end", name: "租期屆滿日", re: /^(?:租期|租約)?(?:屆滿日?期?|期滿日?期?|迄日?|終止日|到期日)$/, kind: "date" },
-    { key: "lApply", name: "出租人申請", re: /^出租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["收回自耕", /收回|終止/], ["未申請", /^(?:未|無|沒)/]] },
-    { key: "tApply", name: "承租人申請", re: /^承租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["續訂租約", /續/], ["放棄耕作權", /放棄/], ["未申請", /^(?:未|無|沒)/]] },
+    { key: "lApply", name: "出租人申請", re: /^出租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["收回自耕", /^(?!.*(?:未|無|沒|不|放棄)).*(?:收回|終止)/], ["未申請", /^(?:未|無|沒|不)/]] },
+    { key: "tApply", name: "承租人申請", re: /^承租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["續訂租約", /^(?!.*(?:未|無|沒|不|放棄)).*續/], ["放棄耕作權", /^(?!.*(?:未|無|沒|不)).*放棄(?:耕作權?|承租權?)?$/], ["未申請", /^(?:未|無|沒|不)/]] },
     { key: "lDate", name: "出租人申請日", re: /^出租人(?:申請|收件)日期?$/, kind: "date" }, { key: "tDate", name: "承租人申請日", re: /^承租人(?:申請|收件)日期?$/, kind: "date" },
     { key: "farming", name: "承租人繼續耕作", re: /^(?:承租人)?(?:繼續|現有)耕作(?:事實)?$/, kind: "pick", options: YES_NO },
     { key: "natural", name: "出租人是自然人", re: /^(?:出租人)?(?:是|為)?自然人$/, kind: "pick", options: YES_NO },
@@ -90,6 +90,9 @@ export function checkLeases(c: ListCase, today: string) {
     const d = decide(r, today, c.settings.deadline);
     if (d.tone === "wait") add(r, d.result);
   }
+  const seen = new Map<string, number>(), same = (r: Cell) => [r.no, r.tenant, landKey(r as { section: string; landNo: string })].join("|");
+  for (const r of c.rows) seen.set(same(r), (seen.get(same(r)) || 0) + 1);
+  for (const r of c.rows) if (r.no && seen.get(same(r))! > 1) add(r, "租約字號與地號相同，請確認是否重複匯入");
   for (const rows of lands.values()) if (new Set(rows.map(r => r.no)).size > 1) rows.forEach(r => add(r, `同地號有 ${rows.length} 筆租約，請核對承租範圍`));
   return out;
 }

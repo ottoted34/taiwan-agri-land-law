@@ -1,6 +1,6 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
-import { addDays, addWorkdays } from "./days";
+import { addDays, addWorkdays, validDate } from "./days";
 import { cnDate, no } from "./gov";
 
 export type Standard = { crop: string; amount: string; minLoss: string };
@@ -34,6 +34,7 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
     if (k) lands.set(k, [...(lands.get(k) || []), r]); else add(r, "地段或地號未填");
     if (r.conflict) add(r, `版本衝突，另有 ${r.conflict} 的紀錄，請核對後保留一筆`);
     for (const [v, n] of [[r.landArea, "土地面積"], [r.declared, "申報面積"], [r.planted, "種植面積"], [r.damaged, "受災面積"]]) if (v.trim() && micro(v) === null) add(r, `${n}不是有效數字`);
+    for (const [v, n] of [[r.applied, "申請日期"], [r.visited, "勘查日期"]]) if (v && !validDate(v)) add(r, `${n}不是有效日期`);
     if (r.loss.trim() && pct(r.loss) === null) add(r, "損害程度請填 0 至 100");
     if (r.crop.trim() && r.found.trim() && clean(r.crop) !== clean(r.found)) add(r, `作物不一致，申報${r.crop}、現勘${r.found}`);
     if (r.visited && !(Number(r.photos) > 0)) add(r, "已勘查但缺照片");
@@ -45,6 +46,9 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
     if (land !== null && planted !== null && planted > land) add(r, "種植面積大於土地面積");
   }
   for (const rows of lands.values()) {
+    const seen = new Map<string, number>(), same = (r: Row) => [r.applicant, r.crop].map(clean).join("|");
+    for (const r of rows) if (!r.conflict && r.applicant) seen.set(same(r), (seen.get(same(r)) || 0) + 1);
+    for (const r of rows) if ((seen.get(same(r)) || 0) > 1 && !r.conflict) add(r, "同一人、同地號、同作物重複申報，請確認是否重複匯入");
     // 同一筆的衝突版本不可重複加總，只取較大的申報面積。
     const groups = new Map<string, bigint>();
     for (const r of rows) { const g = r.conflict ? [r.id, r.conflict].sort().join() : r.id, n = micro(r.declared) || 0n; groups.set(g, n > (groups.get(g) || 0n) ? n : groups.get(g) || 0n); }
