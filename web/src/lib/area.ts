@@ -185,7 +185,8 @@ export function convertArea(raw: string, from: Unit): Record<Unit, string> | nul
 
 export const exportCase = (c: AreaCase) => JSON.stringify({ format: FORMAT, version: VERSION, case: c }, null, 2);
 
-const MAX_ROWS = 500;
+/** 新增與匯入共用同一上限，確保匯出的檔案都能匯回。 */
+export const MAX_ROWS = 500;
 type Rec = Record<string, unknown>;
 export function importCase(text: string): AreaCase {
   let data: unknown;

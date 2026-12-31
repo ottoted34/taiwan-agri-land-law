@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ExtLink } from "../components/ui";
 import {
-  checkArea, convertArea, emptyCase, exportCase, importCase, KINDS, newFacility, newParcel, parcelName, parseArea, showArea, showDiff, showPercent, UNITS,
+  checkArea, convertArea, emptyCase, exportCase, importCase, KINDS, MAX_ROWS, newFacility, newParcel, parcelName, parseArea, showArea, showDiff, showPercent, UNITS,
   type AreaCase, type Facility, type Issue, type Kind, type Parcel, type Result, type Unit,
 } from "../lib/area";
 import example from "../lib/area-example.json";
@@ -193,15 +193,10 @@ export default function AreaCheck() {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: "" });
   const { issues, result } = checkArea(c);
   const blank = isBlank(c);
-  useEffect(() => {
-    if (blank) return;
-    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [blank]);
+  const full = <p className="small">已達 {MAX_ROWS} 筆上限，請另建案件。</p>;
   const load = async (file: File) => {
     try {
-      if (file.size > 2_000_000) throw new Error("檔案超過 2 MB");
+      if (file.size > 50_000_000) throw new Error("檔案超過 50 MB");
       const next = importCase(await file.text());
       if (!replaceOk()) return;
       setAreaCase(next);
@@ -246,12 +241,12 @@ export default function AreaCheck() {
 
       <h2>二、土地</h2>
       {c.parcels.map((p, i) => <ParcelCard key={p.id} p={p} i={i} issues={issues} />)}
-      <button id="parcels" className="btn ghost" onClick={() => patch({ parcels: [...c.parcels, newParcel(c.parcels)] })}>＋ 新增土地</button>
+      <button id="parcels" className="btn ghost" disabled={c.parcels.length >= MAX_ROWS} onClick={() => patch({ parcels: [...c.parcels, newParcel(c.parcels)] })}>＋ 新增土地</button>{c.parcels.length >= MAX_ROWS && full}
 
       <h2>三、設施</h2>
       {!c.facilities.length && <p className="muted">尚未登錄設施。請分別新增既有、本次申請及排除計算的設施。</p>}
       {c.facilities.map((f, i) => <FacilityCard key={f.id} f={f} i={i} parcels={c.parcels} issues={issues} />)}
-      <button className="btn ghost" onClick={() => patch({ facilities: [...c.facilities, newFacility(c.facilities)] })}>＋ 新增設施</button>
+      <button className="btn ghost" disabled={c.facilities.length >= MAX_ROWS} onClick={() => patch({ facilities: [...c.facilities, newFacility(c.facilities)] })}>＋ 新增設施</button>{c.facilities.length >= MAX_ROWS && full}
 
       <h2>四、檢核結果</h2>
       <section className="card research-head">

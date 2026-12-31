@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
  await Promise.all([['desktop',{viewport:{width:1280,height:900}}],['mobile',{viewport:{width:360,height:740},isMobile:true,hasTouch:true}],['dark',{viewport:{width:390,height:844},colorScheme:'dark'}]].map(async([name,opt])=>{
   const ctx=await b.newContext({...opt,acceptDownloads:true});const p=await ctx.newPage();p.setDefaultTimeout(8000);
   const errs=[],reqs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-  p.on('dialog',d=>d.accept());
+  let unload=0;p.on('dialog',d=>{if(d.type()==='beforeunload')unload++;return d.accept();});
   const base='http://127.0.0.1:4173/#';
   await p.goto(base+'/permit/plan');await p.locator('main').getByRole('link',{name:'多筆土地面積檢核'}).click();
   await p.getByRole('heading',{level:1,name:'多筆土地面積檢核'}).waitFor();
@@ -58,6 +58,14 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   // 換頁保留
   await p.locator('.area-tool').getByRole('link',{name:'容許辦法第 7 條'}).click();await p.goBack();
   assert.equal(await p.locator('[id="parcels.p1.parent"]').inputValue(),'0012');
+  // 換到法規頁後重新整理仍須提醒，且捨棄暫存
+  await p.locator('.area-tool').getByRole('link',{name:'設施附表'}).click();await p.getByRole('heading',{level:1}).first().waitFor();
+  await p.reload();assert.equal(unload,1,'離開提醒');await p.goto(base+'/area-check');
+  // 達到匯入上限時不可再新增
+  const big=JSON.parse(fs.readFileSync(q,'utf8'));
+  big.case.facilities=[];big.case.parcels=Array.from({length:500},(_,i)=>({...big.case.parcels[0],id:'p'+(i+1),parent:String(i+1).padStart(4,'0')}));
+  fs.writeFileSync(S+'/'+name+'big.json',JSON.stringify(big));await p.locator('.area-file input').setInputFiles(S+'/'+name+'big.json');await p.getByText('已匯入 500 筆土地').waitFor();
+  assert(await p.getByRole('button',{name:'＋ 新增土地'}).isDisabled(),'新增上限');await p.getByText('已達 500 筆上限').waitFor();
   const over=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(over<=0,'overflow '+over);
   const store=await p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage));assert(!store.includes('測試市'));
   await p.getByRole('button',{name:'載入虛構範例'}).click();assert.match(await st(),/590/);

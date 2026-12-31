@@ -15,6 +15,7 @@ import Regions from "./pages/Regions";
 import Remedies from "./pages/Remedies";
 import Facilities from "./pages/Facilities";
 import Afa from "./pages/Afa";
+import { useUnsavedWarning } from "./lib/areaStore";
 import { routeTitle, useTitle } from "./lib/title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
@@ -43,6 +44,7 @@ const MORE: [string, string][] = [
 export default function App() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
+  useUnsavedWarning();
   useTitle(routeTitle(loc.pathname, loc.search));
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
   useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
