@@ -187,7 +187,14 @@ def facility_annexes(laws: list[dict]) -> dict:
     data = read_json(folder / "annexes.json")
     names = load_yaml(folder / "aliases.yaml")
     law = next((l for l in laws if l["id"] == data["law"]), None)
-    current = {a.get("url") for a in (law or {}).get("attachments", [])}
+    pdfs = [a for a in (law or {}).get("attachments", []) if a.get("name", "").upper().endswith(".PDF")]
+    current = {a.get("url") for a in pdfs}
+
+    def latest(annex: dict) -> str:
+        """已更換時連到同名附表的新檔；找不到就留空，由網站改連法規頁。"""
+        if annex["url"] in current:
+            return annex["url"]
+        return next((a["url"] for a in pdfs if a["name"].startswith(annex["title"][:3])), "")
     items, used = [], set()
     for annex in data["annexes"]:
         for i, row in enumerate(annex["items"], 1):
@@ -200,7 +207,7 @@ def facility_annexes(laws: list[dict]) -> dict:
     if unused := set(names["aliases"]) - used:
         raise ValueError(f"附表俗稱對照找不到細目 {sorted(unused)}")
     return {"law": data["law"], "modified_date": data["modified_date"], "notes": names["notes"], "items": items,
-            "annexes": [{"annex": a["annex"], "title": a["title"], "url": a["url"], "outdated": a["url"] not in current}
+            "annexes": [{"annex": a["annex"], "title": a["title"], "url": latest(a), "outdated": a["url"] not in current}
                         for a in data["annexes"]]}
 
 

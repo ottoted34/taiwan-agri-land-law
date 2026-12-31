@@ -28,4 +28,8 @@ def test_replaced_official_file_is_flagged():
     changed = copy.deepcopy(current)
     for a in changed["attachments"]:
         a["url"] = a["url"].replace("0000410407", "0000999999")
-    assert [a["annex"] for a in facility_annexes([changed])["annexes"] if a["outdated"]] == [1]
+    first, *rest = facility_annexes([changed])["annexes"]
+    assert first["outdated"] and first["url"].endswith("0000999999")
+    assert not any(a["outdated"] for a in rest)
+    changed["attachments"] = []
+    assert facility_annexes([changed])["annexes"][0]["url"] == ""

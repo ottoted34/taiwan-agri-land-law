@@ -42,18 +42,34 @@ export function findAnnex(data: AnnexData, query: string, max = 5): AnnexHit[] {
   return hits.sort((a, b) => b.score - a.score || a.item.annex - b.item.annex).slice(0, max);
 }
 
-const LIMIT = /平方公尺|公頃|百分之|公尺|為限|不得|核定/;
-/** 摘出與查詢用語或面積、高度限制有關的原文，不改寫文字。 */
+// 俗稱與附表用字不同時的對照，用來定位所屬項次。
+const WORDING: Record<string, RegExp> = Object.fromEntries([
+  ...["冷藏庫", "冷凍庫", "冷庫", "冷凍冷藏"].map(k => [k, /冷藏.{0,3}凍.{0,2}庫/]),
+  ...["魚塭", "蝦池", "養魚", "室外養殖"].map(k => [k, /養殖池/]), ["水產加工", /初級加工/],
+]);
+/** 依「一、二、」分段，子項（一）、1. 跟隨所屬項次；第一段前的總則自成一段。 */
+function sections(rule: string): string[][] {
+  const out: string[][] = [];
+  for (const line of rule.split("\n")) {
+    if (!out.length || /^[一二三四五六七八九十]+、/.test(line)) out.push([line]); else out[out.length - 1].push(line);
+  }
+  return out;
+}
+/** 節錄與查詢用語有關的完整項次，不改寫文字。無法定位時回傳空陣列，由畫面引導展開全文，不任意挑選數字。 */
 export function keyLines(item: AnnexItem, word: string): string[] {
-  const all = item.rule.split("\n");
-  if (item.rule.length <= 260) return all;
-  // 畜禽按動物別訂面積：雞舍、養雞 → 含「雞」且有面積的項次
-  const animal = word.match(/^(?:養(.+)|(.+)[舍寮])$/);
+  if (item.rule.length <= 260) return item.rule.split("\n");
+  const all = sections(item.rule);
+  // 畜禽按動物別訂面積：雞舍、養雞 → 標題加上含「雞」的子項
+  const animal = item.annex === 5 && word.match(/^(?:養(.+)|(.+)[舍寮])$/);
   const kind = animal && (animal[1] || animal[2]);
-  const areas = kind && item.annex === 5 ? all.filter(l => l.includes(kind) && /平方公尺/.test(l)) : [];
-  if (areas.length) return areas.slice(0, 6);
-  const named = all.filter(l => norm(l).includes(norm(word)));
-  const chosen = named.filter(l => LIMIT.test(l));
-  const pick = chosen.length ? chosen : named.length ? named : all.filter(l => /平方公尺|百分之|公尺/.test(l));
-  return (pick.length ? pick : all).slice(0, 4);
+  if (kind && !/[畜禽]/.test(kind)) return all.flatMap(([head, ...rest]) => {
+    const own = rest.filter(l => l.includes(kind));
+    return own.length ? [head, ...own] : head.includes(kind) ? [head, ...rest] : [];
+  });
+  const has = (text: string) => WORDING[word] ? WORDING[word].test(text) : norm(text).includes(norm(word));
+  const general = /^[一二三四五六七八九十]+、/.test(all[0][0]) ? [] : [all[0]];
+  const body = all.slice(general.length);
+  const titled = body.filter(([head]) => has(head.slice(0, 18)));
+  const chosen = titled.length ? titled : body.filter(b => b.some(has));
+  return chosen.length ? [...general, ...chosen].flat() : [];
 }
