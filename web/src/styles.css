@@ -323,3 +323,41 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 }
 @media(max-width:760px) { .entries { grid-template-columns:1fr 1fr; gap:10px; } .entries a { padding:12px; } }
 .updates { margin:14px 0; }
+
+.area-tool > h2 { margin-top:24px; }
+.area-tool fieldset { margin:0 0 14px; min-width:0; }
+.area-tool legend { font-weight:700; padding:0 6px; }
+.area-tool label { margin-bottom:0; }
+.area-tool label.area-check { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+.area-tool label.area-file { display:inline-flex; position:relative; overflow:hidden; }
+.area-tool .area-file input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+.area-tool .area-file:focus-within { outline:3px solid #0c6395; outline-offset:3px; }
+.area-tool :is(input, select) { background:var(--surface); color:var(--ink); min-height:44px; }
+.area-tool input[type=checkbox] { min-height:0; width:20px; height:20px; }
+.area-tool select.area-unit { width:auto; margin:0; }
+.area-tool input[aria-invalid] { border:2px solid var(--danger); }
+.area-tool .btn { min-height:36px; }
+.area-tool .btn:disabled { opacity:.5; cursor:not-allowed; }
+.area-fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:12px 14px; margin:10px 0; align-items:start; }
+.area-allocation .btn { margin-top:6px; }
+.area-notes { display:block; font-size:.88rem; margin-top:4px; }
+.area-notes span { display:block; }
+.area-notes .error { color:var(--danger); font-weight:600; }
+.area-notes .warn { color:var(--warn); }
+.area-status { font-size:1.2rem; padding:10px 14px; border-radius:6px; background:var(--surface-2); }
+.area-status.over { background:var(--danger-soft); color:var(--danger); }
+.area-status.pending { background:var(--warn-soft); color:var(--warn); }
+.area-tool h3 { margin-top:18px; }
+.area-issues { list-style:none; padding:0; margin:14px 0 0; }
+.area-issues button { text-align:left; padding:8px 0; }
+.area-table td:not(:first-child) { white-space:nowrap; }
+.area-print { display:none; }
+@media print {
+  .area-print { display:block; color:#000; }
+  .area-print :is(h2,h3) { margin-top:14pt; }
+  .area-print table { font-size:9pt; }
+  .area-print tr { break-inside:avoid; }
+  .area-print :is(th,td) { border:1px solid #777 !important; padding:4px; color:#000 !important; background:none !important; }
+  .area-print .area-status { background:none; color:#000; border:1px solid #000; }
+  .area-print .scroll-x { overflow:visible; }
+}

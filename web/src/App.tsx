@@ -1,4 +1,5 @@
 import Desk from "./pages/Desk";
+import AreaCheck from "./pages/AreaCheck";
 import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
 import Contribute from "./pages/Contribute";
@@ -14,6 +15,7 @@ import Regions from "./pages/Regions";
 import Remedies from "./pages/Remedies";
 import Facilities from "./pages/Facilities";
 import Afa from "./pages/Afa";
+import { useUnsavedWarning } from "./lib/areaStore";
 import { routeTitle, useTitle } from "./lib/title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
@@ -42,6 +44,7 @@ const MORE: [string, string][] = [
 export default function App() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
+  useUnsavedWarning();
   useTitle(routeTitle(loc.pathname, loc.search));
   useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
   useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
@@ -72,6 +75,7 @@ export default function App() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/annex" element={<Annexes />} />
         <Route path="/desk" element={<Desk />} />
+        <Route path="/area-check" element={<AreaCheck />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />
         <Route path="/contribute" element={<Contribute />} />

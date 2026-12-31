@@ -24,11 +24,12 @@
 | 比對地方規定 | [縣市法規](https://ottoted34.github.io/taiwan-agri-land-law/#/regions) 展開「跨縣市查待核正文」，可查條文並下載核對工作單 |
 | 查分管契約與違規切結 | [共有土地](https://ottoted34.github.io/taiwan-agri-land-law/#/land/shared) 的原函、官方下載頁及持分試算 |
 | 核對設施規模 | [經營計畫](https://ottoted34.github.io/taiwan-agri-land-law/#/permit/plan) 的附件及事實清單 |
+| 合計多筆土地與設施面積 | [多筆土地面積檢核](https://ottoted34.github.io/taiwan-agri-land-law/#/area-check)，核對跨地號分配、占比與上限差額，可列印及匯出 JSON |
 | 辦新人訓練 | [一頁使用說明](web/public/guides/overview.pdf)、[操作手冊](web/public/guides/manual.pdf)、[實作教材](web/public/guides/training.pdf) |
 | 導入內網或下載資料 | [離線版與 JSON 資料包](https://github.com/ottoted34/taiwan-agri-land-law/releases/latest)、[內網部署及 JSON v1](docs/deployment.md) |
 | 回報及維護 | [協作流程](CONTRIBUTING.md)、[資安通報](SECURITY.md)、[版本紀錄](CHANGELOG.md) |
 
-免登入，無需 API 金鑰。使用共用設備請先開啟共用電腦模式。請勿輸入地號、姓名或未公開公文。收錄範圍以公開來源為限，縣市目錄與申辦連結仍須查核適用性。
+免登入，無需 API 金鑰。使用共用設備請先開啟共用電腦模式。請勿輸入地號、姓名或未公開公文，面積檢核試辦階段請用虛構案件。收錄範圍以公開來源為限，縣市目錄與申辦連結仍須查核適用性。
 
 ![首頁提供農用認定、設施容許及函釋檢索](docs/home.png)
 

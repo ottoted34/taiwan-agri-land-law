@@ -1,0 +1,19 @@
+{
+  "format": "agri-area-check",
+  "version": 1,
+  "case": {
+    "title": "虛構案件甲",
+    "scope": "測試段兩筆土地合併計算",
+    "limit": "40",
+    "basis": "示範輸入，非法規認定",
+    "note": "本案地段、地號與面積均為虛構。",
+    "parcels": [
+      { "id": "p1", "county": "測試市", "town": "範例區", "section": "測試段", "subsection": "", "parent": "0012", "child": "0000", "inScope": true, "registered": "1500", "included": "1500", "measured": "", "declared": "", "accepted": "", "note": "" },
+      { "id": "p2", "county": "測試市", "town": "範例區", "section": "測試段", "subsection": "", "parent": "0012", "child": "0001", "inScope": true, "registered": "1200", "included": "1000", "measured": "", "declared": "", "accepted": "", "note": "虛構：僅 1,000 ㎡納入計算" }
+    ],
+    "facilities": [
+      { "id": "f1", "name": "既有農機具室", "kind": "existing", "reason": "虛構：原核准設施", "area": "350", "measured": "", "declared": "", "accepted": "", "allocations": [{ "parcel": "p1", "area": "200" }, { "parcel": "p2", "area": "150" }] },
+      { "id": "f2", "name": "申請資材室", "kind": "applied", "reason": "", "area": "60", "measured": "", "declared": "", "accepted": "", "allocations": [{ "parcel": "p2", "area": "60" }] }
+    ]
+  }
+}
