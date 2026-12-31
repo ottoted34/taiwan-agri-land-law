@@ -12,7 +12,7 @@ import { today } from "../lib/caseFile";
 import { getAnnexes, getLaw } from "../lib/data";
 import { checkCaseDates, cnDate } from "../lib/gov";
 import {
-  annexOf, areaFacts, badNumbers, cite, compare, drafts, emptyPermit, GROUPS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, passRest, readVersion, REVIEWED, REVIEWED_ON, savePermit, saveVersion, summary, VERDICTS,
+  annexOf, areaFacts, badNumbers, cite, compare, conflicts, drafts, emptyPermit, GROUPS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, passRest, readVersion, REVIEWED, REVIEWED_ON, savePermit, saveVersion, summary, VERDICTS,
   type Entry, type Group, type PermitCase, 
 } from "../lib/permit";
 import { useShelf } from "../lib/library";
@@ -130,6 +130,7 @@ export default function PermitReview() {
           <button className="btn ghost small" onClick={() => { if (confirm(`改回「${v.label}」的內容？目前未另存的變更會消失。`)) store.set({ ...readVersion(v), versions: c.versions }); }}>改回這個版本</button></details>; })}
       </section>
 
+      {conflicts(c).length > 0 && <div className="callout danger" role="alert"><strong>核算和判定不一致</strong><ul>{conflicts(c).map(x => <li key={x}>{x}。</li>)}</ul></div>}
       <DraftList drafts={[["補正通知", text.correction], ["現勘單", text.visit], ["簽稿", text.memo], ["決定理由", text.decision], ...(text.forward ? [["送市府函", text.forward] as const] : [])]} />
       <p className="small muted">檢核項目依{roc(REVIEWED)}修正之容許辦法整理，{roc(REVIEWED_ON)}查核。引用前請核對<ExtLink href={law.official_url || "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=M0020022"}>官方現行原文</ExtLink>及<Link to="/regions">縣市規定</Link>。</p>
     </div>

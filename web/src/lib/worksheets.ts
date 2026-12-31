@@ -1,5 +1,5 @@
 import { openCase, packCase } from "./caseFile";
-import { cnDate, no, stop, withSource } from "./gov";
+import { advise, cnDate, no, siteLines, stop, tally, withSource } from "./gov";
 import { entryIssues, type Entry, type Verdict } from "./permit";
 
 /** proof 為條文中必有的文字，測試以收錄的官方原文核對，避免條次或款次引錯。 */
@@ -112,8 +112,9 @@ export const TXG_TIPS: Partial<Record<WorkId, [string, string]>> = {
   inspect: ["限期改善以三個月為上限，得展延一次，展延不得超過三個月（容許辦法第 33 條第 3 項）。臺中市要點第 22 點仍寫二個月，和現行容許辦法不同。", "TXG-GL000357"],
   violation: ["整地案件：非山坡地且沒有土石方移入或移出者免申請。移入土方須向市府申請，不得為砂、石、磚、瓦、混凝土塊，整地後不得高於鄰近道路或溝渠（整地審查作業要點第 3、9、10 點）。", "TXG-GL000356"],
 };
-export type WorkCase = { type: string; title: string; place: string; received: string; visited: string; note: string; entries: Entry[] };
-export const emptyWork = (id: WorkId): WorkCase => ({ type: id, title: "", place: "", received: "", visited: "", note: "", entries: WORKS[id].items.map(i => ({ id: i.id, verdict: "", evidence: "", date: "", statement: "", reason: "", action: "" })) });
+export const PURPOSES = ["不課徵土地增值稅", "免徵遺產稅", "免徵贈與稅", "其他"] as const;
+export type WorkCase = { type: string; /** 農用證明的申請用途。 */ purpose: string; title: string; place: string; received: string; visited: string; note: string; entries: Entry[] };
+export const emptyWork = (id: WorkId): WorkCase => ({ type: id, purpose: "", title: "", place: "", received: "", visited: "", note: "", entries: WORKS[id].items.map(i => ({ id: i.id, verdict: "", evidence: "", date: "", statement: "", reason: "", action: "" })) });
 export const workIssues = entryIssues;
 export const workOf = (w: WorkCase) => WORKS[w.type as WorkId];
 export function workSummary(w: WorkCase) {
@@ -129,12 +130,12 @@ export function workDrafts(w: WorkCase): [string, string][] {
   const list = (k: Verdict[], line: (e: Entry, i: WorkItem) => string) => w.entries.filter(e => k.includes(e.verdict)).map((e, n) => no(n + 1) + line(e, work.items.find(i => i.id === e.id)!)).join("\n") || "（無）";
   return work.drafts.map(({ name, kind, lead }): [string, string] => {
     if (kind === "notice" && !sum.fix) return [name, `尚不產生${name}。目前沒有標示「${names.fix}」的項目。`];
-    if (kind === "notice") return [name, [`主旨：${subject}，${lead}，詳如說明，請查照。`, "說明：", `一、依據${law}${work.basis}規定辦理。`, "二、應辦理事項如下：",
-      list(["fix"], (e, i) => `${i.name}（${cite(i)}）：${withSource(blank(e.action, "應辦理事項"), e.evidence)}`), `三、${work.late}`].join("\n")];
+    if (kind === "notice") return [name, [`主旨：${subject}，${lead}，詳如說明，請查照。`, "說明：", `一、依據${law}${work.basis}規定${["cert", "house"].includes(w.type) ? `及臺端${blank(cnDate(w.received), "收件日期")}申請書` : ""}辦理。`, "二、應辦理事項如下：",
+      list(["fix"], (e, i) => i.group === "docs" ? `${i.name}（${cite(i)}）：${withSource(blank(e.action, "應辦理事項"), e.evidence)}` : `${stop(blank(e.action, "應辦理事項")).replace(/[。！？]$/, "")}（${cite(i)}${e.evidence.trim() ? `，見${e.evidence.trim().replace(/[。.]$/, "")}` : ""}）。`), `三、${work.late}`].join("\n")];
     if (kind === "visit") return [name, ["現勘紀錄單", `案件：${blank(w.title)}`, `土地：${place}`, `現勘日期：${blank(cnDate(w.visited))}`, "出席人員：【待填】", "一、待確認事項",
-      list(["check"], (e, i) => `${i.name}：${stop(blank(e.action, "待查事項"))}\n   現場情形：【待填】　照片編號：【待填】`), "二、實測面積：【待填】", "三、當事人陳述：【待填】", "（本紀錄只記載客觀事實，判斷另於簽稿敘明。）"].join("\n")];
-    if (kind === "memo") return [name, [`主旨：${subject.replace(/^臺端(?:所有（使用）)?/, "有關")}辦理情形，簽請核示。`, "說明：", `一、本案於${blank(cnDate(w.received), "受理日期")}受理，${w.visited ? cnDate(w.visited) + "現勘" : "【尚未現勘】"}。${names.ok} ${sum.ok} 項、${names.fix} ${sum.fix} 項、${names.check} ${sum.check} 項、${names.fail} ${sum.fail} 項、不適用 ${sum.na} 項、${names[""]} ${sum.none} 項。`,
-      "二、需處理事項如下：", list(["fix", "check", "fail"], (e, i) => `${i.name}（${names[e.verdict]}，${cite(i)}）：${stop(e.reason.trim() || e.action.trim() || "【待填】")}`), `三、補充說明：${w.note.trim() ? stop(w.note) : "【待填】"}`, "擬辦：【待填】"].join("\n")];
+      list(["check"], (e, i) => `${i.name}：${stop(blank(e.action, "待查事項"))}\n   現場情形：【待填】　照片編號：【待填】`), "二、各筆土地現況", siteLines(w.place), "三、當事人陳述：【待填】", "（本紀錄只記載客觀事實，判斷另於簽稿敘明。）"].join("\n")];
+    if (kind === "memo") return [name, [`主旨：${subject.replace(/^臺端(?:所有（使用）)?/, "有關")}辦理情形，簽請核示。`, "說明：", `一、本案於${blank(cnDate(w.received), "受理日期")}受理，${w.visited ? cnDate(w.visited) + "現勘" : "【尚未現勘】"}。${w.purpose ? `申請用途為${w.purpose}。` : w.type === "cert" ? "申請用途為【待填】。" : ""}${tally(sum, names)}`,
+      "二、需處理事項如下：", list(["fix", "check", "fail"], (e, i) => `${i.name}（${names[e.verdict]}，${cite(i)}）：${stop(e.reason.trim() || e.action.trim() || "【待填】")}`), `三、補充說明：${w.note.trim() ? stop(w.note) : "【待填】"}`, `擬辦：${w.type === "cert" ? advise(sum, "經審查符合規定，擬核發農業用地作農業使用證明書。") : w.type === "house" ? advise(sum, "經審查符合申請人資格，擬依程序核定。") : "【待填】"}`].join("\n")];
     const open = sum.none + sum.fix + sum.check;
     if (open || sum.incomplete || !sum.fail) return [name, `尚不產生${name}草稿。${open ? `尚有 ${open} 項未完成查核或改善。` : ""}${sum.incomplete ? `尚有 ${sum.incomplete} 項欄位未填齊。` : ""}${!open && !sum.incomplete ? `目前沒有「${names.fail}」的項目。` : ""}`];
     return [name, [`【待核定】${name}草稿（由有權機關決定）`, `土地：${place}`, list(["fail"], (e, i) => `${i.name}\n   依據：${i.law === main ? law : ""}${cite(i)}。\n   證據：${e.evidence.trim()}（${cnDate(e.date)}）。\n   當事人說明：${stop(e.statement)}\n   理由：${stop(e.reason)}`), "作成處分前請確認已給予陳述意見機會，並載明救濟方法、期間及受理機關【待填】。"].join("\n")];
@@ -142,9 +143,9 @@ export function workDrafts(w: WorkCase): [string, string][] {
 }
 
 const FORMAT = "agri-worksheet";
-export const packWork = (w: WorkCase) => packCase(w, { format: FORMAT, version: 1, model: w });
+export const packWork = (w: WorkCase) => packCase(w, { format: FORMAT, version: 2, model: w });
 export function openWork(text: string, id: WorkId): WorkCase {
-  const w = openCase(text, { format: FORMAT, version: 1, model: { ...emptyWork(id), entries: [emptyWork(id).entries[0]] }, checks: { verdict: Object.keys(usual), type: Object.keys(WORKS) } });
+  const w = openCase(text, { format: FORMAT, version: 2, upgrade: { 1: old => ({ purpose: "", ...old }) }, model: { ...emptyWork(id), entries: [emptyWork(id).entries[0]] }, checks: { verdict: Object.keys(usual), type: Object.keys(WORKS) } });
   if (w.type !== id) throw new Error(`這是「${workOf(w).title}」的案件檔，請到該頁開啟`);
   if (w.entries.map(e => e.id).join() !== WORKS[id].items.map(i => i.id).join()) throw new Error("檢核項目與目前版本不符");
   return w;

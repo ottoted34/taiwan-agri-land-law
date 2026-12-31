@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import CheckRow from "../components/CheckRow";
 import DraftList from "../components/DraftList";
-import { CaseBar, Memory, Text } from "../components/Tool";
+import { CaseBar, Choice, Memory, Text } from "../components/Tool";
 import { ErrorBox, ExtLink, Loading, useAsync } from "../components/ui";
 import { today } from "../lib/caseFile";
 import { getLaw } from "../lib/data";
@@ -11,7 +11,7 @@ import { useShelf } from "../lib/library";
 import { emptySurvey } from "../lib/survey";
 import { roc } from "../lib/text";
 import { surveyStore, workStores } from "../lib/toolStores";
-import { CHECKED_ON, emptyWork, LAW_NAMES, TXG_TIPS, openWork, packWork, rest, workDrafts, WORKS, workSummary, type WorkCase, type WorkId } from "../lib/worksheets";
+import { CHECKED_ON, emptyWork, LAW_NAMES, PURPOSES, TXG_TIPS, openWork, packWork, rest, workDrafts, WORKS, workSummary, type WorkCase, type WorkId } from "../lib/worksheets";
 
 export default function Worksheet() {
   const { type = "" } = useParams();
@@ -37,7 +37,7 @@ function Sheet({ id }: { id: WorkId }) {
       <CaseBar store={store} file={work.title.replace("工作單", "")} pack={packWork} open={t => openWork(t, id)} sample={sample} print="列印工作單" />
       {stale.map(l => <p key={l.id} role="alert" className="callout danger">{l.name}已於 {roc(l.modified_date)} 修正，檢核項目仍依 {roc(work.laws[l.id])} 版本整理，請核對現行條文。</p>)}
       <section className="card"><div className="area-fields"><Text id="w-title" label="案件代稱" value={w.title} set={title => patch({ title })} placeholder="例 虛構案件丙" /><Text id="w-place" label="土地地段地號" value={w.place} set={place => patch({ place })} placeholder="例 測試段 0012-0001 地號" />
-        <Text id="w-received" label={id === "violation" ? "受理日期" : id === "inspect" ? "抽查日期" : "收件日期"} type="date" value={w.received} set={received => patch({ received })} /><Text id="w-visited" label="現勘日期" type="date" value={w.visited} set={visited => patch({ visited })} /></div>
+        {id === "cert" && <Choice id="w-purpose" label="申請用途" value={w.purpose} empty="請選擇" options={PURPOSES.map(x => [x, x] as const)} set={purpose => patch({ purpose })} />}<Text id="w-received" label={id === "violation" ? "受理日期" : id === "inspect" ? "抽查日期" : "收件日期"} type="date" value={w.received} set={received => patch({ received })} /><Text id="w-visited" label="現勘日期" type="date" value={w.visited} set={visited => patch({ visited })} /></div>
         {checkCaseDates(w.received, w.visited, today()).map(d => <p key={d} className="area-notes"><span className="warn">{d}</span></p>)}
         <Text id="w-note" label="補充說明" value={w.note} set={note => patch({ note })} rows={2} />
         <div className="row"><Link to="/overlay">找土地、量面積</Link><Link to="/survey" onClick={() => { if (surveyStore.isBlank(surveyStore.get())) surveyStore.set({ ...emptySurvey(), title: w.title, place: w.place, date: w.visited }); }}>現勘照片紀錄</Link></div>

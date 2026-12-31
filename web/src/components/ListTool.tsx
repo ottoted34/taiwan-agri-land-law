@@ -11,10 +11,10 @@ export type ListStore = { get: () => ListCase; set: (c: ListCase) => void; clear
 type Props = {
   spec: Spec; store: ListStore; check: (c: ListCase) => Issues; sample: () => ListCase; summary: (r: Cell) => string;
   /** 每筆的狀態標示、匯出加欄、展開後的說明，以及清單上下方的區塊。 */
-  status?: (r: Cell) => ReactNode; extra?: [string, (r: Cell) => string][]; detail?: (r: Cell) => ReactNode; top?: ReactNode; bottom?: (c: ListCase) => ReactNode; printCols: string[]; hint?: string;
+  status?: (r: Cell) => ReactNode; extra?: [string, (r: Cell) => string][]; detail?: (r: Cell) => ReactNode; top?: ReactNode; bottom?: (c: ListCase) => ReactNode; /** 清單上方的整批操作，不列印。 */ actions?: (c: ListCase) => ReactNode; printCols: string[]; hint?: string;
 };
 const isDate = (v: string) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
-export default function ListTool({ spec, store, check, sample, summary, status, extra = [], detail, top, bottom, printCols, hint }: Props) {
+export default function ListTool({ spec, store, check, sample, summary, status, extra = [], detail, top, bottom, actions, printCols, hint }: Props) {
   const c = store.use(), slow = useDeferredValue(c), issues = useMemo(() => check(slow), [slow, check]);
   const [msg, setMsg] = useState<Message>({ text: "" }), [paste, setPaste] = useState(""), [only, setOnly] = useState(false), [q, setQ] = useState(""), [limit, setLimit] = useState(SIZE), [unit, setUnit] = useState<Unit | "">("");
   const patch = (p: Partial<ListCase>) => store.set({ ...store.get(), ...p }), patchRow = (id: string, p: Cell) => patch({ rows: store.get().rows.map(r => r.id === id ? { ...r, ...p } : r) });
@@ -50,6 +50,7 @@ export default function ListTool({ spec, store, check, sample, summary, status, 
       <h2>三、清單（{c.rows.length} 筆）</h2>
       <div className="row"><div className="chips" role="group" aria-label="篩選"><button className="chip" aria-pressed={!only} onClick={() => setOnly(false)}>全部 {c.rows.length}</button><button className="chip" aria-pressed={only} onClick={() => setOnly(true)}>待查 {issues.size}</button></div>
         <input className="inline" type="search" aria-label="在清單中找" placeholder="找代號、地段或地號" value={q} onChange={e => { setQ(e.target.value); setLimit(SIZE); }} /></div>
+      {actions?.(slow)}
       {!shown.length && <p className="muted">沒有符合的資料。</p>}
       {shown.slice(0, limit).map(r => { const bad = issues.get(r.id) || []; return <details className="card disaster-row" key={r.id}><summary><strong>{summary(r)}</strong>　{status?.(r)}{bad.length > 0 && <span className="tag warn">待查 {bad.length}</span>}</summary>
         {bad.length > 0 && <ul className="small">{bad.map(m => <li key={m}>{m}</li>)}</ul>}{detail?.(r)}

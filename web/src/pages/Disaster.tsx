@@ -52,6 +52,7 @@ export default function Disaster() {
     for (const r of slow.rows) { const p = lands.get(landKey(r)); if (p) out.set(r.id, [...(out.get(r.id) || []), `同地號申報${ENV}（${cnDate(p.from)}至${cnDate(p.to)}），請確認災害當時有無種植`]); }
     return out;
   }, [slow, plans]), picked = useMemo(() => c.rows.length ? sampleIds(c.rows, Number(start) || 1) : new Set<string>(), [c.rows, start]);
+  const rejects = slow.rows.filter(r => rejectReasons(r).length);
   const shown = c.rows.filter(r => filter === "issue" ? issues.has(r.id) : filter === "todo" ? !r.visited : filter === "sample" ? picked.has(r.id) : true), groups = groupRows(shown), sums = useMemo(() => totals(slow), [slow]);
   const take = (table: string[][]) => { const m = mapRows(table, store.get().rows, unit || undefined); if (!m.rows.length) throw new Error("沒有資料列"); patch({ rows: [...store.get().rows, ...m.rows] }); setMsg({ text: `已匯入 ${m.rows.length} 筆，面積單位依${m.unit}換算為平方公尺。${m.skipped ? `略過 ${m.skipped} 列沒有地段地號的資料（例如合計）。` : ""}${m.bad.length ? `第 ${m.bad.slice(0, 10).join("、")} 列的面積不是有效數字，請核對。` : ""}${m.ignored.length ? `未採用的欄位：${m.ignored.join("、")}。` : ""}` }); };
   const attempt = async (job: () => void | Promise<void>) => { try { await job(); } catch (e) { setMsg({ text: (e as Error).message + "。目前資料未變更。", bad: true }); } };
@@ -88,8 +89,9 @@ export default function Disaster() {
         <details><summary>從 Excel 複製貼上</summary><label htmlFor="d-paste">連同欄名一起貼上</label><textarea id="d-paste" rows={4} value={paste} onChange={e => setPaste(e.target.value)} /><button className="btn small" disabled={!paste.trim()} onClick={() => void attempt(() => { take(parseTable(paste)); setPaste(""); })}>匯入貼上的內容</button></details></section>
       <h2>三、勘查清單（{c.rows.length} 筆）</h2>
       <div className="chips" role="group" aria-label="篩選">{[["", `全部 ${c.rows.length}`], ["issue", `待查 ${issues.size}`], ["todo", `未勘查 ${c.rows.filter(r => !r.visited).length}`], ["sample", `抽樣 ${picked.size}`]].map(([k, n]) => <button key={k} className="chip" aria-pressed={filter === k} onClick={() => { setFilter(k); setLimit(SIZE); }}>{n}</button>)}</div>
+      {rejects.length > 0 && <div className="row"><button className="btn ghost small" onClick={() => download(`勘查不符通知_${rejects.length}份.docx`, new Uint8Array(letterDocx(rejects.map(r => rejectLetter(c, r)))), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}>整批下載勘查不符通知（{rejects.length} 份）</button></div>}
       {filter === "sample" && c.rows.length > 0 && <div className="callout"><p>申請案的損害符合公告的災損天氣參數，或經公告災損嚴重時，有種植客觀證明文件者得免勘查，沒有的應抽樣勘查 20% 以上（救助辦法第 12 條第 1 項第 3 款）。一般案件仍須全部勘查。</p>
-        <div className="area-fields"><Text id="d-start" label="起始序號（相同序號抽到的案件相同）" decimal value={start} set={setStart} /></div><p className="small">這裡以全部申請案計算。已有證明文件者，請先從清冊分出。</p></div>}
+        <div className="area-fields"><Text id="d-start" label="起始序號（相同序號抽到的案件相同）" decimal bad={!/^[1-9]\d*$/.test(start)} value={start} set={setStart} />{!/^[1-9]\d*$/.test(start) && <p role="alert" className="area-notes"><span className="error">請填 1 以上的整數，修正前由第 1 筆起算。</span></p>}</div><p className="small">這裡以全部申請案計算。已有證明文件者，請先從清冊分出。</p></div>}
       {!shown.length && <p className="muted">沒有符合的案件。</p>}
       {groups.map(g => { if (left <= 0) return null; const rows = g.rows.slice(0, left); left -= rows.length; return <section key={g.village + g.section}><h3>{g.village || "未填村里"}　{g.section || "未填地段"}（{g.rows.length} 筆）</h3>{rows.map(r => <RowCard key={r.id} c={c} r={r} issues={issues.get(r.id) || []} />)}</section>; })}
       {shown.length > limit && <button className="btn ghost" onClick={() => setLimit(limit + 100)}>再顯示 100 筆（還有 {shown.length - limit} 筆）</button>}

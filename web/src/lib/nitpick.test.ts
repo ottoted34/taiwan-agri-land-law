@@ -1,0 +1,59 @@
+import { expect, it } from "vitest";
+import { checkPlan, PLAN } from "./cropplan";
+import { emptyDisaster, mapRows, newRow, parseTable, sampleIds } from "./disaster";
+import { advise, letterDocx, parcels } from "./gov";
+import { checkLeases, LEASE, leaseLetters } from "./lease";
+import { blankRow, emptyList, readList, type Cell } from "./listcase";
+import { conflicts, drafts, emptyPermit, newMachine, type PermitCase } from "./permit";
+import { emptyWork, openWork, packWork, workDrafts, type WorkCase } from "./worksheets";
+import { strFromU8, unzipSync } from "fflate";
+
+const claim = (x: Cell, id: string): Cell => ({ ...blankRow(PLAN, []), applicant: "A", section: "測試段", landNo: "1", farm: "1", area: "0.5", kind: "自行復耕", crop: "甘藷", from: "2027-01-10", to: "2027-05-31", ...x, id });
+const run = (rows: Cell[]) => checkPlan({ ...emptyList(PLAN), rows });
+it("轉作：完全相同的申報列為重複，即使面積沒有超過", () => {
+  const i = run([claim({}, "r1"), claim({ landNo: "0001-0000" }, "r2")]); expect(i.get("r1")!.join()).toContain("重複申報"); expect(i.get("r2")!.join()).toContain("重複申報");
+});
+it("轉作：只加總同一時間存在的申報，不把先後兩期相加", () => {
+  const rows = [claim({ to: "2027-12-31" }, "r1"), claim({ to: "2027-05-31" }, "r2"), claim({ from: "2027-06-01", to: "2027-10-31" }, "r3")];
+  expect(JSON.stringify([...run(rows).values()])).not.toContain("超過可耕面積");
+  expect(run([...rows.slice(0, 2), claim({ area: "0.1", crop: "花生" }, "r4")]).get("r1")!.join()).toContain("合計 1.1 公頃");
+});
+it("轉作：申報面積空白會提醒", () => { expect(run([claim({ area: "" }, "r1")]).get("r1")).toContain("申報面積未填"); });
+it("CSV 引號內有定位字元時仍以逗號分欄", () => {
+  expect(parseTable('地段,地號,備註\n測試段,1,"a\tb"')).toEqual([["地段", "地號", "備註"], ["測試段", "1", "a\tb"]]); expect(parseTable("標題\n地段\t地號")).toEqual([["標題"], ["地段", "地號"]]);
+});
+it("抽樣序號不是正整數時由第 1 筆起算", () => {
+  const rows = Array.from({ length: 6 }, (_, i) => ({ ...newRow([]), id: "r" + (i + 1), landNo: String(i + 1) }));
+  for (const n of [1.5, Infinity, NaN, -3, 0]) expect([...sampleIds(rows, n)]).toEqual([...sampleIds(rows, 1)]);
+});
+it("認得現行救助申請表的欄名，兩個面積欄無法分辨時說明改法", () => {
+  const m = mapRows([["年度農業天然災害現金救助申請表"], ["地段", "小段", "地號", "本筆面積（公頃）", "作物別（設施）", "面積（公頃）", "受害率（％）"], ["測試段", "", "1", "0.2", "水稻", "0.1", "30"]], []);
+  expect(m.rows[0]).toMatchObject({ landArea: "2000", crop: "水稻", declared: "1000", loss: "" }); expect(m.ignored).toEqual(["受害率"]);
+  expect(() => readList(PLAN, [["地段", "地號", "項目別", "面積(公頃)", "面積(公頃)"], ["a", "1", "轉作", "1", "1"]], [])).toThrow("2 個「面積」欄");
+});
+it("多筆地號逐筆列現勘欄位", () => {
+  expect(parcels("測試段 100-1、100-2 地號")).toEqual(["測試段 100-1 地號", "測試段 100-2 地號"]); expect(parcels("甲段 1 地號、乙段 2 地號")).toEqual(["甲段 1 地號", "乙段 2 地號"]); expect(parcels("測試段 5 地號")).toEqual(["測試段 5 地號"]); expect(parcels("")).toEqual([]);
+  const w: WorkCase = { ...emptyWork("cert"), place: "測試段 100-1、100-2 地號" }; expect(workDrafts(w)[1][1]).toContain("測試段 100-2 地號：現況【待填】");
+});
+it("簽稿用公文語氣，不列 0 項，未判完會標明", () => {
+  const c = emptyPermit(), memo = drafts(c).memo; expect(memo).not.toMatch(/ 0 項/); expect(memo).toContain("【尚有");
+  const done: PermitCase = { ...c, entries: c.entries.map(e => ({ ...e, verdict: "ok" })) }; expect(drafts(done).memo).toContain("擬辦：擬同意容許使用"); expect(drafts(done).memo).not.toContain("【尚有");
+  expect(advise({ none: 0, fix: 1, check: 0, fail: 0 }, "擬核發")).toContain("通知申請人補正"); expect(advise({ none: 2, fix: 0, check: 0, fail: 0 }, "擬核發")).toBe("【待填】"); expect(advise({ none: 0, fix: 0, check: 0, fail: 1 }, "擬核發")).toBe("【待填】");
+});
+it("農用證明帶入申請用途與申請日，舊案件檔可開啟", () => {
+  const e = emptyWork("cert"), w: WorkCase = { ...e, purpose: "免徵贈與稅", received: "2026-12-01", entries: e.entries.map(x => x.id === "bar-4" ? { ...x, verdict: "fix", action: "請清除磚塊", evidence: "照片 3" } : x) }, d = workDrafts(w);
+  expect(d[0][1]).toContain("（一）請清除磚塊（第5條第4款，見照片 3）。"); expect(d[0][1]).toContain("臺端115年12月1日申請書"); expect(d[2][1]).toContain("申請用途為免徵贈與稅");
+  const old = JSON.parse(packWork(w)); old.version = 1; delete old.case.purpose; expect(openWork(JSON.stringify(old), "cert").purpose).toBe("");
+});
+it("核算結果和判定互相矛盾時提醒", () => {
+  const c: PermitCase = { ...emptyPermit(), annexItem: "1-6", land: "1200", existing: "40", applied: "100", machines: [{ ...newMachine([]), name: "曳引機", length: "4.5", width: "2.1", permit: true }] };
+  expect(conflicts(c).join()).toContain("超過附表換算上限"); expect(conflicts({ ...c, entries: c.entries.map(e => e.id === "annex" ? { ...e, verdict: "fix", action: "x" } : e) })).toEqual([]);
+  expect(drafts(c).visit).toContain("曳引機：計畫 4.5×2.1 公尺，1 台"); expect(conflicts(emptyPermit())).toEqual([]);
+});
+it("租約：申請日檢查、公文語氣、整批通知書一份一頁", () => {
+  const r: Cell = { ...blankRow(LEASE, []), id: "r1", no: "1", section: "測試段", landNo: "1", end: "2026-12-31", natural: "是", lApply: "收回自耕", tApply: "續訂租約", lDate: "2026-12-30", farming: "是", self: "否", income: "否", livelihood: "否" }, c = { ...emptyList(LEASE), rows: [r] };
+  expect(checkLeases(c, "2027-01-20").get("r1")!.join()).toContain("出租人申請日不在受理期間");
+  const memo = leaseLetters(c, r, "2027-01-20").slice(-1)[0][1]; expect(memo).toContain("承租人仍繼續耕作，出租人不能自任耕作"); expect(memo).not.toMatch(/：[是否]/);
+  const xml = strFromU8(unzipSync(letterDocx(["主旨：甲。", "主旨：乙。"]))["word/document.xml"]); expect(xml.match(/w:type="page"/g)).toHaveLength(1);
+  void emptyDisaster;
+});

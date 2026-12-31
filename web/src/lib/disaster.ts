@@ -64,9 +64,10 @@ export function checkRows(c: DisasterCase): Map<string, string[]> {
 /** 救助辦法第 12 條：翌日起十個工作日受理、三十日內完成勘查。國定假日與公告展延須另行核對。 */
 export const reliefDates = (announced: string) => { const apply = addWorkdays(announced, 10), survey = addDays(announced, 30); return apply ? { apply, survey } : null; };
 /** 無客觀證明文件時抽樣勘查 20% 以上。等距抽取，起始序號相同則結果相同，方便留存與複核。 */
-export function sampleIds(rows: Row[], start = 1) {
+export function sampleIds(rows: Row[], from = 1) {
+  const start = Number.isSafeInteger(from) && from > 0 ? from : 1;
   const n = Math.ceil(rows.length * 0.2), list = groupRows(rows).flatMap(g => g.rows);
-  return new Set(Array.from({ length: n }, (_, i) => list[(Math.floor(i * rows.length / n) + Math.max(0, start - 1)) % rows.length].id));
+  return new Set(Array.from({ length: n }, (_, i) => list[(Math.floor(i * rows.length / n) + start - 1) % rows.length].id));
 }
 /** 不符規定的事由。只列勘查紀錄看得出來的兩種，其餘由承辦人填寫。 */
 export function rejectReasons(r: Row): string[] {
@@ -120,13 +121,13 @@ export function totals(c: DisasterCase) {
 
 export const COLUMNS: [keyof Row, string, RegExp][] = [
   ["applicant", "申請代號", /^(?:申請|申報)?(?:代號|編號|序號|案號)$/], ["village", "村里", /^(?:村里|里別|村別)$/], ["section", "地段", /^(?:地段|段別|段名|段小段)$/], ["landNo", "地號", /^地號$/],
-  ["landArea", "土地面積", /^(?:土地|登記)面積/], ["crop", "申報作物", /^(?:申報作物|作物|作物名稱|作物種類)$/], ["declared", "申報面積", /^申報(?:受災)?面積/], ["applied", "申請日期", /^(?:申請|申報|受理)日期?$/],
+  ["landArea", "土地面積", /^(?:土地|登記|本筆)面積/], ["crop", "申報作物", /^(?:申報作物|作物|作物別|作物名稱|作物種類)$/], ["declared", "申報面積", /^申報(?:受災)?面積/], ["applied", "申請日期", /^(?:申請|申報|受理)日期?$/],
   ["found", "現勘作物", /^(?:現勘|勘查)作物$/], ["planted", "種植面積", /^種植面積/], ["damaged", "受災面積", /^(?:受災|被害|核定受災)面積/], ["loss", "損害程度", /^(?:損害|被害)(?:程度|率)/],
   ["photos", "照片張數", /^照片(?:張數|數)?$/], ["visited", "勘查日期", /^(?:勘查|現勘)日期?$/], ["note", "備註", /^備註$/],
 ];
 /** 支援由 Excel 貼上的定位字元分隔，以及 CSV。 */
 export function parseTable(text: string): string[][] {
-  const t = text.replace(/^\uFEFF/, ""), sep = t.includes("\t") ? "\t" : ",";
+  const t = text.replace(/^\uFEFF/, ""), sep = t.replace(/"(?:[^"]|"")*"/g, "").includes("\t") ? "\t" : ",";
   const rows: string[][] = [[]];
   let cell = "", quoted = false;
   for (let i = 0; i < t.length; i++) {
@@ -160,6 +161,12 @@ export function unitOf(text: string): Unit | "" | null {
   if (/^(?:平方公尺|平方米|m2)$/i.test(t)) return "m2";
   return t === "公畝" || t === "a" ? "are" : null;
 }
+/** 只有一個欄名就叫「面積」時視為申報面積，兩個以上不猜測。 */
+export function bareArea(names: string[], used: Set<number>, put: (i: number) => void, known: boolean) {
+  const at = names.flatMap((h, i) => h === "面積" && !used.has(i) ? [i] : []);
+  if (!known && at.length === 1) { put(at[0]); used.add(at[0]); }
+}
+export const twoAreas = (names: string[] = []) => names.filter(h => h === "面積").length > 1 ? `清冊有 ${names.filter(h => h === "面積").length} 個「面積」欄，無法分辨，請把欄名改成「土地面積」與「申報面積」` : "";
 /** 清冊前面常有標題列，因此在前 15 列內找欄名。面積單位取自欄名或表頭上方，未標示時由使用者選擇，不猜測。 */
 export function mapRows(table: string[][], existing: Row[], chosen?: Unit) {
   const need = ["section", "landNo", "crop", "declared"] as const;
@@ -171,12 +178,13 @@ export function mapRows(table: string[][], existing: Row[], chosen?: Unit) {
       const col = COLUMNS.find(([k, , re]) => re.test(h) && !at.has(k));
       if (part) { parts.set(part, i); used.add(i); } else if (col) { at.set(col[0], i); used.add(i); }
     });
+    bareArea(names, used, i => at.set("declared", i), at.has("declared"));
     const missing = need.filter(k => !at.has(k) && !(k === "landNo" && parts.has("parent")));
     return { at, parts, head, names, used, missing };
   };
   const heads = table.slice(0, 15).map(read);
   const best = heads.reduce((m, h, i) => h.missing.length < heads[m].missing.length ? i : m, 0), found = heads[best];
-  if (!found || found.missing.length) throw new Error(`找不到欄名：${(found?.missing || need).map(k => COLUMNS.find(c => c[0] === k)![1]).join("、")}`);
+  if (!found || found.missing.length) throw new Error(twoAreas(found?.names) || `找不到欄名：${(found?.missing || need).map(k => COLUMNS.find(c => c[0] === k)![1]).join("、")}`);
   const { at, parts, head, names, used } = found;
   const above = /單位[:：]?([^\s,，)）]+)/.exec(table.slice(0, best).flat().map(clean).join(" "))?.[1] || "";
   const units = new Map<keyof Row, Unit>();

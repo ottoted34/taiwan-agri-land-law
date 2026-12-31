@@ -27,6 +27,7 @@ export function checkPlan(c: ListCase) {
     const k = landKey(r as { section: string; landNo: string }), area = micro(r.area), farm = micro(r.farm), real = micro(r.real);
     if (k) lands.set(k, [...(lands.get(k) || []), r]); else add(r, "地段或地號未填");
     if (!r.kind) add(r, "措施未填或無法辨識");
+    if (!r.area) add(r, "申報面積未填");
     if (area !== null && farm !== null && area > farm) add(r, "申報面積大於可耕面積");
     if (r.applied && ((c.settings.open && r.applied < c.settings.open) || (c.settings.close && r.applied > c.settings.close))) add(r, "申報日不在受理期間");
     if (r.from && r.to) {
@@ -50,7 +51,10 @@ export function checkPlan(c: ListCase) {
     for (const r of rows) {
       const meet = rows.filter(x => x !== r && r.from && r.to && x.from && x.to && x.from <= r.to && r.from <= x.to);
       if (meet.some(x => x.kind !== r.kind || x.crop !== r.crop)) add(r, "和同地號其他措施的耕作期間重疊，請確認是否分區耕作");
-      const farm = micro(r.farm), sum = [r, ...meet].reduce((a, x) => a + (micro(x.area) || 0n), 0n);
+      const same = (x: Cell) => [x.applicant, x.kind, x.crop, x.from, x.to].map(clean).join("|");
+      if (rows.some(x => x !== r && same(x) === same(r))) add(r, "同地號、同措施與期間重複申報，請確認是否重複匯入或分區耕作");
+      // 取同一時間實際並存的最大面積，先後兩期不相加。
+      const farm = micro(r.farm), group = [r, ...meet], sum = group.map(x => x.from > r.from ? x.from : r.from).map(day => group.filter(x => x.from <= day && day <= x.to).reduce((a, x) => a + (micro(x.area) || 0n), 0n)).reduce((a, b) => a > b ? a : b, 0n);
       if (meet.length && farm !== null && sum > farm) add(r, `同期間申報合計 ${ha(Number(sum) / 1e6)} 公頃，超過可耕面積 ${ha(Number(farm) / 1e6)} 公頃`);
     }
   }

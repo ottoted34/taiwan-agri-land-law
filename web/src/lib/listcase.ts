@@ -1,6 +1,6 @@
 import { parseArea } from "./area";
 import { openCase, packCase } from "./caseFile";
-import { clean, isoDate, PARTS, UNITS, unitOf, type Unit } from "./disaster";
+import { bareArea, clean, isoDate, PARTS, twoAreas, UNITS, unitOf, type Unit } from "./disaster";
 
 export type Cell = Record<string, string>;
 export type ListCase = { title: string; settings: Cell; rows: Cell[] };
@@ -30,10 +30,12 @@ export function readList(spec: Spec, table: string[][], existing: Cell[], chosen
       const part = (Object.keys(PARTS) as (keyof typeof PARTS)[]).find(k => PARTS[k].test(h) && !parts.has(k)), col = spec.cols.find(c => c.re.test(h) && !at.has(c.key));
       if (col) { at.set(col.key, i); used.add(i); } else if (part && spec.cols.some(c => c.key === "landNo")) { parts.set(part, i); used.add(i); }
     });
+    const main = spec.cols.find(c => c.key === "area" && c.kind === "area");
+    if (main) bareArea(names, used, i => at.set("area", i), at.has("area"));
     return { at, parts, head, names, used, missing: spec.need.filter(k => !at.has(k) && !(k === "landNo" && parts.has("parent"))) };
   };
   const heads = table.slice(0, 15).map(read), best = heads.reduce((m, h, i) => h.missing.length < heads[m].missing.length ? i : m, 0), f = heads[best];
-  if (!f || f.missing.length) throw new Error(`找不到欄名：${(f?.missing || spec.need).map(k => spec.cols.find(c => c.key === k)!.name).join("、")}`);
+  if (!f || f.missing.length) throw new Error(twoAreas(f?.names) || `找不到欄名：${(f?.missing || spec.need).map(k => spec.cols.find(c => c.key === k)!.name).join("、")}`);
   const above = /單位[:：]?([^\s,，)）]+)/.exec(table.slice(0, best).flat().map(clean).join(" "))?.[1] || "", units = new Map<string, Unit>();
   for (const c of spec.cols) if (c.kind === "area" && f.at.has(c.key)) {
     const own = /\(([^)]*)\)/.exec(f.head[f.at.get(c.key)!])?.[1] || "", u = unitOf(own) || unitOf(above);

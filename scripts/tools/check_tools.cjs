@@ -40,7 +40,7 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   // 臺中市公所承辦流程
   await p.goto(site+'#/work');await p.getByText('我的縣市').waitFor();await p.locator('main select').selectOption('臺中市');await p.getByText('臺中市規定').first().waitFor();
   await p.goto(site+'#/permit-review');await id('p-item').selectOption('1-13');await id('p-applied').fill('45');await id('p-height').fill('4');await id('p-special').selectOption('no');
-  await p.locator('#txg').getByText('公所核定',{exact:true}).waitFor();await p.getByText('申請高度 4 公尺，超過農業資材室 3.5 公尺').waitFor();await id('p-applied').fill('331');await p.locator('#txg').getByText('送市府核定',{exact:true}).waitFor();await wide();await shot('taichung');
+  await p.locator('#txg').getByText('公所核定',{exact:true}).waitFor();await p.getByText('申請高度 4 公尺，超過農業資材室 3.5 公尺').waitFor();await id('p-applied').fill('331');await p.locator('#txg').getByText('送市府核定',{exact:true}).waitFor();await id('p-land').fill('500');await p.getByText('核算和判定不一致').waitFor();await wide();await shot('taichung');
   await p.goto(site+'#/search?q='+encodeURIComponent('水稻 資材室'));await p.getByText('沒有資料同時提到所有的詞').waitFor();
   // 災害勘查
   await p.goto(site+'#/disaster');
@@ -57,6 +57,7 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   // 三七五租約、轉作申報與農情彙整
   await p.goto(site+'#/lease');await p.getByText('從 Excel 複製貼上').click();await id('l-paste').fill('租約清冊\n編號\t租約字號\t段別\t地號\t承租面積(公頃)\t租期迄日\t承租人申請\t繼續耕作\n1\t虛構字第1號\t測試段\t0012\t0.2\t1151231\t續租\t有');await btn('匯入貼上的內容').click();
   await p.getByText('准續訂租約').first().waitFor();await p.getByText('116年1月1日至116年2月15日').waitFor();await p.locator('.disaster-row summary').first().click();await p.locator('.disaster-row details summary').first().click();{const [d]=await Promise.all([p.waitForEvent('download'),p.locator('.disaster-row').getByRole('button',{name:'下載 Word'}).first().click()]);await d.saveAs(path.join(S,name+'-lease.docx'))}
+  {const [d]=await Promise.all([p.waitForEvent('download'),btn('審查結果簽稿（1 份）').click()]);await d.saveAs(path.join(S,name+'-batch.docx'))}
   await save('匯出 Excel','lease.xlsx');const lf=await save('存成案件檔','lease.json');await btn('清除暫存').click();await p.locator('.area-file input[accept*="json"]').setInputFiles(lf);await p.getByText('已開啟案件檔').waitFor();await wide();await shot('lease');
   await p.goto(site+'#/crop-plan');await btn('載入虛構範例').click();await p.getByText('待查 4').first().waitFor();await p.locator('.disaster-row summary').first().click();await p.getByText('這筆地有三七五租約').first().waitFor();await save('匯出 Excel','plan.xlsx');await wide();await shot('plan');
   await p.goto(site+'#/census');await btn('載入虛構範例').click();await p.getByRole('cell',{name:'南瓜'}).first().waitFor();await save('匯出 Excel','census.xlsx');await wide();await shot('census');

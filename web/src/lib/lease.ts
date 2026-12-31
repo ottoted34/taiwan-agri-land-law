@@ -21,6 +21,7 @@ export const LEASE: Spec = {
     { key: "end", name: "租期屆滿日", re: /^(?:租期|租約)?(?:屆滿日?期?|期滿日?期?|迄日?|終止日|到期日)$/, kind: "date" },
     { key: "lApply", name: "出租人申請", re: /^出租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["收回自耕", /收回|終止/], ["未申請", /^(?:未|無|沒)/]] },
     { key: "tApply", name: "承租人申請", re: /^承租人(?:申請|意願)(?:情形)?$/, kind: "pick", options: [["續訂租約", /續/], ["放棄耕作權", /放棄/], ["未申請", /^(?:未|無|沒)/]] },
+    { key: "lDate", name: "出租人申請日", re: /^出租人(?:申請|收件)日期?$/, kind: "date" }, { key: "tDate", name: "承租人申請日", re: /^承租人(?:申請|收件)日期?$/, kind: "date" },
     { key: "farming", name: "承租人繼續耕作", re: /^(?:承租人)?(?:繼續|現有)耕作(?:事實)?$/, kind: "pick", options: YES_NO },
     { key: "natural", name: "出租人是自然人", re: /^(?:出租人)?(?:是|為)?自然人$/, kind: "pick", options: YES_NO },
     { key: "self", name: "出租人能自任耕作", re: /^(?:出租人)?(?:能|可)?自任耕作$/, kind: "pick", options: YES_NO },
@@ -84,6 +85,8 @@ export function checkLeases(c: ListCase, today: string) {
   for (const r of c.rows) {
     const k = landKey(r as { section: string; landNo: string }); if (k) lands.set(k, [...(lands.get(k) || []), r]); else add(r, "地段或地號未填");
     if (!r.no) add(r, "租約字號未填");
+    const w = leaseWindow(r.end), last = c.settings.deadline || w?.to || "";
+    if (w) for (const [k, n] of [["lDate", "出租人"], ["tDate", "承租人"]]) if (r[k] && (r[k] < w.from || r[k] > last)) add(r, `${n}申請日不在受理期間`);
     const d = decide(r, today, c.settings.deadline);
     if (d.tone === "wait") add(r, d.result);
   }
@@ -93,12 +96,12 @@ export function checkLeases(c: ListCase, today: string) {
 const blank = (s: string, n: string) => s.trim() || `【${n}】`;
 export function leaseLetters(c: ListCase, r: Cell, today: string): [string, string][] {
   const land = `${blank(r.section, "地段")}${blank(r.landNo, "地號")}地號耕地`, no = blank(r.no, "租約字號"), d = decide(r, today, c.settings.deadline), out: [string, string][] = [];
-  const law = "「耕地三七五減租條例」及「耕地三七五租約清理要點」", w = leaseWindow(r.end), last = c.settings.deadline || w?.to || "";
+  const law = "「耕地三七五減租條例」第19條、第20條及「耕地三七五租約清理要點」", w = leaseWindow(r.end), last = c.settings.deadline || w?.to || "";
   if (w && !r.lApply && !r.tApply) out.push(["受理申請通知", [`主旨：臺端就坐落${land}訂有三七五租約（${no}），租期於${cnDate(r.end)}屆滿，請於期限內提出申請，請查照。`, "說明：", `一、依據${law}第7點辦理。`, `二、受理期間自${cnDate(w.from)}起至${cnDate(last)}止。`,
     "三、承租人願繼續承租者，請申請續訂租約。出租人擬收回自耕者，請申請收回並檢附相關證明文件。", "四、雙方均未於期間內申請者，本所將逕為辦理租約註銷登記。"].join("\n")]);
   if ((r.tApply === "續訂租約") !== (r.lApply === "收回自耕")) { const t = r.tApply === "續訂租約"; out.push(["通知他方表示意見", [`主旨：${t ? "承租人申請續訂" : "出租人申請收回並終止"}坐落${land}三七五租約（${no}），請於接到本通知後20日內以書面表示意見，請查照。`, "說明：", "一、依據「耕地三七五租約清理要點」第3點辦理。", "二、逾期未提出書面意見者，視為同意。", "三、檢附申請書影本1份。"].join("\n")]); }
   if (d.tone !== "wait") out.push(["審查結果簽稿", [`主旨：有關坐落${land}三七五租約（${no}）期滿處理案，簽請核示。`, "說明：", `一、本租約於${cnDate(r.end)}屆滿。出租人${r.lApply === "收回自耕" ? "申請收回自耕" : "未申請"}，承租人${r.tApply === "續訂租約" ? "申請續訂" : r.tApply === "放棄耕作權" ? "放棄耕作權" : "未申請"}。`,
-    `二、經查${[["farming", "承租人繼續耕作"], ["self", "出租人能自任耕作"], ["income", "出租人收益足以維持一家生活"], ["livelihood", "收回致承租人失其家庭生活依據"]].filter(([k]) => r[k]).map(([k, n]) => `${n}：${r[k]}`).join("；") || "【查核情形】"}。`,
+    `二、經查${[["farming", "承租人仍繼續耕作", "承租人未繼續耕作"], ["self", "出租人能自任耕作", "出租人不能自任耕作"], ["income", "出租人所有收益足以維持一家生活", "出租人所有收益不足以維持一家生活"], ["livelihood", "收回耕地將致承租人失其家庭生活依據", "收回耕地不致使承租人失其家庭生活依據"]].filter(([k]) => r[k]).map(([k, yes, not]) => r[k] === "是" ? yes : not).join("，") || "【查核情形】"}。`,
     `三、依「耕地三七五租約${d.cite.replace("清理要點", "清理要點」")}規定，擬${d.result}。`, "擬辦：【待填】"].join("\n")]);
   return out;
 }
@@ -117,6 +120,11 @@ export function compensation(value: string, tax: string, improve: string, crop: 
   const third = Math.round((v - t) / 3);
   return { third, total: third + i + c };
 }
+/** 期滿申請的應附文件，取自內政部 109 年底處理工作手冊。115 年底的手冊尚未取得，年度與份數須另行核對。 */
+export const EXPIRY_DOCS: [string, string[]][] = [
+  ["出租人申請收回自耕", ["收回耕地自耕申請書 2 份", "原租約書正本", "出租人自任耕作切結書", "身分證正本（核對後退還，留存影本）", "承租人也申請續訂、需要審核收支時，另附：期滿前一年年底的全戶戶口名簿、全年生活費支出明細表、綜合所得稅各類所得資料清單"]],
+  ["以擴大家庭農場收回", ["擴大家庭農場專用申請書 2 份", "原租約書正本與自任耕作切結書", "同一或鄰近地段自耕地的所有權狀影本", "屬都市土地者，附使用分區證明書正本"]],
+];
 /** 臺中市耕地租約登記自治條例第 6、8、10 條的應附文件。 */
 export const LEASE_DOCS: [string, string, string[]][] = [
   ["續訂", "第6條", ["租約登記申請書 1 份", "原耕地租約正本 2 份，單獨申請者 1 份", "土地登記簿謄本 1 份", "雙方戶口名簿、身分證影本或戶籍謄本 1 份", "承租人自任耕作切結書 1 份"]],

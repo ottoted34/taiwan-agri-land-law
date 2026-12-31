@@ -7,7 +7,7 @@ import { officialUrl } from "../lib/business";
 import { download, today } from "../lib/caseFile";
 import { landKey } from "../lib/disaster";
 import { cnDate, letterDocx } from "../lib/gov";
-import { checkLeases, compensation, decide, LEASE, LEASE_DOCS, leaseLetters, leaseWindow, rentCap } from "../lib/lease";
+import { checkLeases, compensation, decide, EXPIRY_DOCS, LEASE, LEASE_DOCS, leaseLetters, leaseWindow, rentCap } from "../lib/lease";
 import { blankRow, emptyList, type Cell, type ListCase } from "../lib/listcase";
 import { leaseStore as store, planStore } from "../lib/toolStores";
 
@@ -29,6 +29,8 @@ function Helpers() {
     <section className="card"><h2>終止租約的補償試算</h2><p className="small">依第 17 條第 2 項。適用於變更為非耕地使用而終止，以及依第 19 條第 2 項擴大家庭農場收回。</p>
       <div className="area-fields"><Text id="h-value" label="終止當期公告土地現值總額（元）" decimal value={v.value} set={put("value")} /><Text id="h-tax" label="土地增值稅（元）" decimal value={v.tax} set={put("tax")} /><Text id="h-improve" label="改良土地費用的未失效部分（元）" decimal value={v.improve} set={put("improve")} /><Text id="h-crop" label="尚未收穫農作物價額（元）" decimal value={v.crop} set={put("crop")} /></div>
       {v.value && (pay ? <p role="status">（現值 － 增值稅）÷ 3 ＝ {money(pay.third)} 元，合計 <strong>{money(pay.total)} 元</strong>。增值稅以稅捐機關核算為準。</p> : <p role="alert" className="area-notes"><span className="warn">請填有效數字，增值稅不可大於現值。</span></p>)}</section>
+    <section className="card"><h2>期滿收回的應附文件</h2><p className="small">依內政部 109 年底期滿處理工作手冊整理。115 年底的手冊尚未取得，份數與費用、所得的採計年度請依新手冊核對。續訂見下一段。</p>
+      {EXPIRY_DOCS.map(([name, docs]) => <details key={name}><summary>{name}</summary><ul>{docs.map(x => <li key={x}>{x}</li>)}</ul></details>)}</section>
     <section className="card"><h2>其他租約登記的應附文件（臺中市）</h2><p className="small">登記原因發生起 30 日內申請，公所 10 日內審查完竣，符合者報地政局備查。其他縣市請用當地規定。</p>
       {LEASE_DOCS.map(([name, at, docs]) => <details key={name}><summary>{name}（{at}）</summary><ul>{docs.map(x => <li key={x}>{x}</li>)}</ul></details>)}</section>
     <section className="card"><h2>有爭議時</h2><ol><li>先由公所耕地租佃委員會調解。</li><li>調解不成立，移市府耕地租佃委員會調處。</li><li>不服調處，由市府移送司法機關。沒有經過調解、調處，不得起訴（第 26 條）。</li></ol>
@@ -51,6 +53,8 @@ export default function Lease() {
       detail={r => { const d = decide(r, now, last), letters = leaseLetters(c, r, now); return <>
         <div className={"callout" + (d.tone === "ok" ? " info" : "")}><strong>{d.result}</strong>{d.cite && `（${d.cite}）`}{d.todo.length > 0 && <ul>{d.todo.map(t => <li key={t}>{t}</li>)}</ul>}</div>
         {letters.map(([name, body]) => <details key={name}><summary>{name}</summary><pre className="doc draft">{body}</pre><div className="row"><button className="btn small" onClick={() => download(name + "草稿.docx", new Uint8Array(letterDocx(body)), DOCX)}>下載 Word</button><CopyButton text={body} label={"複製" + name} /></div></details>)}</>; }}
+      actions={x => { const all = new Map<string, string[]>(); for (const r of x.rows) for (const [n, b] of leaseLetters(x, r, now)) all.set(n, [...(all.get(n) || []), b]);
+        return all.size > 0 && <div className="row"><strong className="small">整批下載</strong>{[...all].map(([n, bodies]) => <button key={n} className="btn ghost small" onClick={() => download(`${n}_${bodies.length}份.docx`, new Uint8Array(letterDocx(bodies)), DOCX)}>{n}（{bodies.length} 份）</button>)}<span className="small muted">一份一頁，姓名與文號請自行填入。</span></div>; }}
       bottom={x => x.rows.length > 0 && <section className="card research-head"><h2>四、統計</h2><Table label="處理提示統計" head={["處理提示", "筆數"]} rows={[...x.rows.reduce((m, r) => { const k = decide(r, now, last).result; return m.set(k, (m.get(k) || 0) + 1); }, new Map<string, number>())]} /></section>} />
     <div className="area-tool intake no-print"><Helpers />
       <p className="small muted">依<ExtLink href={officialUrl("D0060008")}>耕地三七五減租條例</ExtLink>（91/05/15 修正）、<ExtLink href="https://glrs.moi.gov.tw/LawContent.aspx?id=FL003110">耕地三七五租約清理要點</ExtLink>（91/06/18 修正）與<ExtLink href="https://law.taichung.gov.tw/LawContent.aspx?id=GL001108">臺中市耕地租約登記自治條例</ExtLink>整理，115/12/31 查核。這三部沒有每日自動核對，引用前請看官方現行版本。提示不等於核定，收支與自任耕作請依當年度工作手冊審查。</p></div>
