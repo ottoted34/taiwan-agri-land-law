@@ -3,6 +3,7 @@ import { articleId, sourceNames } from "../lib/library";
 import { AnnexCard, AnnexNotice } from "../components/Annex";
 import { findAnnex } from "../lib/annex";
 import { disputes } from "../lib/review";
+import { findBusiness, officialUrl } from "../lib/business";
 import { afaEntries, afaQuery, dateWarning } from "../lib/afa";
 import { questionWords } from "../lib/research";
 import { LocalTag } from "../components/county";
@@ -77,7 +78,7 @@ export default function SearchPage() {
     let iHits = find(pq), split: ReturnType<typeof splitQuery> = null;
     if (!showTech && field !== "number" && !iHits.length && !searchArticles(laws, pq, sp.get("law") || undefined).length
         && (split = splitQuery(pq, man.synonyms, man.related))) { pq = split.pq; iHits = find(pq); }
-    const relaxed = !showTech && !iHits.length && pq.terms.length>1 && (split || questionWords(q).length>1)
+    const relaxed = !showTech && !iHits.length && pq.terms.length>1
       ? pq.terms.map(g=>({term:g[0], count:groupListings(searchInterps(candidates,parseQuery(g[0],man.synonyms,man.law_names,man.law_aliases,man.related),filter)).length})).filter(x=>x.count>0) : [];
     const aHits = (field || sp.get("source") || sp.get("topic") || sp.get("validity") || sp.get("agency") || sp.get("hist") || sp.get("from") || sp.get("to")) && tab !== "law" ? [] :
       searchArticles(laws, pq, sp.get("law") || undefined);
@@ -99,6 +100,7 @@ export default function SearchPage() {
     .filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,4);
   const counts = { law: res.arts.length, interp: res.interps.length, tech: res.tech.length };
   const annexHits = annexes.data && tab !== "interp" && !activeFilters ? findAnnex(annexes.data, q) : [];
+  const outside = findBusiness(q);
   const showLaw = tab === "all" || tab === "law", showInterp = tab === "all" || tab === "interp";
 
   return <>
@@ -130,6 +132,8 @@ export default function SearchPage() {
       <Link className="chip" to={p.url} key={p.label}>{p.label}</Link>)}</div>}
     {showInterp && res.relaxed.length>0 && <div className="callout">沒有同時符合所有主題的函釋，以下可放寬為單一主題查詢。
       <div className="chips">{res.relaxed.map(x=><button key={x.term} className="chip" onClick={()=>set("q",x.term)}>{x.term}（{x.count} 筆參考）</button>)}</div></div>}
+    {!showTech && outside && <div className="callout info"><strong>{outside.name}</strong>的部分規定不在本站收錄範圍。{outside.note}
+      <div className="chips">{outside.official.map(([n, code]) => <a className="chip" key={code} href={officialUrl(code)} target="_blank" rel="noopener noreferrer">{n} ↗</a>)}{outside.tools.slice(0, 2).map(([n, to]) => <Link className="chip" key={n} to={to}>{n}</Link>)}<Link className="chip" to="/work">業務總覽</Link></div></div>}
     {faq.data && matchFaq(faq.data.items, q).map(x => <p className="callout info" key={x.id}><strong>常見問題　</strong><Link to={"/faq?id=" + x.id}>{x.q}</Link></p>)}
     <QueryInfo pq={pq} man={man} />
     {showInterp && res.cited.map(e => <section className="callout" key={e.no}>
@@ -159,9 +163,10 @@ export default function SearchPage() {
         {!showTech ? <>
         <label htmlFor="f-from">發布期間（民國或西元）</label>
         <div className="row" style={{ flexWrap: "nowrap" }}>
-          <input id="f-from" placeholder="起 例 105/1/1" defaultValue={sp.get("from") || ""} onBlur={(e) => set("from", e.target.value.trim() || null)} />
-          <input aria-label="迄" placeholder="迄" defaultValue={sp.get("to") || ""} onBlur={(e) => set("to", e.target.value.trim() || null)} />
+          <input id="f-from" aria-label="起日" key={"from" + (sp.get("from") || "")} placeholder="105/1/1" defaultValue={sp.get("from") || ""} onBlur={(e) => set("from", e.target.value.trim() || null)} />
+          <input aria-label="迄日" key={"to" + (sp.get("to") || "")} placeholder="115/12/31" defaultValue={sp.get("to") || ""} onBlur={(e) => set("to", e.target.value.trim() || null)} />
         </div>
+        {["from", "to"].some(k => sp.get(k) && !rocToIso(sp.get(k)!)) && <p role="alert" className="area-notes"><span className="error">日期要填完整年月日，例如 105/1/1。填錯的日期沒有套用。</span></p>}
         <label htmlFor="f-tp">函釋業務主題（系統自動標記）</label>
         <select id="f-tp" value={sp.get("topic") || ""} onChange={(e) => set("topic", e.target.value || null)}>
           <option value="">不限</option>{Object.entries(man.topics.legal_topics).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -269,7 +274,7 @@ function NoResults({ q }: { q: string }) {
   return <div className="card"><h2>查無符合資料</h2>
     <ul className="small">
       <li>改用較短或較通用的詞，例如「資材」而非「農業資材室申請」。</li>
-      <li>多個詞以空白分隔時須全部符合，可刪減詞彙。</li>
+      <li>多個詞以空白分隔時，除「農地」「申請」等通用字外須全部符合，可刪減詞彙。</li>
       <li>發文字號請輸入完整字號，如「農保規字第1150230515號」，或僅輸入數字部分。</li>
       <li>條號查詢請同時輸入法規名稱，如「農業發展條例第8條之1」。</li>
       <li>查無資料不代表官方無相關規定；本站收錄範圍見 <Link to="/sources">資料來源</Link>。</li>

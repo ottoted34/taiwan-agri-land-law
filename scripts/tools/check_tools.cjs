@@ -14,16 +14,20 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   // 容許審查
   await p.goto(site+'#/desk');await p.getByRole('link',{name:/容許使用審查工作單/}).click();await p.getByRole('heading',{level:1,name:'容許使用審查工作單'}).waitFor();
   assert.equal(await p.getByText('檢核項目仍依').count(),0);await btn('載入虛構範例').click();
-  await p.getByText('清單占地合計 3.2 平方公尺').waitFor();await p.getByText('附表換算上限 60 平方公尺').waitFor();
-  const row=n=>p.locator('details.permit-row').filter({has:p.locator('summary',{hasText:n})}).first();
-  const need=row('設施必要性');await need.locator('summary').first().click();await need.getByRole('button',{name:'不符',exact:true}).click();await need.getByText('證據不足不能直接判為不符').waitFor();
-  await p.locator('summary').filter({hasText:/^補正通知$/}).click();const draft=await p.locator('pre.draft').first().innerText();assert(draft.includes('設置目的')&&draft.includes('請說明現有存放處所'));
-  await p.locator('summary').filter({hasText:/^決定理由$/}).click();await p.getByText('尚不產生決定理由草稿').waitFor();
+  await p.getByText('清單占地合計 3.2 平方公尺').first().waitFor();await p.getByText('附表換算上限 60 平方公尺').first().waitFor();
+  const row=n=>p.locator('.permit-row').filter({has:p.locator('.permit-name',{hasText:n})}).first();
+  const need=row('設施必要性');await need.getByRole('button',{name:'不符',exact:true}).click();await need.getByText('證據不足不能直接判為不符').waitFor();
+  assert.equal(await p.locator('.permit-body').count(),1);await btn('其餘都符合').first().click();assert.equal(await p.locator('#g-docs .chip[aria-pressed=true]').count(),6);
+  await p.locator('summary').filter({hasText:/^補正通知/}).click();const draft=await p.locator('pre.draft').first().innerText();assert(draft.includes('坐落測試段 0012-0001 地號')&&draft.includes('（一）設置目的（第12條第2款）')&&draft.includes('115年12月1日')&&draft.includes('請說明現有存放處所'));
+  await p.locator('summary').filter({hasText:/^決定理由/}).click();await p.getByText('尚不產生決定理由草稿').waitFor();
+  await id('p-applied').fill('四十五');await p.getByText('紅框欄位請填數字').waitFor();assert.equal(await id('p-applied').getAttribute('aria-invalid'),'true');await id('p-applied').fill('45');
+  await id('p-visited').fill('2026-11-01');await p.getByText('現勘日期早於收件日期').waitFor();await id('p-visited').fill('2026-12-10');
+  {const [d]=await Promise.all([p.waitForEvent('download'),btn('下載 Word').first().click()]);await d.saveAs(path.join(S,name+'-notice.docx'));}
   await id('p-label').fill('初次送件');await btn('另存目前版本').click();await id('p-applied').fill('30');await p.getByText('初次送件').first().click();await p.getByText('申請面積　45 → 30').waitFor();
   const q=await save('存成案件檔','permit.json');await wide();await shot('permit');if(name==='desktop')await p.pdf({path:path.join(S,'permit.pdf'),preferCSSPageSize:true});
   await btn('清除暫存').click();await p.locator('.area-file input').first().setInputFiles(q);await p.getByText('已開啟案件檔').waitFor();assert.equal(await id('p-applied').inputValue(),'30');
   // 由占地試算帶入
-  await p.goto(site+'#/area-check');await btn('載入虛構範例').click();await p.goto(site+'#/permit-review');await btn('帶入占地試算結果').click();assert.equal(await id('p-land').inputValue(),'2500');assert.match(await id('p-note').inputValue(),/16\.4%/);
+  await p.goto(site+'#/area-check');await btn('載入虛構範例').click();await p.goto(site+'#/permit-review');await btn('帶入占地試算結果').click();assert.equal(await id('p-land').inputValue(),'2500');assert.equal(await id('p-existing').inputValue(),'0','既有合計不可帶入同項目欄');assert.match(await id('p-place').inputValue(),/測試段/);assert.match(await id('p-note').inputValue(),/16\.4%/);
   // 現勘照片
   await p.goto(site+'#/survey');await btn('載入虛構範例').click();
   const jpg=path.join(S,name+'.jpg');fs.writeFileSync(jpg,Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=2400;c.height=1800;const g=c.getContext('2d');g.fillStyle='#7a5';g.fillRect(0,0,2400,1800);g.fillStyle='#fff';g.fillRect(300,300,600,500);return c.toDataURL('image/jpeg').split(',')[1];}),'base64'));
@@ -35,8 +39,8 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   await btn('清除暫存').click();assert.equal(await p.locator('.survey-photo').count(),0);await p.locator('.area-file input').first().setInputFiles(v);await p.locator('.survey-photo').nth(1).waitFor();
   // 災害勘查
   await p.goto(site+'#/disaster');
-  if(sheet){await p.locator('.area-file input[accept*=".xlsx"]').setInputFiles(sheet);await p.getByText('已匯入 2 筆').waitFor();await p.getByText('未採用的欄位：電話').waitFor();}
-  else{await p.getByText('從 Excel 複製貼上').click();await id('d-paste').fill('申請代號\t村里\t地段\t地號\t土地面積\t申報作物\t申報面積\t申請日期\nA1\t虛構里\t測試段\t0012-0000\t1000\t水稻\t600\t2026-10-05\nA2\t虛構里\t測試段\t0012\t1000\t水稻\t500\t115/10/6');await btn('匯入貼上的內容').click();}
+  if(sheet){await p.locator('.area-file input[accept*=".xlsx"]').setInputFiles(sheet);await p.getByRole('alert').getByText('沒有標示面積單位').waitFor();assert.equal(await p.locator('.disaster-row').count(),0);await id('d-unit').selectOption('m2');await p.locator('.area-file input[accept*=".xlsx"]').setInputFiles(sheet);await p.getByText('已匯入 2 筆').waitFor();await p.getByText('未採用的欄位：電話').waitFor();}
+  else{await p.getByText('從 Excel 複製貼上').click();await id('d-paste').fill('申請代號\t村里\t地段\t地號\t土地面積(公頃)\t申報作物\t申報面積(公頃)\t申請日期\nA1\t虛構里\t測試段\t0012-0000\t0.1\t水稻\t0.06\t2026-10-05\nA2\t虛構里\t測試段\t0012\t0.1\t水稻\t0.05\t115/10/6');await btn('匯入貼上的內容').click();}
   await p.locator('.disaster-row').first().locator('summary').click();await p.getByText('差額 100 平方公尺').first().waitFor();assert.equal(await p.locator('.disaster-row').count(),2);
   assert.equal(await id('r1.landNo').inputValue(),'0012-0000');assert.equal(await id('r1.applied').inputValue(),'2026-10-05');assert.equal(await id('r2.applied').inputValue(),'2026-10-06');
   for(const [k,x] of Object.entries({found:'水稻',planted:'600',damaged:'500',loss:'30',photos:'2',visited:'2026-10-08'}))await id('r1.'+k).fill(x);
@@ -45,6 +49,16 @@ const S=fs.mkdtempSync(path.join(require('os').tmpdir(),'tools-'));const site=pr
   const m=await save('存成案件檔','disaster.json');const other=JSON.parse(fs.readFileSync(m,'utf8'));other.case.rows[0].damaged='450';fs.writeFileSync(m,JSON.stringify(other));
   await p.locator('.area-file input').nth(1).setInputFiles(m);await p.getByText('內容衝突 1 筆').waitFor();assert.equal(await p.locator('.disaster-row').count(),3);
   await save('匯出 Excel 清冊','disaster.xlsx');await wide();await shot('disaster');if(name==='desktop')await p.pdf({path:path.join(S,'disaster.pdf'),preferCSSPageSize:true});
+  // 業務總覽與四種工作單
+  await p.goto(site+'#/work');await p.getByRole('heading',{level:1,name:'業務總覽'}).waitFor();assert.equal(await p.locator('.work-list > section').count(),18);await p.getByLabel('找業務').fill('農保');assert.equal(await p.locator('.work-list > section').count(),1);await wide();await shot('work');
+  for(const [k,title,last] of [['cert','農用證明審查工作單','駁回理由'],['house','農舍申請人資格審查工作單','不予核定理由'],['violation','農地違規使用查報工作單','移送查處意見'],['inspect','農業設施抽查工作單','廢止前查核理由']]){
+   await p.goto(site+'#/worksheet/'+k);await p.getByRole('heading',{level:1,name:title}).waitFor();assert.equal(await p.getByText('檢核項目仍依').count(),0);await btn('載入虛構範例').click();
+   const rows=p.locator('.permit-row');await rows.nth(0).locator('.chip').nth(3).click();await rows.nth(0).getByText('證據不足不能直接判為').waitFor();await rows.nth(0).locator('summary').first().click();assert((await rows.nth(0).locator('.provision p').first().innerText()).length>10);
+   for(let i=0;i<await rows.count();i++)await rows.nth(i).locator('.chip').nth(0).click();
+   await rows.nth(2).locator('.chip').nth(3).click();for(const [f,v] of [['evidence','照片 1（虛構）'],['date','2026-10-01'],['statement','當事人說明（虛構）'],['reason','虛構理由']])await rows.nth(2).locator(`[id$=".${f}"]`).fill(v);
+   await p.locator('#g-drafts summary').last().click();const t=await p.locator('pre.draft').last().innerText();assert(t.includes('【待核定】'+last)&&t.includes('虛構理由')&&/第\d+條/.test(t),t);
+   const wq=await save('存成案件檔',k+'.json');await btn('清除暫存').click();await p.locator('.area-file input').first().setInputFiles(wq);await p.getByText('已開啟案件檔').waitFor();await wide();if(k==='cert')await shot('cert');
+  }
   const stored=await p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage));assert(!stored.includes('虛構'));
   await btn('清除本站紀錄').click();await p.goto(site+'#/disaster');assert.equal(await p.locator('.disaster-row').count(),0);await p.goto(site+'#/survey');assert.equal(await p.locator('.survey-photo').count(),0);
   assert(reqs.every(r=>r.startsWith('GET '+site)||/ (blob|data):/.test(r)),reqs.filter(r=>!r.startsWith('GET '+site)).slice(0,3).join());assert.deepEqual(errs,[]);console.log(name,'通過');

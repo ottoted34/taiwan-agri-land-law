@@ -1,5 +1,7 @@
 /** 案件檔的匯出入。依範本逐欄核對，多出、缺少或型別不符都拒絕，避免默默遺失資料。 */
-type FileSpec<T> = { format: string; version: number; model: T; checks?: Record<string, readonly string[]>; maxRows?: number; maxText?: number };
+type FileSpec<T> = { format: string; version: number; model: T; checks?: Record<string, readonly string[]>; maxRows?: number; maxText?: number;
+  /** 舊版檔案的轉換，鍵為可開啟的舊版本。 */
+  upgrade?: Record<number, (old: Record<string, unknown>) => unknown> };
 
 export const packCase = <T>(value: T, { format, version }: FileSpec<T>) => JSON.stringify({ format, version, case: value }, null, 1);
 
@@ -7,7 +9,9 @@ export function openCase<T>(text: string, spec: FileSpec<T>): T {
   let root: { format?: unknown; version?: unknown; case?: unknown };
   try { root = JSON.parse(text); } catch { throw new Error("檔案不是有效的 JSON"); }
   if (!root || root.format !== spec.format) throw new Error("格式不符，請選擇由本工具匯出的檔案");
-  if (root.version !== spec.version) throw new Error(`不支援的格式版本 ${String(root.version)}，目前支援版本 ${spec.version}`);
+  const up = typeof root.version === "number" && root.case && typeof root.case === "object" ? spec.upgrade?.[root.version] : undefined;
+  if (up) root.case = up(root.case as Record<string, unknown>);
+  else if (root.version !== spec.version) throw new Error(`不支援的格式版本 ${String(root.version)}，目前支援版本 ${spec.version}`);
   const { checks = {}, maxRows = 5000, maxText = 5000 } = spec;
   const visit = (v: unknown, model: unknown, at: string, key: string): unknown => {
     const fail = () => new Error(`${at || "案件"}的 ${key} 欄位不符`);

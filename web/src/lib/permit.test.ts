@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import annexes from "../../../config/facilities/annexes.json";
 import law from "../../../data/laws/M0020022.json";
-import { compare, drafts, emptyPermit, entryIssues, ITEMS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, REVIEWED, savePermit, saveVersion, summary, type PermitCase } from "./permit";
+import { areaFacts, badNumbers, savePermit as save, compare, drafts, emptyPermit, entryIssues, ITEMS, itemsFor, loadPermit, machineArea, materialLimit, materialNeed, newMachine, newMaterial, REVIEWED, savePermit, saveVersion, passRest, summary, type PermitCase } from "./permit";
 
 const text = (key: string) => law.articles.find(a => a.key === key)!.text;
 const set = (c: PermitCase, id: string, e: object): PermitCase => ({ ...c, entries: c.entries.map(x => x.id === id ? { ...x, ...e } : x) });
@@ -56,7 +56,7 @@ it("尚有待查或未判定時不產生決定理由，不符也不自動作成�
   c = { ...c, entries: c.entries.map(e => ({ ...e, verdict: "ok" })) };
   c = set(c, "fact", { verdict: "fail", evidence: "現勘照片 3 張", date: "2026-10-01", statement: "申請人稱休耕", reason: "計畫載 4,000 平方公尺，現況 300 平方公尺" });
   const d = drafts(c).decision;
-  expect(d).toContain("【待核定】"); expect(d).toContain("計畫載 4,000 平方公尺"); expect(d).toContain("申請人稱休耕");
+  expect(d).toContain("【待核定】"); expect(d).toContain("計畫載 4,000 平方公尺"); expect(d).toContain("申請人稱休耕"); expect(d).toContain("第6條第1項第2款"); expect(d).toContain("115年10月1日");
   c = set(c, "fact", { reason: "" });
   expect(drafts(c).decision).toContain("尚有");
 });
@@ -76,4 +76,37 @@ it("變更後另存版本，可列出差異且不改動舊版", () => {
   expect(c.versions).toHaveLength(2);
   expect(JSON.parse(c.versions[0].data).applied).toBe("45");
   expect(loadPermit(savePermit(c))).toEqual(c);
+});
+it("補正通知載明土地及款次", () => {
+  const c = { ...set(emptyPermit(), "plan-2", { verdict: "fix", action: "請附資材清單" }), place: "測試段 12 地號" };
+  expect(drafts(c).correction).toContain("坐落測試段 12 地號");
+  const letter = drafts({ ...c, received: "2026-12-01" }).correction;
+  expect(letter).toContain("（一）設置目的（第12條第2款）：請附資材清單。");
+  expect(letter).toContain("「申請農業用地作農業設施容許使用審查辦法」"); expect(letter).toContain("115年12月1日申請書"); expect(letter).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  expect(letter).toContain("第6條第1項第1款規定不予同意");
+  expect(drafts(set(c, "doc-4", { verdict: "fix", action: "x" })).correction).toContain("第4條第4款");
+});
+it("整組標為符合時只動未判定的項目", () => {
+  const c = passRest(set(emptyPermit(), "doc-2", { verdict: "fix", action: "x" }), "docs");
+  expect(c.entries.filter(e => e.id.startsWith("doc-")).map(e => e.verdict)).toEqual(["ok", "fix", "ok", "ok", "ok", "ok"]);
+  expect(c.entries.find(e => e.id === "plan-1")!.verdict).toBe("");
+});
+it("第一版案件檔仍可開啟", () => {
+  const c = saveVersion(emptyPermit(), "舊", "2026-12-31"), old = JSON.parse(save(c));
+  old.version = 1; delete old.case.place;
+  const v = JSON.parse(old.case.versions[0].data); delete v.place; old.case.versions[0].data = JSON.stringify(v);
+  const back = loadPermit(JSON.stringify(old));
+  expect(back.place).toBe(""); expect(compare(back, back.versions[0])).toEqual([]);
+});
+it("第 6 條各項目引用的款次與原文相符", () => {
+  const items = ITEMS.filter(i => i.clause?.startsWith("第6條")), lines = text("6").split("\n");
+  expect(items.length).toBeGreaterThanOrEqual(8);
+  for (const i of items) { const n = "一二三四五六七八九".charAt(Number(/第(\d)款/.exec(i.clause!)![1]) - 1); expect(lines.find(l => l.startsWith(n + "、")), i.id).toContain(i.proof!); }
+});
+it("面積核算自動列出已填數字，錯誤格式指出欄位", () => {
+  const c = { ...emptyPermit(), annexItem: "1-13", land: "2648.88", existing: "20", applied: "45" };
+  expect(areaFacts(c)).toContain("合計 65 平方公尺"); expect(areaFacts(c)).toContain("52.98 平方公尺");
+  expect(badNumbers({ ...c, applied: "四十五", height: "-1" })).toEqual(["applied", "height"]);
+  expect(badNumbers({ ...c, applied: "1e3" })).toEqual(["applied"]);
+  expect(areaFacts({ ...c, applied: "1e3" })).not.toContain("1,020");
 });

@@ -1,3 +1,4 @@
+import { roc } from "../lib/text";
 import { Link } from "react-router-dom";
 import type { InterpIdx, InterpDetail } from "../lib/types";
 
@@ -15,13 +16,13 @@ export function Timeline({r,rows,item}:{r:InterpDetail; rows:InterpIdx[]; item:I
     {item.dating && <div className="callout">
       <strong>{item.dating.conflict?"引文有衝突，請調原函核對":"引文中的日期待查證"}</strong>
       <p className="small">下列日期取自其他文件對本字號的引述，未納入發文日期及匯出引用。</p>
-      {item.dating.evidence.map(e=><div key={e.date}>{e.date}　{e.sources.map(id=>
+      {item.dating.evidence.map(e=><div key={e.date}>{roc(e.date)}　{e.sources.map(id=>
         <Link key={id} to={"/interp/"+id}>{rows.find(x=>x.id===id)?.no} ↗　</Link>)}</div>)}
     </div>}
     <details><summary>公文與修法時間軸（{events.length}）</summary>
       <p>依已收錄資料排列，無日期者列於最後。提及字號不等同變更效力。</p>
       <ol>{events.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")).map((e,i)=>
-        <li key={i}>{e.date||"日期待核"}　{e.path?<Link to={e.path}>{e.label}</Link>:e.label}</li>)}</ol>
+        <li key={i}>{e.date?roc(e.date):"日期待核"}　{e.path?<Link to={e.path}>{e.label}</Link>:e.label}</li>)}</ol>
     </details>
     <div className="row small"><Link to="/quality">查核清單</Link><Link to={"/contribute?id="+r.id}>補充這筆公文的依據</Link></div>
   </section>;

@@ -5,14 +5,18 @@ import ParcelMap, { fit, type Base, type Drawn, type DrawnLine } from "../compon
 import { parseArea } from "../lib/area";
 import { areaCase, isBlank, setAreaCase } from "../lib/areaStore";
 import { LAYERS, parseLatLon, type Layer, type View } from "../lib/basemap";
+import { today } from "../lib/caseFile";
+import { cnDate } from "../lib/gov";
 import { zoneOf } from "../lib/landsearch";
 import { CRS, ZONES } from "../lib/crs";
 import {
-  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, lineIn, MAX_SHAPES, newLine, newShape, OPS, parseLine, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE,
+  allocate, areaOf, checkLimits, combine, emptyOverlay, exportOverlay, importOverlay, lengthOf, lineIn, MAX_SHAPES, newLine, newShape, OPS, parseLine, parsePoints, readGeoJson, readKml, ROLES, shapeOf, toAreaCase, TOLERANCE, type Land,
   type Crs, type Multi, type Op, type OverlayCase, type Point, type Reading, type Role, type Shape, type Zone,
 } from "../lib/overlay";
 import { isOverlayBlank, overlayCase, setOverlayCase, useOverlayCase } from "../lib/overlayStore";
 
+/** 只在分頁內記住搜尋過的地籍，帶入試算時免重打。 */
+const lands = new Map<string, Land>();
 const patch = (p: Partial<OverlayCase>) => setOverlayCase({ ...overlayCase(), ...p });
 const patchShape = (id: string, p: Partial<Shape>) => patch({ shapes: overlayCase().shapes.map(s => s.id === id ? { ...s, ...p } : s) });
 const show = (n: number) => n > 0 && n < 0.005 ? "小於 0.01" : n.toLocaleString("zh-TW", { maximumFractionDigits: 2 });
@@ -26,7 +30,7 @@ function example(): OverlayCase {
   const rows: [string, Role, Multi, string][] = [["測試段 0012-0000", "parcel", box(0, 0, 50, 30), "1500"], ["測試段 0012-0001", "parcel", box(50, 0, 50, 20), "1005"],
     ["既有農機具室", "existing", box(30, 5, 35, 10), ""], ["申請資材室", "applied", box(70, 5, 10, 6), ""]];
   for (const [name, role, coords, registered] of rows) shapes.push({ ...newShape(shapes, role, "local", coords), name, registered, source: "虛構範例", date: "2026-12-31", accuracy: "虛構" });
-  return { title: "虛構套繪案", note: "", zone: "local", shapes, lines: [{ ...newLine([], "local", [[80, 11], [80, 20]]), name: "資材室到地界" }] };
+  return { title: "虛構套繪案", note: "", zone: "local", shapes, lines: [{ ...newLine([], "local", [[0, -3], [50, -3]]), name: "臨路寬度" }] };
 }
 
 function Input({ id, text, value, set, placeholder, type, decimal }: { id: string; text: string; value: string; set: (v: string) => void; placeholder?: string; type?: string; decimal?: boolean }) {
@@ -90,7 +94,7 @@ export default function Overlay() {
   const chosen = picked.filter(id => ready.some(x => x.s.id === id));
   const draft: Point[] = form.points.normalize("NFKC").split(/\n/).map(l => l.trim().split(/[\s,]+/)).filter(v => v.length === 2 && v.every(x => /^-?\d+(\.\d+)?$/.test(x))).map(v => [Number(v[0]), Number(v[1])]);
   const replaceOk = () => isOverlayBlank(overlayCase()) || confirm("目前的圖形會被取代，且無法復原。要繼續嗎？");
-  const reset = (next: OverlayCase, text: string) => { setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setMode(""); setReading(null); setMsg({ text }); };
+  const reset = (next: OverlayCase, text: string) => { if (isOverlayBlank(next)) lands.clear(); setOverlayCase(next); setPicked([]); setResult(null); setView(null); setLayers([]); setMode(""); setReading(null); setMsg({ text }); };
 
   const add = (items: { name: string; coords: Multi; source?: string }[], crs: Crs, keep: View | null = null) => {
     const zone = c.zone as Zone;
@@ -132,7 +136,7 @@ export default function Overlay() {
     link.download = `地籍套繪_${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" })}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    setMsg({ text: "已匯出 JSON。檔案含圖形位置，請依機關規定保管。" });
+    setMsg({ text: "已存成案件檔。檔案含圖形位置，請依機關規定保管。" });
   };
   const start = (next: "line" | "area") => { if (!drawing) setView(view); if (mode && mode !== next) put({ points: "" }); setMode(next); setMsg({ text: "" }); };
   const finish = () => {
@@ -176,14 +180,14 @@ export default function Overlay() {
       <div className="callout"><strong>試辦階段請用虛構案件。</strong>您畫的圖形只在這個分頁的記憶體運算，不上傳，也不存入瀏覽器。量測結果只供查核，不能取代地政機關的登記或鑑界成果。</div>
       <div className="row research-tools">
         <button className="btn ghost small" onClick={() => { if (replaceOk()) reset(example(), "已載入虛構範例。"); }}>載入虛構範例</button>
-        {file("匯入 JSON", ".json,application/json", f => void load(f))}
-        <button className="btn ghost small" onClick={save}>匯出 JSON</button>
+        {file("開啟案件檔", ".json,application/json", f => void load(f))}
+        <button className="btn ghost small" onClick={save}>存成案件檔</button>
         <button className="btn ghost small" onClick={() => window.print()}>列印圖面</button>
-        <button className="btn ghost small" onClick={() => { if (isOverlayBlank(c) || confirm("清除全部圖形？清除後無法復原。")) reset(emptyOverlay(), "已清除暫存。"); }}>清除暫存</button>
+        <button className="btn ghost small" onClick={() => { if (isOverlayBlank(c) || confirm("清除全部圖形？清除後無法復原。")) reset({ ...emptyOverlay(), zone: c.zone }, "已清除暫存。"); }}>清除暫存</button>
       </div>
       <p role={msg.bad ? "alert" : "status"} className={msg.bad ? "callout danger" : "small"}>{msg.text}</p>
 
-      <LandSearch onCounty={k => { if (!c.zone) patch({ zone: zoneOf(k) }); }} onFound={name => put({ name, role: "parcel" })} onGo={go} />
+      <LandSearch onCounty={k => { if (!c.zone) patch({ zone: zoneOf(k) }); }} onFound={(name, land) => { lands.set(name, land); put({ name, role: "parcel" }); }} onGo={go} />
 
       <h2 id="o-map" className="anchor">二、畫圖量測</h2>
       <div className="card map-base">
@@ -284,7 +288,7 @@ export default function Overlay() {
         <Results c={c} />
         <button className="btn small" disabled={!ready.some(x => x.s.role === "parcel")} onClick={() => {
           if (!isBlank(areaCase()) && !confirm("「設施占地比例試算」目前填寫的內容會被取代。要繼續嗎？")) return;
-          try { setAreaCase(toAreaCase(c)); nav("/area-check"); } catch (e) { fail(e); }
+          try { setAreaCase(toAreaCase(c, lands)); nav("/area-check"); } catch (e) { fail(e); }
         }}>帶到設施占地比例試算 →</button>
         <p className="small">帶入後，圖測面積會放在圖測欄，登記面積保留您填的數值，地籍欄位和要計入的面積仍須自行填寫。<Link to="/area-check">直接開啟試算</Link></p>
       </section>
@@ -296,20 +300,20 @@ export default function Overlay() {
 function PrintMap({ c, drawn, lines, view, calc, base }: { base?: Base; lines: DrawnLine[]; c: OverlayCase; drawn: Drawn[]; view: View; calc: string | null }) {
   const cell = (s: string): ReactNode => s.trim() || "未填";
   return <section className="area-print" aria-hidden>
-    <h1>地籍套繪量測圖</h1>
-    <p>案件　{cell(c.title)}　　列印日　{new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" })}<br />量測坐標系　{c.zone ? ZONES[c.zone] : "未選擇"}<br />備註　{c.note.trim() || "—"}</p>
+    <p className="print-title">地籍套繪量測圖</p>
+    <p>案件　{cell(c.title)}　　列印日　{cnDate(today())}<br />量測坐標系　{c.zone ? ZONES[c.zone] : "未選擇"}<br />備註　{c.note.trim() || "—"}</p>
     <ParcelMap shapes={drawn} lines={lines} view={view} base={base} />
     <div className="map-legend chips">{roles.map(([k, name]) => <span key={k}><i className={"shape " + k} />{name}</span>)}</div>
     <p>北方為坐標北，圖面未按固定比例尺列印，請依圖上比例尺判讀。{base && "底圖來源為內政部國土測繪中心國土測繪圖資服務雲，僅供對位參考。"}</p>
     <h2>圖形與圖資</h2>
     <table className="t"><thead><tr>{["圖形", "類別", "圖測（平方公尺）", "登記（平方公尺）", "來源", "日期", "精度", "原始坐標系"].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{c.shapes.map(s => { const g = c.zone && shapeOf(s, c.zone).geometry; return <tr key={s.id}><td>{label(s)}</td><td>{ROLES[s.role]}</td><td>{g ? show(areaOf(g)) : "未量測"}</td><td>{s.role === "parcel" ? cell(s.registered) : "—"}</td>
-        <td>{cell(s.source)}</td><td>{cell(s.date)}</td><td>{cell(s.accuracy)}</td><td>{CRS[s.crs].name}</td></tr>; })}</tbody></table>
+        <td>{cell(s.source)}</td><td>{cell(cnDate(s.date))}</td><td>{cell(s.accuracy)}</td><td>{CRS[s.crs].name}</td></tr>; })}</tbody></table>
     {lines.length > 0 && <><h2>線段長度</h2><ul>{lines.map(l => <li key={l.id}>{l.name.trim() || "線段 " + l.id.slice(1)}　{show(lengthOf(l.points))} 公尺</li>)}</ul></>}
     <h2>設施坐落各筆土地面積</h2>
     <Results c={c} />
     {calc && <p>圖形運算　{calc}</p>}
     <p>{[...new Set(c.shapes.map(s => s.crs))].map(k => <span key={k}>{CRS[k].name}：{CRS[k].method}<br /></span>)}</p>
-    <p>非官方工具，量測結果供承辦人查核，不能取代登記面積、地籍圖謄本或鑑界成果。</p>
+    <p>非官方工具，量測結果供承辦人查核，不能取代登記面積、地籍圖謄本或鑑界成果。</p><p className="sign"><span>承辦人</span><span>複核</span><span>主管</span></p>
   </section>;
 }

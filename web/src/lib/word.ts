@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from "fflate";
+import { dt, roc } from "./text";
 
 export type DocumentEntry = { title:string; lines:string[] };
 const ns = "http://schemas.openxmlformats.org";
@@ -31,8 +32,8 @@ export function makeOdt(entries:DocumentEntry[]){
 export const formats={docx:"Word",odt:"ODT",print:"列印／PDF"};
 export type Format=keyof typeof formats;
 export function exportFile(entries: DocumentEntry[], format:Format, version:string, name="農地案件參考資料") {
-  const today=new Date().toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei"});
-  const pages=[{title:name,lines:["查詢日 "+today+"　資料建置 "+version,
+  const today=dt(new Date().toISOString()).split(" ")[0];
+  const pages=[{title:name,lines:["查詢日 "+today+"　資料版本 "+(/^\d{4}-/.test(version)?roc(version):version),
     "非官方參考資料。請核對原函、適用時點、修法及後續解釋。摘錄與引文須另查原文。"]},...entries];
   if(format==="print"){
     const sheet=document.createElement("div");

@@ -192,7 +192,8 @@ export function lineIn(l: Line, zone: Zone): { points: Point[] | null; error: st
   catch (e) { return { points: null, error: (e as Error).message }; }
 }
 /** 圖測值另存在圖測欄，登記面積與要計入的面積不受影響。 */
-export function toAreaCase(c: OverlayCase): AreaCase {
+export type Land = { county: string; town: string; section: string; parent: string; child: string };
+export function toAreaCase(c: OverlayCase, lands = new Map<string, Land>()): AreaCase {
   if (!c.zone) throw new Error("請先選擇量測坐標系");
   const zone = c.zone;
   const cents = (n: number) => Math.round(n * 100);
@@ -202,7 +203,7 @@ export function toAreaCase(c: OverlayCase): AreaCase {
   for (const s of c.shapes) if (s.role === "parcel") {
     const { geometry } = shapeOf(s, zone);
     if (!geometry) continue;
-    const p = { ...newParcel(out.parcels), registered: s.registered, measured: text(cents(areaOf(geometry))), note: "圖形：" + (s.name.trim() || s.id) };
+    const p = { ...newParcel(out.parcels), ...lands.get(s.name.trim()), registered: s.registered, measured: text(cents(areaOf(geometry))), note: "圖形：" + (s.name.trim() || s.id) };
     ids.set(s.id, p.id);
     out.parcels.push(p);
   }

@@ -1,3 +1,4 @@
+import { roc } from "./text";
 import type { County, LawIdx, LocalText } from "./types";
 import type { DocumentEntry } from "./word";
 
@@ -19,7 +20,7 @@ export function regionalSheet(c:County, laws:LawIdx[]):DocumentEntry {
   const lines=[
     "法規入口　"+(c.law_system||"尚待補充"),
     "縣市政府　"+(c.portal||"尚待補充"),
-    [c.scan?.checked,scanStatus(c)].filter(Boolean).join("　")+"。連線結果無法判定現行效力或當地是否另有規定。",
+    [c.scan&&roc(c.scan.checked),scanStatus(c)].filter(Boolean).join("　")+"。連線結果無法判定現行效力或當地是否另有規定。",
   ];
   const listed=new Set<string>();
   const add=(status:string,name:string,url:string,info?:string)=>{

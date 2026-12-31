@@ -5,6 +5,8 @@ it("各頁有可辨識的標題", () => {
   expect(fullTitle(routeTitle("/")!)).toBe("農地法規函釋資料庫");
   expect(routeTitle("/quality")).toBe("函釋查核清單");
   expect(routeTitle("/permit-review")).toBe("容許使用審查工作單");
+  expect(routeTitle("/worksheet/cert")).toBe("農用證明審查工作單");
+  expect(routeTitle("/worksheet/x")).toBe("找不到工作單");
   expect(routeTitle("/overlay")).toBe("地籍套繪量測");
   expect(routeTitle("/area-check")).toBe("設施占地比例試算");
   expect(routeTitle("/land")).toBe("農地農用認定");

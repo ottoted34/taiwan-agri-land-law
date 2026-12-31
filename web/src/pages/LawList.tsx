@@ -35,7 +35,7 @@ export default function LawList() {
     </div>
     {groups.map(([title, list]) => list.length > 0 && <section key={title} className="card" style={{ marginBottom: 16 }}>
       <h2>{title}</h2>
-      <div className="scroll-x"><table className="t">
+      <div className="scroll-x"><table className="t law-table">
         <thead><tr><th>法規名稱</th><th>類別</th><th>最新修正</th><th>狀態</th><th>條數</th><th>主題</th></tr></thead>
         <tbody>{list.map((l) => <tr key={l.id}>
           <td><Link to={`/law/${l.id}`}>{l.n}</Link> {l.cty && <LocalTag county={l.cty} />}</td>

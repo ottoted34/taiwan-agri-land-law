@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CaseBar, Choice, FileButton, Memory, Notice, Text, type Message } from "../components/Tool";
 import { download, today } from "../lib/caseFile";
 import { compass, emptySurvey, exportSurvey, HEADINGS, importSurvey, MAX_PHOTOS, nextPhoto, placeOf, renumber, surveyDocx, type Photo, type Survey } from "../lib/survey";
+import { cnDate } from "../lib/gov";
 import { surveyStore as store } from "../lib/toolStores";
 
 const patch = (p: Partial<Survey>) => store.set({ ...store.get(), ...p });
@@ -91,7 +92,7 @@ export default function SurveyPage() {
             <button className="btn ghost small" disabled={!!busy} onClick={() => run("讀取方位中…", async () => { const h = await heading(); patchPhoto(p.id, { heading: h }); return `照片 ${i + 1} 方向為${h}，請核對。`; })}>讀取手機方位</button>{p.accuracy && <span className="small">誤差約 {p.accuracy} 公尺</span>}</div></div>
       </section>; })}
     </div>
-    <section className="area-print survey-print" aria-hidden><h1>現勘照片紀錄</h1><p>案件　{c.title || "—"}　　日期　{c.date || "—"}　　地點　{c.place || "—"}<br />出席人員　{c.people || "—"}<br />{c.note}</p>
+    <section className="area-print survey-print" aria-hidden><p className="print-title">現勘照片紀錄</p><p>案件　{c.title || "—"}　　日期　{cnDate(c.date) || "—"}　　地點　{c.place || "—"}<br />出席人員　{c.people || "—"}<br />{c.note}</p>
       {c.photos.map((p, i) => <figure key={p.id}><img src={p.data} alt="" /><figcaption><strong>照片 {i + 1}</strong>　{p.taken || "時間未記錄"}　方向　{p.heading || "未記錄"}<br />{placeOf(p)}<br />{p.note}</figcaption></figure>)}</section>
   </>;
 }

@@ -1,6 +1,6 @@
 import { afaEntries, afaQuery, matches, requestList, citationDate } from "./afa";
 import { describe, expect, it } from "vitest";
-import { groupListings, highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech } from "./search";
+import { groupListings, highlight, parseQuery, prepInterps, prepLaws, prepTech, searchArticles, searchInterps, searchTech, splitQuery } from "./search";
 import type { InterpIdx, LawIdx } from "./types";
 import { articleKey, roc, rocToIso } from "./text";
 
@@ -231,4 +231,11 @@ it("同文另頁保留來源，標題相同但字號、日期、內容或效力�
   const grouped=groupListings(hits.map(r=>({r,score:1})));
   expect(grouped).toHaveLength(5);
   expect(grouped[0].other[0].id).toBe("copy");
+});
+
+it("「農地」等到處都有的字不擋結果，其餘字仍要符合", () => {
+  const q = splitQuery(parseQuery("農地 鐵皮屋", [], {}, {}, { 鐵皮屋: ["違章建築"] }), [])!;
+  expect(q.ignored).toEqual(["農地"]);
+  expect(q.pq.terms).toEqual([["鐵皮屋", "違章建築"]]);
+  expect(splitQuery(parseQuery("農地", [], {}), [])).toBeNull();
 });

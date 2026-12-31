@@ -3,6 +3,8 @@ import AreaCheck from "./pages/AreaCheck";
 import PermitReview from "./pages/PermitReview";
 import SurveyPage from "./pages/SurveyPage";
 import Disaster from "./pages/Disaster";
+import Work from "./pages/Work";
+import Worksheet from "./pages/Worksheet";
 import Overlay from "./pages/Overlay";
 import Forms from "./pages/Forms";
 import Quality from "./pages/Quality";
@@ -41,7 +43,7 @@ const NAV: [string, string][] = [
   ["/search", "搜尋"], ["/faq", "常見問題"], ["/annex", "設施附表"], ["/land", "農地認定"], ["/permit", "設施容許"], ["/laws", "法規"], ["/library", "我的收藏"],
 ];
 const MORE: [string, string][] = [
-  ["/updates", "最近更新"], ["/search?type=interp", "函釋"], ["/regions", "縣市規定"], ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"],
+  ["/work", "業務總覽"], ["/updates", "最近更新"], ["/search?type=interp", "函釋"], ["/regions", "縣市規定"], ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"],
   ["/forms", "表件中心"], ["/desk", "承辦專區"], ["/guide", "使用說明"],
 ];
 
@@ -60,7 +62,7 @@ export default function App() {
   };
   return <>
     <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();}}>跳到主要內容</a>
-    <div className="notice-bar">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
+    <div className="notice-bar" role="region" aria-label="網站聲明與隱私工具">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
     <header className="site">
       <div className="site-inner">
         <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋資料庫<small>Taiwan Agricultural Land Law and Interpretation Database</small></span></Link>
@@ -83,6 +85,8 @@ export default function App() {
         <Route path="/permit-review" element={<PermitReview />} />
         <Route path="/survey" element={<SurveyPage />} />
         <Route path="/disaster" element={<Disaster />} />
+        <Route path="/work" element={<Work />} />
+        <Route path="/worksheet/:type" element={<Worksheet />} />
         <Route path="/overlay" element={<Overlay />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/quality" element={<Quality />} />

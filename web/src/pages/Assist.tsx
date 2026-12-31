@@ -66,7 +66,7 @@ function Report({ facts, caseDate, county, man, corpus, focus }: { facts: string
   const ci = countyInfo(man, county);
   return <div className="draft-box">
     <p className="small muted" style={{ marginTop: 0 }}>{focus && <strong>{focus.issue.question}　</strong>}辨識到的主題：{r.matched.length ? r.matched.map((s) => <span key={s.id} className="tag neutral" style={{ marginRight: 4 }}>{s.title}</span>) : focus ? "可再補充現場事實" : "（未辨識到特定主題，以下依事實文字檢索；可補充設施名稱、使用情形等描述）"}
-      {r.factKeywords.length > 0 && <> ｜ 關鍵詞：{r.factKeywords.join("、")}</>}｜資料版本 {man.built_at.slice(0, 10)}</p>
+      {r.factKeywords.length > 0 && <> ｜ 關鍵詞：{r.factKeywords.join("、")}</>}｜資料版本 {roc(man.built_at)}</p>
 
     <p className="row"><Link to="/forms">查表件及參考工作紙</Link><Link to="/regions">查地方規定</Link></p>
     <Worksheet version={man.built_at} caseDate={caseDate} facts={facts} county={county} questions={r.openQuestions} citations={uniq([

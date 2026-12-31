@@ -34,9 +34,9 @@ export default function Regions() {
     <details className="card research-head">
       <summary>下載地方規定查核表（{active}或全部縣市）</summary>
       <p className="small">每縣市列出官方入口、已收錄法規、待核項目、申辦連結及核對欄。找不到資料時，請向主管機關查詢。</p>
-      <h3>{active}</h3>
+      <h2 className="annex-title">{active}</h2>
       <Exports name={active+"地方規定查核表"} entries={[regionalSheet(county,laws)]} version={man.built_at}/>
-      <h3>全部 {counties.length} 縣市</h3>
+      <h2 className="annex-title">全部 {counties.length} 縣市</h2>
       <Exports name="各縣市地方規定查核表" entries={counties.map(c=>regionalSheet(c,laws))} version={man.built_at}/>
     </details>
     <p className="small muted">標有圓點的縣市另附修正公告或待查核的目錄。</p>
@@ -51,7 +51,7 @@ export default function Regions() {
       <p className="small muted">依<a href="https://law.moj.gov.tw/RelatedWebsite.aspx" target="_blank" rel="noreferrer">法務部縣市法規連結</a>整理。
         入口連線結果與全文查核分開列示。若無法連線，可由縣市政府網站洽詢。
       </p>
-      {county.scan && <p className="small">最近入口檢查　{county.scan.checked} · {scanStatus(county)}　<a href={"https://github.com/ottoted34/taiwan-agri-land-law/actions/runs/"+county.scan.run} target="_blank" rel="noreferrer">盤點紀錄 ↗</a></p>}
+      {county.scan && <p className="small">最近入口檢查　{roc(county.scan.checked)} · {scanStatus(county)}　<a href={"https://github.com/ottoted34/taiwan-agri-land-law/actions/runs/"+county.scan.run} target="_blank" rel="noreferrer">盤點紀錄 ↗</a></p>}
       {local.length>0 ? <ul>{local.map(l=><li key={l.id}><Link to={"/law/"+l.id}>{l.n}</Link></li>)}</ul> :
         <p className="small">尚無經管理者查核的地方全文，請向當地主管機關核對審查要點、申請表件及附圖要求。</p>}
       {!!county.previews?.length && <>
@@ -74,7 +74,7 @@ export default function Regions() {
       </>}
       {!!county.directory?.length && <>
         <h3>官方目錄線索（{county.directory.length}）</h3>
-        <p className="small">依 {county.inventory_at} 官方頁面列出修正或發布日期與文號。待查核全文及現行效力，不列入站內法規數或准駁依據。</p>
+        <p className="small">依 {roc(county.inventory_at)} 官方頁面列出修正或發布日期與文號。待查核全文及現行效力，不列入站內法規數或准駁依據。</p>
         <ul>{county.directory.map(x=><li key={x.url}>
           <a href={x.url} target="_blank" rel="noreferrer">{x.name} ↗</a>
           <div className="small muted">{roc(x.date)} · {x.docno}</div>

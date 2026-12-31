@@ -31,7 +31,7 @@ export default function Sources() {
       來源盤點於 {s.registry.last_reviewed} 人工確認，之後每月自動重新檢查連線與 robots 規則（最近一次：{dt(s.audit_checked_at)}）。</div>
     {checks.length > 0 && <Section title="各來源最近一次同步">
       <p className="small">時間均為臺灣時間。每日可能只檢查最新資料和部分歷史頁面。同步成功也可能沒有新增文件。部分完成或未完成時，請另向原機關核對。</p>
-      <div className="scroll-x"><table className="t">
+      <div className="scroll-x" tabIndex={0} role="region" aria-label="各來源同步狀態"><table className="t">
         <thead><tr><th>資料</th><th>結果</th><th>最近檢查</th><th>最近完整比對</th></tr></thead>
         <tbody>{checks.map(([id, check]) => <tr key={id}>
           <td>{labels[id] || id}</td>
@@ -45,7 +45,7 @@ export default function Sources() {
       : <span className="small muted">提供管道建置中</span>}</span>}>
       <p className="small">地方自治法規、審查要點等地方規定<strong>依縣市分開收錄</strong>，只適用於該縣市。官方法規系統經確認 robots.txt 未限制擷取且資料可合法利用者才自動同步；
         其餘縣市顯示「尚未查核」。未收錄不代表該縣市沒有相關規定。</p>
-      <div className="scroll-x"><table className="t"><thead><tr><th style={{ whiteSpace: "nowrap" }}>縣市</th><th>收錄數</th><th>同步方式</th><th>查核說明</th></tr></thead>
+      <div className="scroll-x" tabIndex={0} role="region" aria-label="各縣市地方規定"><table className="t"><thead><tr><th style={{ whiteSpace: "nowrap" }}>縣市</th><th>收錄數</th><th>同步方式</th><th>查核說明</th></tr></thead>
         <tbody>{(man.counties || []).filter((c) => c.checked).map((c) => <tr key={c.name}>
           <td style={{ whiteSpace: "nowrap" }}><span className="status-dot ok" /> <Link to={`/laws?county=${encodeURIComponent(c.name)}`}>{c.name}</Link></td><td>{c.laws}</td>
           <td className="small" style={{ whiteSpace: "nowrap" }}>{c.auto_sync ? <>自動同步{c.law_system && <><br /><ExtLink href={c.law_system}>官方法規系統</ExtLink></>}</> : "人工補充"}</td>
@@ -62,7 +62,7 @@ export default function Sources() {
         <ul>{v.candidates.map((c) => <li key={c.law_system_id}><ExtLink href={c.url}>{c.name}</ExtLink>（{c.law_system_id}）</li>)}</ul></details>)}
     </Section>
     <Section title="來源登錄與盤點結果">
-      <div className="scroll-x"><table className="t"><thead><tr><th>來源</th><th>機關</th><th>盤點狀態</th><th>內容／限制</th><th>每月檢查</th></tr></thead>
+      <div className="scroll-x" tabIndex={0} role="region" aria-label="來源盤點"><table className="t"><thead><tr><th>來源</th><th>機關</th><th>盤點狀態</th><th>內容／限制</th><th>每月檢查</th></tr></thead>
         <tbody>{s.registry.sources.map((x) => { const src = x as Record<string, string>; const [l, c] = AUDIT[src.audit_status] || [src.audit_status, ""]; const a = s.audit[src.id];
           return <tr key={src.id}><td>{src.url ? <ExtLink href={src.url}>{src.name}</ExtLink> : src.name}</td><td className="small">{src.agency}</td>
             <td><span className={`status-dot ${c}`} /> {l}</td><td className="small">{src.content}{src.note && <div className="muted">{src.note}</div>}{src.coverage && <div className="muted">涵蓋：{src.coverage}</div>}</td>
@@ -70,7 +70,7 @@ export default function Sources() {
     </Section>
     <Section title="農業部機關盤點與本站收錄筆數">
       <p className="small muted">依農業部「所屬機關(構)職掌」頁面建立名錄。筆數僅為本站收錄數，非機關資料總數；官方頁面未載明發文機關之函釋（約半數）不計入各機關筆數。法規由法務部全國法規資料庫統一取得，不分機關計算。</p>
-      <div className="scroll-x"><table className="t"><thead><tr><th>機關</th><th>層級</th><th>優先序</th><th>函釋</th><th>技術書目</th><th>備註</th></tr></thead>
+      <div className="scroll-x" tabIndex={0} role="region" aria-label="機關收錄優先序"><table className="t"><thead><tr><th>機關</th><th>層級</th><th>優先序</th><th>函釋</th><th>技術書目</th><th>備註</th></tr></thead>
         <tbody>{[...s.agencies].sort((a, b) => a.priority - b.priority).map((a) => <tr key={a.id}>
           <td>{a.official_site ? <ExtLink href={a.official_site}>{a.name}</ExtLink> : a.name}</td><td className="small">{a.level}</td><td className="small">{PRI[a.priority]}{a.relevance === "low" ? "（低相關）" : ""}</td>
           <td>{s.per_agency[a.id]?.interps || <>0<div className="tiny muted" style={{ whiteSpace: "nowrap" }}>未載明發文機關之函釋<br />不計入各機關筆數</div></>}</td><td>{s.per_agency[a.id]?.tech ?? 0}</td><td className="tiny muted">{a.note}</td></tr>)}</tbody></table></div>

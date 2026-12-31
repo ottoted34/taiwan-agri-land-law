@@ -421,9 +421,11 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .on-photo .measure { stroke:#ff5cab; }
 .area-tool .area-file.btn:not(.ghost) { min-height:44px; }
 .area-tool input.inline { width:auto; flex:0 1 240px; min-width:0; margin:0; }
-.permit-row > summary { padding:4px 0; font-weight:600; color:var(--ink); }
+.permit-row { border-top:1px solid var(--line); padding:8px 0; }
+.permit-name { background:none; border:0; padding:6px 0; text-align:left; font-weight:600; cursor:pointer; flex:1 1 260px; }
+.permit-body { padding:4px 0 10px; }
+[id^="g-"] { scroll-margin-top:76px; }
 .permit-row .tag { min-width:4.2em; justify-content:center; }
-.permit-row .chips { margin:8px 0; }
 .permit-row .chip { min-height:36px; }
 .permit-row .provision p { white-space:pre-wrap; }
 .progress-only { margin-left:12px; }
@@ -438,3 +440,30 @@ textarea.case { width: 100%; min-height: 120px; border: 1px solid var(--line-str
 .disaster-row > summary { color:var(--ink); overflow-wrap:anywhere; }
 @media(max-width:700px) { .survey-photo { grid-template-columns:minmax(0,1fr); } }
 @media print { .survey-print figure { break-inside:avoid; margin:0 0 8mm; } .survey-print img { max-width:100%; max-height:95mm; } }
+@media(max-width:480px) { .permit-row .chips { gap:4px; } .permit-row .chip { padding:3px 8px; } }
+.card[id^="g-"] > .row { margin-bottom:8px; }
+.work-list { margin-top:16px; }
+.work-list .chips { align-items:center; }
+.area-notes .warn { color:var(--warn); }
+.sign { display:none; }
+@media print { .sign { display:flex; gap:12mm; margin-top:12mm; break-inside:avoid; } .sign span { flex:1; border-top:1px solid #000; padding-top:2mm; } .area-print thead { display:table-header-group; } }
+
+/* 全站一致性 */
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+main > .card + h2, main > .grid + h2, main > .chips + h2, main article > .card + h2 { margin-top:26px; }
+main > article.card { margin-top:12px; }
+.status-dot { margin-right:6px; }
+.card > details:first-child { border-top:0; padding-top:0; }
+main select { border:1px solid var(--line-strong); border-radius:6px; padding:5px 8px; background:var(--surface); color:var(--ink); max-width:100%; }
+.annex-title { font-size:1.05rem; margin:4px 0; }
+.faq h2 { margin:16px 0 6px; font-size:.95rem; color:var(--ink-3); }
+.print-title { font-size:1.6rem; font-weight:700; margin:0 0 .5em; }
+@media(max-width:600px) {
+  .scroll-x > table.t { min-width:560px; }
+  .scroll-x > table.law-table { min-width:0; }
+  .law-table :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6)) { display:none; }
+  .law-table :is(th,td):nth-child(3) { white-space:nowrap; }
+  table.t th { white-space:nowrap; }
+  .grid.cols-4 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+}
+.annex-title ~ h3, .annex-title ~ details h3 { font-size:.95rem; margin:12px 0 4px; }

@@ -38,6 +38,9 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   await p.waitForFunction(h=>document.querySelector('.area-tool .parcel-map image').getAttribute('href')!==h,before);assert.equal(await p.locator('.area-tool .draft-point').count(),3,'拖曳不應加點');
   await btn('完成圖形').click();await id('s.s1.name').waitFor();assert.equal(await id('s.s1.source').inputValue(),'依國土測繪中心航照圖點選');
   assert.equal(await p.locator('.line-list li').count(),1);await btn('清除暫存').click();
+  // 搜尋過的地籍帶入試算
+  await id('l-no').fill('342-1');await btn('量面積（畫圖形）').click();assert.equal(await id('o-name').inputValue(),'虛構段 342-1');await p.getByText('改用輸入坐標').click();await id('o-points').fill('212800,2672000\n212850,2672000\n212850,2672060');await btn('完成圖形').click();
+  await btn('帶到設施占地比例試算 →').click();assert.equal(await id('parcels.p1.section').inputValue(),'虛構段');assert.equal(await id('parcels.p1.child').inputValue(),'0001');await btn('清除暫存').click();await p.goto(site+'#/overlay');await btn('清除暫存').click();
   const add=async(n,pts)=>{if(await btn('量面積（畫圖形）').getAttribute('aria-pressed')!=='true')await btn('量面積（畫圖形）').click();await id('o-name').fill(n);if(!await id('o-points').isVisible())await p.getByText('改用輸入坐標').click();await id('o-points').fill(pts);await btn('完成圖形').click();};
   // 兩個 100 ㎡重疊 20 ㎡
   await id('o-zone').selectOption('local');
@@ -58,9 +61,9 @@ const geo=file('sample.geojson',JSON.stringify({type:'Feature',properties:{name:
   assert.equal(await p.locator('.parcel-map image').count(),0);broken=true;await p.getByLabel('地段界線').check();await p.getByText('底圖載入失敗').waitFor();
   assert(reqs.filter(r=>r.includes('nlsc')).every(r=>/^GET https:\/\/(wms\.nlsc\.gov\.tw\/wms\?|api\.nlsc\.gov\.tw\/other\/List)/.test(r)&&!decodeURIComponent(r).includes('虛構')));
   // 範例、匯出入、帶入試算
-  await btn('載入虛構範例').click();await p.locator('.line-list').getByText('9 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
+  await btn('載入虛構範例').click();await p.locator('.line-list').getByText('50 公尺').waitFor();const cells=await p.locator('.area-tool .research-head table').innerText();assert(/350/.test(cells)&&/200/.test(cells)&&/150/.test(cells)&&/60/.test(cells));
   await p.getByText('圖測比登記少 5 平方公尺').waitFor();assert.equal(await p.locator('.parcel-map image').count(),0,'本地平面不可疊底圖');
-  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('匯出 JSON').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
+  const dl=async()=>{const [d]=await Promise.all([p.waitForEvent('download'),btn('存成案件檔').click()]);const q=path.join(S,name+Math.random()+'.json');await d.saveAs(q);return q;};
   const q=await dl();await btn('清除暫存').click();await inp.nth(0).setInputFiles(q);await p.getByText('已匯入 4 個圖形').waitFor();assert.equal(fs.readFileSync(q,'utf8'),fs.readFileSync(await dl(),'utf8'));
   const wide=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(wide<=0,'寬度超出 '+wide);
   await p.screenshot({path:path.join(S,name+'.png'),fullPage:true});if(name==='desktop')await p.pdf({path:path.join(S,'print.pdf'),preferCSSPageSize:true});
