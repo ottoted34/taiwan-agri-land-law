@@ -1,13 +1,10 @@
 {
  "moj-law-api": {
-  "last_checked": "2027-01-02T08:52:37+08:00",
-  "last_status": "failed",
-  "last_errors": [
-   "https://law.moj.gov.tw/api/ch/law/json: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError、https://law.moj.gov.tw/api/ch/law/xml: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError",
-   "https://law.moj.gov.tw/api/ch/order/json: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError、https://law.moj.gov.tw/api/ch/order/xml: robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"
-  ],
-  "last_success": "2027-01-01T08:52:29+08:00",
-  "last_full_compare": "2027-01-01T08:52:29+08:00",
+  "last_checked": "2027-01-02T08:54:14+08:00",
+  "last_status": "ok",
+  "last_errors": [],
+  "last_success": "2027-01-02T08:54:14+08:00",
+  "last_full_compare": "2027-01-02T08:54:14+08:00",
   "last_changed": "2026-12-28T07:02:40+08:00"
  },
  "rmis-laws": {
