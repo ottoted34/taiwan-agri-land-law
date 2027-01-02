@@ -10,8 +10,8 @@ export const RATES: { name: string; kind: string; rate: [number, number]; crops:
   { name: "牧草、青割玉米", kind: "轉（契）作", rate: [45000, 55000], crops: /牧草|青割玉米/ }, { name: "地方特色作物（基本類）", kind: "轉（契）作", rate: [35000, 45000], crops: null },
   { name: "綠肥、景觀", kind: ENV, rate: [55000, 55000], crops: /綠肥|景觀/ }, { name: "翻耕、蓄水", kind: ENV, rate: [44000, 44000], crops: /翻耕|蓄水/ },
 ];
-/** 公告載明須附登錄經營主體契約的類別。 */
-const CONTRACT = ["契作戰略作物", "牧草、青割玉米"];
+/** 須附登錄經營主體契約的類別，不看作物寫法。 */
+const CONTRACT = ["硬質玉米、非基改大豆", "契作戰略作物", "牧草、青割玉米"];
 /** 只自動辨識公告明列的作物，其餘由承辦人選。 */
 export const classOf = (r: Cell) => r.class || RATES.find(x => x.kind === r.kind && x.crops?.test(clean(r.crop)))?.name || "";
 export function payOf(c: ListCase, r: Cell, issues: string[]): { amount: number | null; note: string } {

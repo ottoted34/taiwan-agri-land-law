@@ -3,7 +3,7 @@ import { checkPlan, classOf, payOf, PLAN, RATES } from "./cropplan";
 import { householdBalance } from "./lease";
 import { blankRow, emptyList, openList, packList, type Cell } from "./listcase";
 
-const c = emptyList(PLAN), row = (x: Cell): Cell => ({ ...blankRow(PLAN, []), id: "r1", kind: "轉（契）作", crop: "硬質玉米", area: "0.5", real: "0.5", pass: "是", pro: "否", bonus: "否", from: "2027-02-15", ...x });
+const c = emptyList(PLAN), row = (x: Cell): Cell => ({ ...blankRow(PLAN, []), id: "r1", kind: "轉（契）作", crop: "硬質玉米", area: "0.5", real: "0.5", pass: "是", pro: "否", bonus: "否", party: "虛構農會", from: "2027-02-15", ...x });
 it("116 年獎勵依核定面積試算，未勘查、類別不明或有待查事項時不算", () => {
   expect(payOf(c, row({}), [])).toEqual({ amount: 35000, note: "硬質玉米、非基改大豆 70,000 元／公頃" });
   expect(payOf(c, row({ pro: "是" }), []).amount).toBe(40000); expect(payOf(c, row({ bonus: "是", from: "2027-07-10" }), []).amount).toBe(42500);
@@ -15,12 +15,16 @@ it("116 年獎勵依核定面積試算，未勘查、類別不明或有待查事
 });
 it("加碼未填、一期作加碼、契作作物沒有主體時不算", () => {
   expect(payOf(c, row({ bonus: "" }), []).note).toContain("加碼"); expect(payOf(c, row({ bonus: "是" }), []).amount).toBeNull(); expect(payOf(c, row({ bonus: "是", from: "" }), []).amount).toBeNull();
-  for (const crop of ["牧草", "青割玉米", "小麥"]) { expect(payOf(c, row({ crop }), []).note).toContain("契作主體"); expect(payOf(c, row({ crop, party: "虛構農會" }), []).amount).toBeGreaterThan(0); }
-  expect(checkPlan({ ...c, rows: [row({ crop: "牧草" })] }).get("r1")!.join()).toContain("須有契作主體");
+  for (const crop of ["牧草", "青割玉米", "小麥"]) { expect(payOf(c, row({ crop, party: "" }), []).note).toContain("契作主體"); expect(payOf(c, row({ crop, party: "虛構農會" }), []).amount).toBeGreaterThan(0); }
+  expect(checkPlan({ ...c, rows: [row({ crop: "牧草", party: "" })] }).get("r1")!.join()).toContain("須有契作主體");
 });
 it("契作類別一律核對登錄名單，不受舊案件檔的作物設定影響", () => {
   const old = (x: Cell, parties = "") => { const l = { ...c, settings: { ...c.settings, contract: "硬質玉米、非基改大豆、洋蔥、青花菜", parties }, rows: [row({ section: "測試段", landNo: "0012", area: "0.5", to: "2027-06-30", party: "虛構農會", ...x })] }, bad = checkPlan(l).get("r1") || []; return { bad: bad.join(), pay: payOf(l, l.rows[0], bad).amount }; };
   for (const x of <Cell[]>[{ crop: "牧草" }, { crop: "小麥" }, { crop: "薏苡", class: "契作戰略作物" }]) { expect(old(x).bad).toContain("登錄名單"); expect(old(x).pay).toBeNull(); expect(old(x, "其他農會").pay).toBeNull(); expect(old(x, "虛構農會").pay).toBeGreaterThan(0); }
+});
+it("可自動辨識的契作作物，不論寫法都要有已登錄主體", () => {
+  const rows = ["硬質玉米", "飼料用硬質玉米", "非基改大豆", "非基改黃豆", "非基改黑豆", "小麥", "蕎麥", "高粱", "牧草", "青割玉米"].map((crop, i) => row({ id: "r" + (i + 1), section: "測試段", landNo: "00" + (i + 10), area: "0.5", to: "2027-06-30", crop }));
+  for (const contract of [c.settings.contract, ""]) for (const party of ["", "虛構農會"]) { const l = { ...c, settings: { ...c.settings, contract }, rows: rows.map((r): Cell => ({ ...r, party })) }, bad = checkPlan(l); for (const r of l.rows) { expect(bad.get(r.id)?.join(), r.crop).toContain("契作主體"); expect(payOf(l, r, bad.get(r.id) || []).amount, r.crop).toBeNull(); } }
 });
 it("請確認的提醒查明後可試算，錯誤仍不行", () => {
   const ask = "這筆地有三七五租約，請確認申報人是實際耕作人";
