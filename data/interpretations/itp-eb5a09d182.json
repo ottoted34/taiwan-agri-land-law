@@ -24,12 +24,12 @@
    "source_id": "rmis-interpretations",
    "url": "https://rmis.ardswc.gov.tw/Web/NewsDetail.aspx?id=5193",
    "serial": null,
-   "fetched_at": "2026-12-03T00:38:33+08:00",
+   "fetched_at": "2027-01-02T09:42:17+08:00",
    "source_key": "rmis:5193"
   }
  ],
  "first_seen": "2026-10-30T10:20:58+08:00",
- "last_synced": "2026-12-03T01:09:10+08:00",
+ "last_synced": "2027-01-02T10:09:44+08:00",
  "version": 1,
  "validity": {
   "status": "possibly_affected",

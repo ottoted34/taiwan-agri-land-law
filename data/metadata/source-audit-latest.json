@@ -1,18 +1,18 @@
 {
- "checked_at": "2026-12-03T00:20:31+08:00",
+ "checked_at": "2027-01-02T10:09:43+08:00",
  "results": [
   {
    "source_id": "moj-law-api",
    "url": "https://law.moj.gov.tw/api/ch/law/json",
-   "checked_at": "2026-12-03T00:19:06+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:25:10+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"
   },
   {
    "source_id": "rmis-interpretations",
    "url": "https://rmis.ardswc.gov.tw/Web/NewsList.aspx",
-   "checked_at": "2026-12-03T00:19:11+08:00",
+   "checked_at": "2027-01-02T09:25:26+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -20,7 +20,7 @@
   {
    "source_id": "rmis-laws",
    "url": "https://rmis.ardswc.gov.tw/Web/Directory.aspx",
-   "checked_at": "2026-12-03T00:19:13+08:00",
+   "checked_at": "2027-01-02T09:25:28+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -28,7 +28,7 @@
   {
    "source_id": "rmis-lawexp",
    "url": "https://rmis.ardswc.gov.tw/Web/LawExp.aspx?id=2013",
-   "checked_at": "2026-12-03T00:19:13+08:00",
+   "checked_at": "2027-01-02T09:25:31+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -36,7 +36,7 @@
   {
    "source_id": "datamoa-publications",
    "url": "https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?UnitId=740",
-   "checked_at": "2026-12-03T00:19:14+08:00",
+   "checked_at": "2027-01-02T09:25:32+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -44,15 +44,15 @@
   {
    "source_id": "moa-law-system",
    "url": "https://law.moa.gov.tw/index.aspx",
-   "checked_at": "2026-12-03T00:19:37+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:25:55+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://law.moa.gov.tw: ConnectTimeout"
   },
   {
    "source_id": "datagov-54370",
    "url": "https://data.gov.tw/dataset/54370",
-   "checked_at": "2026-12-03T00:19:40+08:00",
+   "checked_at": "2027-01-02T09:29:11+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -60,94 +60,95 @@
   {
    "source_id": "afa-site",
    "url": "https://www.afa.gov.tw/cht/index.php?code=list&ids=353",
-   "checked_at": "2026-12-03T00:19:42+08:00",
-   "robots_allowed": false,
-   "reachable": null
+   "checked_at": "2027-01-02T09:29:13+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.afa.gov.tw: ConnectTimeout"
   },
   {
    "source_id": "tari-site",
    "url": "https://www.tari.gov.tw/",
-   "checked_at": "2026-12-03T00:19:45+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:32:28+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tari.gov.tw: ConnectTimeout"
   },
   {
    "source_id": "tydares-site",
    "url": "https://www.tydares.gov.tw/",
-   "checked_at": "2026-12-03T00:19:47+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:35:44+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tydares.gov.tw: ConnectionError"
   },
   {
    "source_id": "mdares-site",
    "url": "https://www.mdares.gov.tw/",
-   "checked_at": "2026-12-03T00:19:49+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:39:00+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.mdares.gov.tw: ConnectionError"
   },
   {
    "source_id": "tcdares-site",
    "url": "https://www.tcdares.gov.tw/",
-   "checked_at": "2026-12-03T00:19:54+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:42:16+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tcdares.gov.tw: ConnectionError"
   },
   {
    "source_id": "tndais-site",
    "url": "https://www.tndais.gov.tw/",
-   "checked_at": "2026-12-03T00:19:59+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:45:32+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tndais.gov.tw: ConnectionError"
   },
   {
    "source_id": "kdais-site",
    "url": "https://www.kdais.gov.tw/",
-   "checked_at": "2026-12-03T00:20:02+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:48:47+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.kdais.gov.tw: ConnectionError"
   },
   {
    "source_id": "hdares-site",
    "url": "https://www.hdares.gov.tw/",
-   "checked_at": "2026-12-03T00:20:06+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:52:03+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.hdares.gov.tw: ConnectionError"
   },
   {
    "source_id": "ttdares-site",
    "url": "https://www.ttdares.gov.tw/",
-   "checked_at": "2026-12-03T00:20:08+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:55:19+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.ttdares.gov.tw: ConnectionError"
   },
   {
    "source_id": "tbrs-site",
    "url": "https://www.tbrs.gov.tw/",
-   "checked_at": "2026-12-03T00:20:13+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T09:58:35+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tbrs.gov.tw: ConnectionError"
   },
   {
    "source_id": "tss-site",
    "url": "https://www.tss.gov.tw/",
-   "checked_at": "2026-12-03T00:20:16+08:00",
-   "robots_allowed": true,
-   "http_status": 200,
-   "reachable": true
+   "checked_at": "2027-01-02T10:01:50+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://www.tss.gov.tw: ConnectionError"
   },
   {
    "source_id": "kmweb",
    "url": "https://kmweb.moa.gov.tw/",
-   "checked_at": "2026-12-03T00:20:19+08:00",
+   "checked_at": "2027-01-02T10:05:06+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -155,7 +156,7 @@
   {
    "source_id": "moa-site",
    "url": "https://www.moa.gov.tw/ws.php?id=2514350",
-   "checked_at": "2026-12-03T00:20:20+08:00",
+   "checked_at": "2027-01-02T10:05:07+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -163,7 +164,7 @@
   {
    "source_id": "ia-interpretations",
    "url": "https://www.ia.gov.tw/zh-TW/open/ExecutiveList?a=129",
-   "checked_at": "2026-12-03T00:20:23+08:00",
+   "checked_at": "2027-01-02T10:05:08+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -171,7 +172,7 @@
   {
    "source_id": "forest-interpretations",
    "url": "https://www.forest.gov.tw/0000062",
-   "checked_at": "2026-12-03T00:20:25+08:00",
+   "checked_at": "2027-01-02T10:05:10+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -179,7 +180,7 @@
   {
    "source_id": "talis-green-energy",
    "url": "https://talis.moa.gov.tw/age/Page/List?group=Regulation&category=Explanation",
-   "checked_at": "2026-12-03T00:20:27+08:00",
+   "checked_at": "2027-01-02T10:05:13+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
@@ -187,10 +188,26 @@
   {
    "source_id": "local-taichung",
    "url": "https://law.taichung.gov.tw/LawContent.aspx?id=GL000357",
-   "checked_at": "2026-12-03T00:20:29+08:00",
+   "checked_at": "2027-01-02T10:05:14+08:00",
    "robots_allowed": true,
    "http_status": 200,
    "reachable": true
+  },
+  {
+   "source_id": "local-tainan",
+   "url": "https://law01.tainan.gov.tw/glrsnewsout/LawContent.aspx?id=GL000883",
+   "checked_at": "2027-01-02T10:05:16+08:00",
+   "robots_allowed": true,
+   "http_status": 200,
+   "reachable": true
+  },
+  {
+   "source_id": "local-kaohsiung",
+   "url": "https://outlaw.kcg.gov.tw/LawContent.aspx?id=GL000416",
+   "checked_at": "2027-01-02T10:05:17+08:00",
+   "robots_allowed": null,
+   "reachable": null,
+   "error": "robots.txt unreachable for https://outlaw.kcg.gov.tw: ConnectTimeout"
   }
  ]
 }

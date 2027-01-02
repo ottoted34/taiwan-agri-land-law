@@ -1,6 +1,6 @@
 {
  "records": 4148,
- "audit_at": "2026-12-03T00:20:31+08:00",
+ "audit_at": "2027-01-02T10:09:43+08:00",
  "counts": {
   "shared_docno": 112,
   "duplicate_identity": 2,
@@ -9,7 +9,7 @@
   "missing_from_listing": 3,
   "invalid_source_url": 0,
   "unreachable_probes": 0,
-  "unverified_probes": 1
+  "unverified_probes": 14
  },
  "issues": {
   "shared_docno": [
@@ -879,10 +879,88 @@
   "unreachable_probes": [],
   "unverified_probes": [
    {
+    "source_id": "moj-law-api",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://law.moj.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "moa-law-system",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://law.moa.gov.tw: ConnectTimeout"
+   },
+   {
     "source_id": "afa-site",
     "http_status": null,
-    "robots_allowed": false,
-    "error": null
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.afa.gov.tw: ConnectTimeout"
+   },
+   {
+    "source_id": "tari-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tari.gov.tw: ConnectTimeout"
+   },
+   {
+    "source_id": "tydares-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tydares.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "mdares-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.mdares.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "tcdares-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tcdares.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "tndais-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tndais.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "kdais-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.kdais.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "hdares-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.hdares.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "ttdares-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.ttdares.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "tbrs-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tbrs.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "tss-site",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://www.tss.gov.tw: ConnectionError"
+   },
+   {
+    "source_id": "local-kaohsiung",
+    "http_status": null,
+    "robots_allowed": null,
+    "error": "robots.txt unreachable for https://outlaw.kcg.gov.tw: ConnectTimeout"
    }
   ]
  }
