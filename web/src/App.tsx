@@ -25,7 +25,7 @@ import Remedies from "./pages/Remedies";
 import Facilities from "./pages/Facilities";
 import Afa from "./pages/Afa";
 import { useUnsavedWarning } from "./lib/drafts";
-import { routeTitle, useTitle } from "./lib/title";
+import { routeTitle, SITE, useTitle } from "./lib/title";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { DISCLAIMER, Report } from "./components/ui";
@@ -42,12 +42,11 @@ import Guide from "./pages/Guide";
 import About from "./pages/About";
 import Assist from "./pages/Assist";
 
-const NAV: [string, string][] = [
-  ["/search", "搜尋"], ["/faq", "常見問題"], ["/annex", "設施附表"], ["/land", "農地認定"], ["/permit", "設施容許"], ["/laws", "法規"], ["/library", "我的收藏"],
-];
-const MORE: [string, string][] = [
-  ["/work", "業務總覽"], ["/updates", "最近更新"], ["/search?type=interp", "函釋"], ["/regions", "縣市規定"], ["/disputes", "爭點庫"], ["/facilities", "設施分類"], ["/assist", "案件審查"],
-  ["/forms", "表件中心"], ["/desk", "承辦專區"], ["/guide", "使用說明"],
+/** 依承辦習慣排列。少用的資料集中在「其他資料」，不放進選單。 */
+const NAV: [string, [string, string][]][] = [
+  ["辦業務", [["/worksheet/cert", "農用證明"], ["/permit-review", "設施容許"], ["/worksheet/house", "農舍資格"], ["/worksheet/violation", "違規查報"], ["/worksheet/inspect", "設施抽查"], ["/disaster", "天然災害"], ["/crop-plan", "轉作休耕"], ["/lease", "三七五租約"], ["/census", "農情調查"], ["/work", "全部業務"]]],
+  ["查規定", [["/search", "搜尋法規函釋"], ["/faq", "常見問題"], ["/annex", "設施附表"], ["/land", "農用認定重點"], ["/permit", "設施容許重點"], ["/laws", "法規清單"], ["/regions", "縣市規定"]]],
+  ["常用工具", [["/overlay", "找土地、量面積"], ["/area-check", "占地比例試算"], ["/survey", "現勘照片"], ["/forms", "表單下載"], ["/library", "我的收藏"]]],
 ];
 
 export default function App() {
@@ -68,11 +67,11 @@ export default function App() {
     <div className="notice-bar" role="region" aria-label="網站聲明與隱私工具">非官方網站｜資料僅供檢索參考，法律適用以主管機關正式資料及個案審認為準。<Link to="/about">聲明</Link> <Privacy/></div>
     <header className="site">
       <div className="site-inner">
-        <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>農地法規函釋資料庫<small>Taiwan Agricultural Land Law and Interpretation Database</small></span></Link>
+        <Link to="/" className="brand"><span className="logo" aria-hidden>農</span><span>{SITE}</span></Link>
         <button className="menu-btn" aria-expanded={open} aria-controls="mainnav" onClick={() => setOpen(!open)}>選單</button>
         <nav id="mainnav" className={`main ${open ? "open" : ""}`} aria-label="主選單">
-          {NAV.map(item)}
-          <details className="nav-more" key={loc.key}><summary>更多</summary><div>{MORE.map(item)}</div></details>
+          {NAV.map(([group, links]) => <div className="nav-group" key={group} role="group" aria-label={group}><p>{group}</p>{links.map(item)}</div>)}
+          <div className="nav-group">{([["/guide", "使用說明"], ["/desk", "其他資料"]] as [string, string][]).map(item)}</div>
         </nav>
       </div>
     </header>
@@ -123,8 +122,7 @@ export default function App() {
     <footer className="site"><div className="inner">
       <p style={{ marginTop: 0 }}><strong>非官方網站聲明：</strong>{DISCLAIMER}</p>
       <p className="row" style={{ gap: 16 }}><Link to="/about">聲明及資料授權</Link><Link to="/sources">資料來源與涵蓋範圍</Link>
-        <Link to="/desk">承辦專區與下載</Link><Link to="/guide">使用說明</Link><Link to="/contribute">補充與勘誤</Link><Report what="網站使用問題或建議" path="/" label="回報問題或建議" />
-        <Link to="/search?type=tech">技術書目備查</Link>
+        <Link to="/guide">使用說明</Link><Link to="/desk">其他資料與下載</Link><Report what="網站使用問題或建議" path="/" label="回報問題或建議" />
         <a href="https://github.com/ottoted34/taiwan-agri-land-law" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a></p>
     </div></footer>
   </>;

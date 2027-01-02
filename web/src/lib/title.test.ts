@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { fullTitle, routeTitle } from "./title";
 
 it("各頁有可辨識的標題", () => {
-  expect(fullTitle(routeTitle("/")!)).toBe("農地法規函釋資料庫");
+  expect(fullTitle(routeTitle("/")!)).toBe("公所農業業務工具箱");
   expect(routeTitle("/quality")).toBe("函釋查核清單");
   expect(routeTitle("/permit-review")).toBe("容許使用審查工作單");
   expect(routeTitle("/worksheet/cert")).toBe("農用證明審查工作單");

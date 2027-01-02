@@ -28,14 +28,17 @@ a {color:#1c6348;text-decoration:underline;text-underline-offset:3px}
 footer {border-top:1px solid #b9cfc4;padding-top:3mm;position:absolute;left:19mm;right:19mm;bottom:12mm;font-size:9pt}
 """
 QUICK_CSS = """
-section {padding:11mm 18mm;font-size:10.6pt;line-height:1.55} h1 {margin:4mm 0 1mm;font-size:23pt} .sub {margin-bottom:2mm} h2 {color:#143d31;margin-top:4mm;font-size:13.5pt}
-ol {margin:0;padding:0;list-style:none} li {display:flex;align-items:baseline;gap:4mm;border-top:1px solid #b9cfc4;padding:2mm 0}
+section {padding:9mm 18mm;font-size:10.2pt;line-height:1.5} h1 {margin:4mm 0 1mm;font-size:23pt} .sub {margin-bottom:2mm} h2 {color:#143d31;margin-top:4mm;font-size:13.5pt}
+ol {margin:0;padding:0;list-style:none} li {display:flex;align-items:baseline;gap:4mm;border-top:1px solid #b9cfc4;padding:1.5mm 0}
 li b {flex:0 0 50mm;font-size:11.5pt;line-height:1.7;color:#1c6348}
 .tag {display:inline-block;border-radius:1.5mm;padding:0 2.5mm;font-size:10.5pt;font-weight:700;background:#eef0ec;color:#3f4a44}
 .warn {background:#fdebd8;color:#9a4a00} .danger {background:#f9e3e3;color:#a12d2d} aside {margin-top:4mm;padding:3mm} aside h2 {margin:0} img {width:28mm;height:28mm}
 """
-QUICK = """<section><header>農地法規函釋資料庫<span>一頁使用說明</span></header>
-<h1>查農地規定，從這裡開始</h1><p class="sub">免登入、免安裝，手機和電腦都能用。</p>
+QUICK = """<section><header>公所農業業務工具箱<span>一頁使用說明</span></header>
+<h1>辦業務、查規定，從這裡開始</h1><p class="sub">免登入、免安裝，手機和電腦都能用。</p>
+<h2>辦業務</h2><ol>
+<li><b>從選單選業務</b><span>電腦在左側，手機按右上角「選單」。先按「載入虛構範例」看填好的樣子</span></li>
+<li><b>離開前存成案件檔</b><span>內容只留在目前分頁，重新整理就會消失</span></li></ol>
 <h2>三種查法</h2><ol>
 <li><b>直接打問題</b><span>農舍可以賣嗎、容許過期怎麼辦、農地蓋圍牆</span></li>
 <li><b>打設施名稱</b><span>資材室、雞舍、冷藏庫。結果最上方會列出附表的面積與條件</span></li>
@@ -60,8 +63,8 @@ manual = [
 ]
 draft = [
     ("組合參考資料", "在函釋或法條按「選取比較／匯出」。進入我的收藏的比較頁，逐一核對選取範圍，再下載 Word、ODT 或列印另存 PDF。", "library?view=selected"),
-    ("建立審查清單", "由爭點進入案件審查，填入概括事實、日期及縣市。確認現況、待補資料和法規適用時點。試算的分母與排除項目須另行核實。", "assist"),
-    ("整理草稿", "展開「整理公文草稿」，選補正通知、會勘紀錄或其他文種。勾選已查證的參考依據，下載後補齊理由、期限與程序。不在本站簽發公文。", "assist?issue=application"),
+    ("建立審查清單", "從左側選單選承辦的業務，進入審查工作單。逐項按判定，補上證據、日期與當事人說明。沒有查明的項目標「待查」。", "work"),
+    ("整理草稿", "工作單最下方有補正通知、現勘單、簽稿等草稿，下載 Word 後補齊期限、文號與程序。草稿不等於核定，不在本站簽發公文。", "worksheet/cert"),
     ("離席前處理", "檢查輸出是否含不應外流的資訊。關閉分頁，依機關規定管理下載檔、剪貼簿和瀏覽紀錄。清除本站紀錄會一併刪除原有收藏。", "about"),
 ]
 lesson_a = [
@@ -72,8 +75,8 @@ lesson_a = [
 ]
 lesson_b = [
     ("情境與任務 · 3 分鐘", "假設基地 2,000 平方公尺，已計入設施 120 平方公尺，擬新增 80 平方公尺。計畫未說明尖峰需求及作物來源。", "permit/plan"),
-    ("分組操作 · 6 分鐘", "進入案件審查試算，說明計算分母。查附表、大類與地方規定，整理尚缺的設備清冊、產量、存放天數及圖說資料。", "assist?issue=size"),
-    ("產出練習 · 4 分鐘", "選一份已核對的依據，匯出補正通知草稿。由同組同仁檢查版本、待核事項及理由，勿填真實姓名、地號或文號。", "forms?area=permit"),
+    ("分組操作 · 6 分鐘", "進入占地比例試算，說明計算分母。查附表、大類與地方規定，整理尚缺的設備清冊、產量、存放天數及圖說資料。", "area-check"),
+    ("產出練習 · 4 分鐘", "在設施容許工作單標出要補正的項目，匯出補正通知草稿。由同組同仁檢查版本、待核事項及理由，勿填真實姓名、地號或文號。", "permit-review"),
     ("講師核對 · 2 分鐘", "合計 200 平方公尺，占假設基地 10%。這是算術結果，仍須核實法定計算範圍與標準。未查明期限依據前應保留待填。", "permit/size"),
 ]
 GUIDES = {
@@ -88,19 +91,19 @@ def build():
     OUT.mkdir(exist_ok=True)
     def qr(url):
         return base64.b64encode(qrcode.make(url, image_factory=SvgPathImage).to_string()).decode()
-    code = qr(SITE + "#/desk")
+    code = qr(SITE)
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=which("chromium"))
         page = browser.new_page()
         for slug, (label, items) in GUIDES.items():
-            html = f'<html lang="zh-Hant-TW"><title>農地法規函釋資料庫｜{label}</title><style>{CSS}</style>'
+            html = f'<html lang="zh-Hant-TW"><title>公所農業業務工具箱｜{label}</title><style>{CSS}</style>'
             for i, (title, sub, fields) in enumerate(items, 1):
-                html += f'<section><header>農地法規函釋資料庫<span>{label}</span></header><h1>{title}</h1><p class="sub">{sub}</p>'
+                html += f'<section><header>公所農業業務工具箱<span>{label}</span></header><h1>{title}</h1><p class="sub">{sub}</p>'
                 for j, (heading, text, path) in enumerate(fields, 1):
                     html += f'<article><b>0{j}</b><div><h2><a href="{SITE}#/{escape(path)}">{heading}</a></h2><p>{text}</p></div></article>'
-                html += f'''<aside><img alt="承辦專區" src="data:image/svg+xml;base64,{code}"><div>
-                    <h2>掃碼進入承辦專區</h2>免登入，可下載離線版。請勿輸入個資或非公開公文。<br>
-                    <a href="{SITE}#/desk">{SITE}#/desk</a></div></aside>
+                html += f'''<aside><img alt="QR Code" src="data:image/svg+xml;base64,{code}"><div>
+                    <h2>掃碼開啟網站</h2>免登入，免安裝。請勿輸入個資或非公開公文。<br>
+                    <a href="{SITE}">{SITE}</a></div></aside>
                     <footer>非官方整理　｜　引用前請核對主管機關正式資料與適用時點。<span>{i} / {len(items)}</span></footer></section>'''
             page.set_content(html + "</html>")
             page.emulate_media(media="print")
@@ -108,7 +111,7 @@ def build():
                 a.querySelector("img").naturalWidth && a.getBoundingClientRect().bottom < a.nextElementSibling.getBoundingClientRect().top)"""), slug
             page.pdf(path=OUT / (slug + ".pdf"), prefer_css_page_size=True, print_background=True)
         page = browser.new_page(viewport={"width": 794, "height": 1122}, device_scale_factor=2)
-        page.set_content(f'<html lang="zh-Hant-TW"><title>農地法規函釋資料庫｜一頁使用說明</title><style>{CSS}{QUICK_CSS}</style>'
+        page.set_content(f'<html lang="zh-Hant-TW"><title>公所農業業務工具箱｜一頁使用說明</title><style>{CSS}{QUICK_CSS}</style>'
                          + QUICK.format(code=qr(SITE), site=SITE) + "</html>")
         assert page.evaluate("""document.querySelector("aside").getBoundingClientRect().bottom
             < document.querySelector("footer").getBoundingClientRect().top""")

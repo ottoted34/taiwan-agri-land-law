@@ -10,7 +10,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
   const base='http://127.0.0.1:4173/#';
   await p.goto(base+'/permit/plan');await p.locator('main').getByRole('link',{name:'設施占地比例試算'}).click();
   await p.getByRole('heading',{level:1,name:'設施占地比例試算'}).waitFor();
-  await p.goto(base+'/desk');await p.getByRole('link',{name:/設施占地比例試算/}).click();
+  await p.goto(base+'/area-check');
   await p.waitForFunction(()=>document.title.startsWith('設施占地比例試算'));
   p.on('request',r=>reqs.push(r.method()+' '+r.url()));
   await p.screenshot({path:S+`/${name}-0.png`});
