@@ -25,7 +25,9 @@ export function payOf(c: ListCase, r: Cell, issues: string[]): { amount: number 
   if (CONTRACT.includes(rate.name) && !r.party) return no("這類作物須有登錄的契作主體，請先填寫");
   if (r.kind !== ENV && !r.bonus) return no("請選是否適用二期作不種稻加碼");
   if (r.kind !== ENV && r.bonus === "是" && !(r.from.slice(5, 7) > "04")) return no("加碼限二期作，請核對耕作起日");
-  if (issues.length) return no("先處理待查事項");
+  // 提醒可由承辦查明後放行，錯誤一律要先更正。
+  if (issues.some(m => !m.includes("請確認"))) return no("先處理待查事項");
+  if (issues.length && r.checked !== "是") return no("查明待查事項後，將「請確認事項已查明」選「是」");
   const each = rate.rate[r.pro === "是" ? 1 : 0] + (r.bonus === "是" && r.kind !== ENV ? BONUS : 0);
   return { amount: Math.round(area * each), note: `${rate.name} ${each.toLocaleString("zh-TW")} 元／公頃` };
 }
@@ -45,6 +47,7 @@ export const PLAN: Spec = {
     { key: "party", name: "契作主體", re: /^契作(?:主體|對象|單位)$/ }, { key: "visited", name: "勘查日期", re: /^勘查日期?$/, kind: "date" }, { key: "found", name: "現勘作物", re: /^(?:現勘|勘查)作物$/ },
     { key: "real", name: "核定面積", re: /^(?:核定|勘查|實際)面積$/, kind: "area" }, { key: "pass", name: "勘查合格", re: /^(?:勘查)?(?:合格|結果)$/, kind: "pick", options: [["是", /^(?:是|合格|符合|v|○)$/i], ["否", /^(?:否|不合格|不符|x)$/i]] }, { key: "class", name: "獎勵類別", re: /^獎勵(?:類別|項目)$/, kind: "pick", options: RATES.map((r): [string, RegExp] => [r.name, new RegExp("^" + r.name + "$")]) },
     { key: "pro", name: "大專業農", re: /^大專業農$/, kind: "pick", options: YES_NO }, { key: "bonus", name: "二期作不種稻加碼", re: /^(?:二期作不種稻)?加碼$/, kind: "pick", options: YES_NO },
+    { key: "checked", name: "請確認事項已查明", re: /^(?:請確認事項)?已查明$/, kind: "pick", options: YES_NO },
     { key: "note", name: "備註", re: /^備註$/, long: true },
   ],
 };
@@ -65,7 +68,8 @@ export function checkPlan(c: ListCase) {
       if (r.kind === ENV && r.from.slice(0, 4) !== r.to.slice(0, 4)) add(r, "生產環境維護不得跨年度");
     } else add(r, "耕作起迄日未填");
     if (r.from && year && !r.from.startsWith(String(year))) add(r, "耕作起日不在計畫年度");
-    if (r.crop && need.some(n => clean(r.crop).includes(n))) {
+    // 契作類別不看作物設定，舊案件檔的清單可能沒有這些作物。
+    if ((r.crop && need.some(n => clean(r.crop).includes(n))) || [classOf(r), classOf({ ...r, class: "" })].some(n => CONTRACT.includes(n))) {
       if (!r.party) add(r, "這項作物須有契作主體，尚未填寫"); else if (!parties.length) add(r, "尚未貼上登錄名單，無法核對契作主體"); else if (!parties.includes(clean(r.party))) add(r, "契作主體不在登錄名單");
     }
     if (r.crop && r.found && clean(r.crop) !== clean(r.found)) add(r, `作物不符，申報${r.crop}、現勘${r.found}`);
